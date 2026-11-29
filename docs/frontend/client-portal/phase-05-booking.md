@@ -1,10 +1,10 @@
-# Portail Client — Phase 5 : Guide Frontend — Espaces & Réservations
+# Portail Client, Phase 5 : Guide Frontend, Espaces & Réservations
 
 Tous les endpoints requièrent `Authorization: Bearer <accessToken>` sauf mention contraire.
 
 ---
 
-## Espaces réservables — `/client/resources`
+## Espaces réservables, `/client/resources`
 
 Seuls les espaces **actifs, visibles sur le portail et ouverts à la réservation** sont retournés. Les espaces internes ou en maintenance sont masqués automatiquement.
 
@@ -22,7 +22,7 @@ Parcourir les espaces de coworking disponibles.
 | `page` | Integer | Numéro de page (défaut : 0) |
 | `size` | Integer | Taille de page (défaut : 20) |
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "data": [
@@ -57,7 +57,7 @@ Parcourir les espaces de coworking disponibles.
 
 Détail complet d'un espace avec équipements et tarification.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "code": "RES-MEETING-001",
@@ -109,7 +109,7 @@ Retourne la disponibilité jour par jour sur une plage de dates (pour afficher u
 | `from` | Oui | Date de début (ISO : `2026-06-14`) |
 | `to` | Oui | Date de fin (ISO : `2026-06-30`) |
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "resourceCode": "RES-MEETING-001",
@@ -140,12 +140,12 @@ Retourne les fenêtres horaires disponibles pour une date/plage donnée.
 **Paramètres de requête :**
 | Paramètre | Requis | Défaut | Description |
 |---|---|---|---|
-| `startedAt` | Oui | — | Début de plage (ISO datetime : `2026-06-14T08:00:00`) |
-| `endedAt` | Oui | — | Fin de plage (ISO datetime : `2026-06-14T18:00:00`) |
+| `startedAt` | Oui | | Début de plage (ISO datetime : `2026-06-14T08:00:00`) |
+| `endedAt` | Oui | | Fin de plage (ISO datetime : `2026-06-14T18:00:00`) |
 | `durationMinutes` | Non | `30` | Durée minimale de créneau |
 | `quantity` | Non | `1` | Nombre de places nécessaires |
 
-**Réponse — `200 OK` :** Tableau des fenêtres disponibles :
+**Réponse, `200 OK` :** Tableau des fenêtres disponibles :
 ```json
 [
   { "resourceCode": "RES-MEETING-001", "startedAt": "2026-06-14T08:00:00", "endedAt": "2026-06-14T10:00:00", "durationMinutes": 120, "remainingCapacity": 8, "slotCount": 4 },
@@ -168,7 +168,7 @@ Obtenir une estimation de prix avant de réserver.
 | `startedAt` | Oui | Début (ISO datetime) |
 | `endedAt` | Oui | Fin (ISO datetime) |
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "resourceCode": "RES-MEETING-001",
@@ -188,7 +188,7 @@ Si aucune règle tarifaire ne s'applique, `appliedRuleId` est null et `finalPric
 
 ---
 
-## Réservations — `/client/bookings`
+## Réservations, `/client/bookings`
 
 ### GET `/client/bookings`
 
@@ -215,7 +215,7 @@ Liste les réservations du membre authentifié.
 | `NO_SHOW` | Le membre ne s'est pas présenté |
 | `EXPIRED` | Fenêtre de réservation passée sans action |
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "data": [
@@ -273,7 +273,7 @@ Crée une réservation. Le membre authentifié est automatiquement défini comme
 | `SUBSCRIPTION` | Déduit d'un droit d'abonnement actif |
 | `PASS` | Déduit d'un crédit de pass journée |
 
-**Réponse — `201 Created` :** `ClientBookingResponse` complet (voir GET /{bookingNumber} ci-dessous).
+**Réponse, `201 Created` :** `ClientBookingResponse` complet (voir GET /{bookingNumber} ci-dessous).
 
 **Erreurs :**
 | Statut | Signification |
@@ -285,7 +285,7 @@ Crée une réservation. Le membre authentifié est automatiquement défini comme
 **Flux UX :**
 1. Afficher le détail de l'espace + estimation de prix
 2. Le membre sélectionne un créneau depuis la vue calendrier/créneaux
-3. Le membre confirme — POST vers `/bookings`
+3. Le membre confirme, POST vers `/bookings`
 4. En cas de `201` → afficher la page de confirmation avec `bookingNumber` et `checkInToken`
 
 ---
@@ -294,7 +294,7 @@ Crée une réservation. Le membre authentifié est automatiquement défini comme
 
 Obtenir les détails d'une réservation spécifique.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "bookingNumber": "BOOK-20260614-0001",
@@ -332,9 +332,9 @@ Obtenir les détails d'une réservation spécifique.
 ```
 
 **Champs clés :**
-- `checkInToken` — afficher sous forme de QR code ou code-barres pour le check-in sur place
-- `checkInQrValue` — valeur QR code pré-formatée (si fournie par le serveur)
-- `virtualMeetingUrl` — pour les salles virtuelles ou hybrides
+- `checkInToken` : afficher sous forme de QR code ou code-barres pour le check-in sur place
+- `checkInQrValue` : valeur QR code pré-formatée (si fournie par le serveur)
+- `virtualMeetingUrl` : pour les salles virtuelles ou hybrides
 
 ---
 
@@ -347,7 +347,7 @@ Annule une réservation. Autorisé uniquement si le statut est `CONFIRMED` ou `P
 { "reason": "Réunion annulée" }
 ```
 
-**Réponse — `200 OK` :** Réservation mise à jour avec `status: "CANCELLED"`.
+**Réponse, `200 OK` :** Réservation mise à jour avec `status: "CANCELLED"`.
 
 **Erreurs :**
 | Statut | Signification |
@@ -373,7 +373,7 @@ Vérifie la disponibilité d'un créneau avant de créer une réservation. À ut
 }
 ```
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "resourceCode": "RES-MEETING-001",

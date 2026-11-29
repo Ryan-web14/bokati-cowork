@@ -1,7 +1,7 @@
-# KYC — Règles de validation croisée
+# KYC, Règles de validation croisée
 
 > **Base URL** : `https://api.elleaose.com/sni/api/v1`
-> **Base de ce module** : `/kyc/cross-validation-rules` — **back-office**, configuration compliance.
+> **Base de ce module** : `/kyc/cross-validation-rules` : **back-office**, configuration compliance.
 
 Une **règle de validation croisée** vérifie qu'un champ donné correspond entre **deux types de documents** d'un même dossier KYC (ex : le nom doit être identique sur la CNI et le passeport).
 
@@ -43,8 +43,8 @@ Content-Type: application/json
 | `documentTypeCode1` | ✅ | Premier type de document (max 150). |
 | `documentTypeCode2` | ✅ | Second type de document (max 150). |
 | `fieldToCompare` | ✅ | Champ à comparer entre les deux (max 80 ; ex `lastName`, `documentNumber`). |
-| `blocking` | — | `true` = une divergence **bloque** l'approbation automatique et impose une revue manuelle. `false` = simple avertissement. |
-| `active` | — | Règle active. |
+| `blocking` | | `true` = une divergence **bloque** l'approbation automatique et impose une revue manuelle. `false` = simple avertissement. |
+| `active` | | Règle active. |
 
 **Réponse** `201 Created` → `KycCrossValidationRuleResponse`.
 

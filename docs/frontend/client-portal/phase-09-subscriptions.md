@@ -1,4 +1,4 @@
-# Portail Client — Phase 9 : Guide Frontend — Suivi Abonnement
+# Portail Client, Phase 9 : Guide Frontend, Suivi Abonnement
 
 Tous les endpoints requièrent `Authorization: Bearer <accessToken>`.
 
@@ -37,9 +37,9 @@ Si `cancelAtPeriodEnd = true` et `status = ACTIVE`, afficher un badge d'avertiss
 
 Retourne l'abonnement actif du membre. Utiliser pour le widget tableau de bord.
 
-**Erreur — `404` :** Le membre n'a pas d'abonnement actif.
+**Erreur, `404` :** Le membre n'a pas d'abonnement actif.
 
-**UX :** Appeler en premier sur la page d'accueil. Si `404`, afficher "Aucun abonnement actif — [Voir les offres]".
+**UX :** Appeler en premier sur la page d'accueil. Si `404`, afficher "Aucun abonnement actif, [Voir les offres]".
 
 ---
 
@@ -60,7 +60,7 @@ Résilie un abonnement **à la fin de la période en cours** (jamais immédiatem
 }
 ```
 
-**Réponse — `200 OK` :** Abonnement mis à jour avec `cancelAtPeriodEnd: true`.
+**Réponse, `200 OK` :** Abonnement mis à jour avec `cancelAtPeriodEnd: true`.
 
 **Flux UX :**
 1. Boîte de confirmation : "Votre abonnement restera actif jusqu'au {currentPeriodEnd}, puis sera résilié."
@@ -98,7 +98,7 @@ Retourne le calendrier de facturation.
 
 **Valeurs de `status` :** `ACTIVE`, `PAUSED`, `CANCELLED`, `FAILED`
 
-Si `retryCount > 0`, afficher : "Tentative de paiement échouée ({retryCount} essai(s)) — Mettez à jour votre moyen de paiement."
+Si `retryCount > 0`, afficher : "Tentative de paiement échouée ({retryCount} essai(s)), Mettez à jour votre moyen de paiement."
 
 ---
 
@@ -124,7 +124,7 @@ Si `validUntil` est dans moins de 7 jours, afficher un badge d'expiration immine
 
 Retourne le détail complet d'un pass avec tous ses droits rattachés.
 
-**Erreur — `404` :** Pass introuvable ou appartient à un autre membre.
+**Erreur, `404` :** Pass introuvable ou appartient à un autre membre.
 
 ---
 
@@ -138,14 +138,14 @@ Retourne tous les droits actifs du membre (issus de tous ses abonnements et pass
 
 ---
 
-## Widget Abonnement — Tableau de bord
+## Widget Abonnement, Tableau de bord
 
 ```
 ┌──────────────────────────────────────────────────────┐
 │  Abonnement actuel                                    │
 │  Premium Mensuel                          [ACTIF]     │
 │                                                       │
-│  Période en cours : 1 juin — 30 juin 2026             │
+│  Période en cours : 1 juin, 30 juin 2026             │
 │  Prochain renouvellement : 1 juillet 2026             │
 │                                                       │
 │  Droits disponibles :                                 │
@@ -162,7 +162,7 @@ Si `cancelAtPeriodEnd = true` :
 
 Si aucun abonnement actif :
 ```
-Aucun abonnement actif — [Voir les offres]
+Aucun abonnement actif, [Voir les offres]
 ```
 
 ---

@@ -1,4 +1,4 @@
-# Modules Existants — Guide d'intégration Frontend
+# Modules Existants, Guide d'intégration Frontend
 
 Améliorations livrées sur les modules existants (roadmap 2.1 → 2.9 et 3.4).
 
@@ -315,7 +315,7 @@ Accès au reçu via numéro de transaction ou numéro de reçu :
 
 Ces endpoints sont disponibles dans `PaymentController` :
 
-`GET /payments/cash-registers/metrics` — Vue d'ensemble
+`GET /payments/cash-registers/metrics` : Vue d'ensemble
 
 ```json
 {
@@ -424,7 +424,7 @@ La réponse `DocumentSignatureResponse` inclut `signedAt`, `ipAddress`, et `user
 
 ---
 
-### KYC — Nouveaux endpoints
+### KYC, Nouveaux endpoints
 
 #### Dashboard
 

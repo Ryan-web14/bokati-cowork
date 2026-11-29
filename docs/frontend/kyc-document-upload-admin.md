@@ -1,4 +1,4 @@
-# KYC Document Upload — Admin Guide
+# KYC Document Upload, Admin Guide
 
 Base URL: `/sni/api/v1`
 
@@ -75,16 +75,16 @@ Content-Type: multipart/form-data
 | `ownerType` | ✅ | `MEMBER` \| `CUSTOMER` \| `BUSINESS` |
 | `ownerCode` | ✅ | The owner's unique code (e.g. `MBR-0001`) |
 | `documentTypeCode` | ✅ | e.g. `CNI`, `PASSEPORT`, `NIU` |
-| `side` | — | `FRONT` (default) or `BACK` |
-| `documentNumber` | — | Document number (recommended when `requiresDocumentNumber=true`) |
-| `issueDate` | — | `yyyy-MM-dd` (recommended when `requiresIssueDate=true`) |
-| `expiryDate` | — | `yyyy-MM-dd` (recommended when `requiresExpiryDate=true`) |
+| `side` | | `FRONT` (default) or `BACK` |
+| `documentNumber` | | Document number (recommended when `requiresDocumentNumber=true`) |
+| `issueDate` | | `yyyy-MM-dd` (recommended when `requiresIssueDate=true`) |
+| `expiryDate` | | `yyyy-MM-dd` (recommended when `requiresExpiryDate=true`) |
 | `file` | ✅ | The document file |
 
 ### Upload Flow for Two-Sided Documents (e.g. CNI)
 
-1. Upload FRONT → `side=FRONT` — creates the KYC document entry
-2. Upload BACK → `side=BACK` — attaches the back file to the existing entry
+1. Upload FRONT → `side=FRONT` : creates the KYC document entry
+2. Upload BACK → `side=BACK` : attaches the back file to the existing entry
 
 The BACK upload will fail with `400` if no FRONT has been uploaded yet for the same owner + type.
 
@@ -142,7 +142,7 @@ Content-Type: application/json
   "expiryDate": "2030-01-14"
 }
 ```
-All fields are optional — only provided fields are updated.
+All fields are optional, only provided fields are updated.
 
 ### Response `200 OK`
 Same structure as upload response.
@@ -152,12 +152,12 @@ Same structure as upload response.
 ## 5. Review Queue & Bulk Actions
 
 ```
-GET  /kyc/documents/review-queue      — paginated PENDING_REVIEW documents
-GET  /kyc/documents/approved          — approved documents
-GET  /kyc/documents/rejected          — rejected documents
-POST /kyc/documents/bulk-approve      — approve multiple
-POST /kyc/documents/bulk-reject       — reject multiple
-GET  /kyc/documents/{code}/ocr-result — OCR extraction result
+GET  /kyc/documents/review-queue     , paginated PENDING_REVIEW documents
+GET  /kyc/documents/approved         , approved documents
+GET  /kyc/documents/rejected         , rejected documents
+POST /kyc/documents/bulk-approve     , approve multiple
+POST /kyc/documents/bulk-reject      , reject multiple
+GET  /kyc/documents/{code}/ocr-result, OCR extraction result
 ```
 
 See the existing KYC documentation for full review workflow details.
@@ -167,10 +167,10 @@ See the existing KYC documentation for full review workflow details.
 ## 6. Document Type Management
 
 ```
-POST   /document-types              — create
-PATCH  /document-types/{code}       — update
-GET    /document-types/{code}       — get one
-GET    /document-types              — list
+POST   /document-types             , create
+PATCH  /document-types/{code}      , update
+GET    /document-types/{code}      , get one
+GET    /document-types             , list
 PATCH  /document-types/{code}/activate
 PATCH  /document-types/{code}/deactivate
 DELETE /document-types/{code}

@@ -1,10 +1,10 @@
-# Portail Client — Phase 6 : Guide Frontend — Facturation & Paiements
+# Portail Client, Phase 6 : Guide Frontend, Facturation & Paiements
 
 Tous les endpoints requièrent `Authorization: Bearer <accessToken>`.
 
 ---
 
-## Factures — `/client/billing/invoices`
+## Factures, `/client/billing/invoices`
 
 ### GET `/client/billing/invoices`
 
@@ -30,7 +30,7 @@ Liste les factures du membre, les plus récentes en premier.
 | `CANCELLED` | Annulée |
 | `VOIDED` | Invalidée |
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "data": [
@@ -72,7 +72,7 @@ Liste les factures du membre, les plus récentes en premier.
 
 Retourne uniquement les factures avec un solde restant dû (`balanceDue > 0`). Utiliser pour la section "Payer maintenant".
 
-**Réponse — `200 OK` :** Même structure que la liste `/invoices`.
+**Réponse, `200 OK` :** Même structure que la liste `/invoices`.
 
 ---
 
@@ -80,7 +80,7 @@ Retourne uniquement les factures avec un solde restant dû (`balanceDue > 0`). U
 
 Détail complet d'une facture.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "documentNumber": "INV-2026-0042",
@@ -108,7 +108,7 @@ Détail complet d'une facture.
   "sourceCode": "SUB-2026-0001",
   "resolvedSourceLabel": "Abonnement Flex",
   "lines": [
-    { "lineType": "SUBSCRIPTION", "description": "Abonnement Flex — Juin 2026", "quantity": 1, "unitPrice": 75000, "totalAmount": 75000, "unit": "mois" }
+    { "lineType": "SUBSCRIPTION", "description": "Abonnement Flex, Juin 2026", "quantity": 1, "unitPrice": 75000, "totalAmount": 75000, "unit": "mois" }
   ]
 }
 ```
@@ -155,7 +155,7 @@ Initie un paiement Mobile Money pour une facture.
 | `ORANGE_SEN` | Orange Money (Sénégal) |
 | `WAVE_SEN` | Wave (Sénégal) |
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "depositId": "uuid-deposit-id",
@@ -186,9 +186,9 @@ Initie un paiement Mobile Money pour une facture.
 
 ### POST `/client/billing/invoices/{documentNumber}/pay/wallet`
 
-Paye une facture avec le solde du portefeuille du membre. Aucun corps requis — le portefeuille est auto-résolu depuis la devise de la facture.
+Paye une facture avec le solde du portefeuille du membre. Aucun corps requis, le portefeuille est auto-résolu depuis la devise de la facture.
 
-**Réponse — `200 OK` :** `PaymentTransactionResponse`
+**Réponse, `200 OK` :** `PaymentTransactionResponse`
 ```json
 {
   "transactionNumber": "TXN-2026-0055",
@@ -215,13 +215,13 @@ Paye une facture avec le solde du portefeuille du membre. Aucun corps requis —
 
 ---
 
-## Historique des paiements — `/client/billing/payments`
+## Historique des paiements, `/client/billing/payments`
 
 ### GET `/client/billing/payments`
 
 Liste les intentions de paiement du membre (toutes les tentatives de paiement).
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "data": [
@@ -260,7 +260,7 @@ Liste les intentions de paiement du membre (toutes les tentatives de paiement).
 
 Retourne un reçu de paiement.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "receiptNumber": "RCP-2026-0055",
@@ -298,13 +298,13 @@ Content-Disposition: attachment; filename="receipt-TXN-2026-0055.pdf"
 
 ---
 
-## Résumé des dépenses — `/client/billing/summary`
+## Résumé des dépenses, `/client/billing/summary`
 
 ### GET `/client/billing/summary`
 
 Retourne le récapitulatif de facturation du membre.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "totalInvoiced": 225000,

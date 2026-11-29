@@ -41,7 +41,7 @@ import static org.mockito.Mockito.when;
  * Les alertes de pass.
  *
  * <p>Trois situations qu'un titulaire découvrait au mauvais moment. Les deux premières lui coûtent ;
- * la troisième coûte à la relation, et c'est celle que personne ne voyait — un pass jamais utilisé
+ * la troisième coûte à la relation, et c'est celle que personne ne voyait, un pass jamais utilisé
  * est un client qui ne reviendra pas, et on l'apprend quand il est parti.</p>
  *
  * <p>Ce qui est vérifié ici est surtout la mémoire des annonces. Sans elle, un traitement quotidien

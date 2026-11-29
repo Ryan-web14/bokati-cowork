@@ -72,8 +72,8 @@ construit pas. Et la recherche Elasticsearch (lot 9) est un chantier complet, pa
 
 ## 3. Règles transverses, applicables à chaque lot
 
-Ces règles ne sont pas négociables lot par lot. Elles viennent de `CLAUDE.md` et des conventions
-observées dans le code.
+Ces règles ne sont pas négociables lot par lot. Elles viennent des conventions observées dans le
+code.
 
 **Structure.** Chaque nouveau sous-domaine respecte le découpage `controller/`, `dto/request/`,
 `dto/response/`, `mapper/interfaces/`, `mapper/decorator/`, `model/`, `repository/`,

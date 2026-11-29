@@ -21,8 +21,8 @@ Relevé, pas d'impression. Le module `features/company/` tient une seule table,
 | `phone` | oui | un seul numéro |
 | `email` | non | un seul courriel |
 | `baseCurrencyCode` | oui | |
-| `status` | — | `ACTIVE`, `INACTIVE`, `DELETED`, `BLOCKED` |
-| `is_operator` | — | ajouté par `378496a` |
+| `status` | | `ACTIVE`, `INACTIVE`, `DELETED`, `BLOCKED` |
+| `is_operator` | | ajouté par `378496a` |
 
 Douze points d'entrée : création, lecture par code, lecture par nom, liste, liste paginée,
 recherche simple, recherche par critères, mise à jour complète, `PATCH` adresse, `PATCH` statut,
@@ -72,7 +72,7 @@ oblige chaque requête de liste à se souvenir d'exclure l'exploitant, et il a d
 l'absence totale de génération de contrat en production. À surveiller tant que les deux rôles
 cohabitent.
 
-## 3. Lot 0 · Mesurer, puis décider le modèle — **bloquant**
+## 3. Lot 0 · Mesurer, puis décider le modèle, **bloquant**
 
 Rien ne doit être écrit avant. Deux heures de travail, pas plus.
 
@@ -128,18 +128,18 @@ qui retire l'ancienne valeur une fois la première vérifiée en production.
 
 Une fois le modèle arrêté. Ce que la fiche doit porter et ne porte pas :
 
-**Identité légale** — représentant légal (nom, qualité, pièce d'identité), capital social,
+**Identité légale** : représentant légal (nom, qualité, pièce d'identité), capital social,
 date d'immatriculation, secteur d'activité codifié (liste fermée, non plus du texte libre),
 forme juridique en liste fermée, régime de TVA (assujetti, exonéré, et le texte de l'exonération
 qui doit figurer sur la facture).
 
-**Coordonnées** — plusieurs adresses typées (siège, facturation, livraison), plusieurs téléphones
+**Coordonnées** : plusieurs adresses typées (siège, facturation, livraison), plusieurs téléphones
 typés, courriel de facturation distinct du courriel général, site web, logo.
 
-**Commercial** — conditions de paiement (échéance en jours), plafond d'encours, mode de règlement
+**Commercial** : conditions de paiement (échéance en jours), plafond d'encours, mode de règlement
 préféré, devise de facturation si elle diffère de la devise de base, société mère et groupe.
 
-**Validation par forme juridique** — le NIU et le RCCM n'ont pas le même format pour une SARL et
+**Validation par forme juridique** : le NIU et le RCCM n'ont pas le même format pour une SARL et
 une entreprise individuelle. Aujourd'hui `rccmNumber` n'est pas vérifié du tout et `niuNumber`
 accepte n'importe quoi entre 12 et 18 caractères.
 
@@ -218,19 +218,19 @@ coexister.
 ### 5.7 Conséquence sur les contrats
 
 Le signataire du client cesse d'être déduit : il est désigné, par le rôle de représentant légal ou
-de signataire autorisé — exactement le correctif appliqué côté espace dans `378496a`.
+de signataire autorisé, exactement le correctif appliqué côté espace dans `378496a`.
 
 ## 6. Lot 3 · Administration et contrôle
 
-- **Statut motivé** — bloquer une entreprise sans consigner pourquoi, par qui et depuis quand
+- **Statut motivé** : bloquer une entreprise sans consigner pourquoi, par qui et depuis quand
   n'est pas exploitable. Aujourd'hui `PATCH /status` ne prend qu'une valeur.
-- **Plafond d'encours** — avec le refus de nouvelle commande au-delà, en s'appuyant sur
+- **Plafond d'encours** : avec le refus de nouvelle commande au-delà, en s'appuyant sur
   `BillingReceivables` qui calcule déjà l'encours réel.
-- **Gestionnaire de compte** — l'utilisateur interne responsable, pour le filtrage et les
+- **Gestionnaire de compte** : l'utilisateur interne responsable, pour le filtrage et les
   relances.
-- **Journal d'activité consolidé** — l'audit AOP enregistre déjà les écritures ; il manque la vue
+- **Journal d'activité consolidé** : l'audit AOP enregistre déjà les écritures ; il manque la vue
   par entreprise.
-- **Droits** — qui peut modifier une fiche légale, qui peut lever un blocage, qui peut relever un
+- **Droits** : qui peut modifier une fiche légale, qui peut lever un blocage, qui peut relever un
   plafond. À brancher sur le RBAC existant, pas à réinventer.
 
 ## 7. Lot 4 · La vue consolidée et la recherche
@@ -238,30 +238,30 @@ de signataire autorisé — exactement le correctif appliqué côté espace dans
 - **Un point d'entrée « 360 »** par entreprise : fiche, personnes rattachées, abonnements et
   passes, encours et factures, réservations, documents et état KYC, contrats, domiciliation.
   Il n'existe rien de tel aujourd'hui, pour aucun type de client.
-- **La recherche** — les onze critères actuels sont des égalités. Il manque la recherche plein
+- **La recherche** : les onze critères actuels sont des égalités. Il manque la recherche plein
   texte, les tranches (encours, date d'entrée), le tri, et le filtre par état KYC ou par
   gestionnaire.
-- **L'export** — CSV de la liste filtrée.
+- **L'export** : CSV de la liste filtrée.
 
 ## 8. Lot 5 · Cycle de vie
 
-- **Parcours d'entrée** — une fiche créée est rarement complète. Un état d'avancement
+- **Parcours d'entrée** : une fiche créée est rarement complète. Un état d'avancement
   (`INCOMPLETE`, `EN_VERIFICATION`, `ACTIVE`) et la liste de ce qui manque, plutôt qu'un refus de
   création sur un champ obligatoire.
-- **Fusion de doublons** — conséquence directe du lot 0 ; irréversible, donc avec prévisualisation
+- **Fusion de doublons** : conséquence directe du lot 0 ; irréversible, donc avec prévisualisation
   et trace d'audit, sur le modèle de `member-purge` qui existe déjà.
-- **Archivage et restauration** — la suppression est déjà logique ; la restauration n'existe pas.
+- **Archivage et restauration** : la suppression est déjà logique ; la restauration n'existe pas.
 
 ## 9. Lot 6 · Documentation
 
-- `docs/frontend/business.md` — tous les points d'entrée, les charges utiles, les codes d'erreur,
+- `docs/frontend/business.md` : tous les points d'entrée, les charges utiles, les codes d'erreur,
   les champs obligatoires par forme juridique. Au format des documents existants
   (`docs/frontend/customer.md` comme modèle).
-- `docs/frontend/contract.md` — **à compléter, pas à recréer** : 2364 lignes existent et ne
+- `docs/frontend/contract.md` : **à compléter, pas à recréer** : 2364 lignes existent et ne
   mentionnent nulle part `businessCode` ni l'entité exploitante. Il faut y documenter que la
   génération exige une entreprise désignée exploitante, ce que `PATCH /businesses/{code}/operator`
   fait, et pourquoi `businessCode` ne doit jamais porter le code du souscripteur.
-- `docs/backend/centre-gestion-entreprises.md` — le modèle retenu et le pourquoi, pour que la
+- `docs/backend/centre-gestion-entreprises.md` : le modèle retenu et le pourquoi, pour que la
   décision du lot 0 ne se reperde pas.
 
 ## 10. Ordre, et ce que chaque lot débloque
@@ -274,7 +274,7 @@ de signataire autorisé — exactement le correctif appliqué côté espace dans
 | 3 · contrôle | pilotage du risque client | dev + prod | company, billing, security |
 | 4 · vue 360 | le travail quotidien de l'équipe | aucune | company, lecture seule ailleurs |
 | 5 · cycle de vie | nettoyage des données | dev + prod | company |
-| 6 · documentation | le frontend | aucune | — |
+| 6 · documentation | le frontend | aucune | |
 
 **Ordre retenu : lots 1 et 2 ensemble.** Une fiche complète sans personne rattachée reste un
 formulaire, pas un centre de gestion.

@@ -1,7 +1,6 @@
 package com.sni.bokaticowork.core.audit.service.interfaces;
 
 
-
 import com.sni.bokaticowork.core.audit.dto.response.UserSessionResponse;
 import com.sni.bokaticowork.core.audit.dto.response.UserSessionToken;
 import com.sni.bokaticowork.core.audit.model.UserSession;
@@ -48,7 +47,5 @@ public interface UserSessionService {
     UserSession getSessionByTokenService(String token);
     boolean isSessionValid(String token);
     boolean isSessionRevoked(String sessionId);
-    //List<UserSessionResponse> getAllSessionsByUser(Users user);
-    //List<UserSessionResponse> getAllSessionsByIp(String ip);
 
 }

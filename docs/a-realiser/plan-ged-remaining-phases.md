@@ -1,4 +1,4 @@
-# Plan d'implémentation — GED Complète
+# Plan d'implémentation, GED Complète
 
 **Version :** 1.0
 **Date :** 2026-06-20
@@ -45,11 +45,11 @@
 
 ---
 
-## Phase 1 — Dossiers, sous-dossiers et arborescence
+## Phase 1, Dossiers, sous-dossiers et arborescence
 
 ### Concept
 
-Introduire une entité `DocumentFolder` qui représente un noeud dans une arborescence hiérarchique. Chaque dossier peut contenir des sous-dossiers et des documents. Un document peut appartenir à un dossier (optionnel — les documents existants restent sans dossier).
+Introduire une entité `DocumentFolder` qui représente un noeud dans une arborescence hiérarchique. Chaque dossier peut contenir des sous-dossiers et des documents. Un document peut appartenir à un dossier (optionnel, les documents existants restent sans dossier).
 
 ### Modèle de données
 
@@ -166,7 +166,7 @@ Base : /v1/document-folders
 POST   /                           Créer un dossier (Audité)
 GET    /{code}                     Obtenir un dossier
 PATCH  /{code}                     Modifier un dossier (Audité)
-DELETE /{code}                     Soft-delete un dossier (Audité) — échoue si non vide
+DELETE /{code}                     Soft-delete un dossier (Audité), échoue si non vide
 POST   /{code}/move                Déplacer un dossier (Audité)
 
 GET    /roots?space=               Dossiers racine par espace
@@ -205,7 +205,7 @@ moveDocument(docCode, folderCode) : Change le folder_id du document
 
 ---
 
-## Phase 2 — Upload multiple et import ZIP
+## Phase 2, Upload multiple et import ZIP
 
 ### Endpoints
 
@@ -237,7 +237,7 @@ importZip(zipFile, metadata, folderCode) → ZipImportResponse
 
 ---
 
-## Phase 3 — Recherche plein texte (Elasticsearch)
+## Phase 3, Recherche plein texte (Elasticsearch)
 
 ### Architecture
 
@@ -311,7 +311,7 @@ reindexAll()                      Réindexation complète (admin)
 
 ---
 
-## Phase 4 — OCR généralisé
+## Phase 4, OCR généralisé
 
 ### Extension du système OCR existant
 
@@ -346,7 +346,7 @@ isOcrEligible(Document doc) → boolean        Vérifie format/taille
 
 ---
 
-## Phase 5 — Workflow documentaire avancé
+## Phase 5, Workflow documentaire avancé
 
 ### Modèle de données
 
@@ -428,7 +428,7 @@ GET  /v1/document-workflows/my-pending          Mes approbations en attente
 
 ---
 
-## Phase 6 — Partage documentaire
+## Phase 6, Partage documentaire
 
 ### Modèle de données
 
@@ -465,7 +465,7 @@ GET    /v1/documents/{code}/shares             Lister les liens actifs d'un docu
 
 ---
 
-## Phase 7 — Permissions granulaires
+## Phase 7, Permissions granulaires
 
 ### Modèle de données
 
@@ -511,7 +511,7 @@ Ajouter un filtre de sécurité `DocumentAccessFilter` qui vérifie les permissi
 
 ---
 
-## Phase 8 — Centre de notifications GED
+## Phase 8, Centre de notifications GED
 
 ### Extension du système existant
 
@@ -545,7 +545,7 @@ PUT  /v1/notifications/ged/preferences       Modifier mes préférences
 
 ---
 
-## Phase 9 — Verrouillage concurrent (Check-out / Check-in)
+## Phase 9, Verrouillage concurrent (Check-out / Check-in)
 
 ### Modèle
 
@@ -572,7 +572,7 @@ POST /v1/documents/{code}/unlock         Déverrouiller (check-in)
 
 ---
 
-## Phase 10 — Classification automatique et intelligence documentaire
+## Phase 10, Classification automatique et intelligence documentaire
 
 ### Intégration OCR + classification
 
@@ -600,9 +600,9 @@ POST /v1/documents/{code}/apply-suggestions  Appliquer les suggestions
 
 ---
 
-## Phase 11 — Endpoints par espace documentaire (DEJA IMPLEMENTE)
+## Phase 11, Endpoints par espace documentaire (DEJA IMPLEMENTE)
 
-> **Statut : Implémenté** — `DocumentSpaceController` + `DocumentSpaceService`
+> **Statut : Implémenté** : `DocumentSpaceController` + `DocumentSpaceService`
 
 ### Concept
 
@@ -700,17 +700,17 @@ Phase 11 : Espaces documentaires           ✅ FAIT
 
 | Phase | Fichiers à créer/modifier | Migrations | Estimation |
 |---|---|---|---|
-| 1 — Dossiers | ~15 (entité, repo, DTOs, service, contrôleur, mapper) + modif Document | 1 | Complexe |
-| 2 — Upload batch | ~5 (service, DTOs, endpoint) | 0 | Moyenne |
-| 3 — Elasticsearch | ~8 (config, service, indexer, processor) | 0 | Complexe |
-| 4 — OCR général | ~4 (service, config, worker) | 0 | Moyenne |
-| 5 — Workflow | ~20 (4 entités, repos, DTOs, services, contrôleur) | 1 | Complexe |
-| 6 — Partage | ~10 (entité, repo, DTOs, service, contrôleur public) | 1 | Moyenne |
-| 7 — Permissions | ~10 (entité, repo, service, filtre sécurité) | 1 | Complexe |
-| 8 — Notifications | ~6 (templates, préférences, endpoints) | 1 | Moyenne |
-| 9 — Verrouillage | ~4 (champs, service, endpoints) | 1 | Simple |
-| 10 — Classification | ~6 (service, config, endpoints) | 0 | Complexe |
-| 11 — Espaces documentaires | 3 (contrôleur, service, DTO) | 0 | **FAIT** |
+| 1, Dossiers | ~15 (entité, repo, DTOs, service, contrôleur, mapper) + modif Document | 1 | Complexe |
+| 2, Upload batch | ~5 (service, DTOs, endpoint) | 0 | Moyenne |
+| 3, Elasticsearch | ~8 (config, service, indexer, processor) | 0 | Complexe |
+| 4, OCR général | ~4 (service, config, worker) | 0 | Moyenne |
+| 5, Workflow | ~20 (4 entités, repos, DTOs, services, contrôleur) | 1 | Complexe |
+| 6, Partage | ~10 (entité, repo, DTOs, service, contrôleur public) | 1 | Moyenne |
+| 7, Permissions | ~10 (entité, repo, service, filtre sécurité) | 1 | Complexe |
+| 8, Notifications | ~6 (templates, préférences, endpoints) | 1 | Moyenne |
+| 9, Verrouillage | ~4 (champs, service, endpoints) | 1 | Simple |
+| 10, Classification | ~6 (service, config, endpoints) | 0 | Complexe |
+| 11, Espaces documentaires | 3 (contrôleur, service, DTO) | 0 | **FAIT** |
 
 ---
 
@@ -727,5 +727,5 @@ Phase 7 (Permissions) ───→ dépend de Phase 1 (permissions sur dossiers)
 Phase 8 (Notifications) ─→ indépendante (système notifications existe)
 Phase 9 (Verrouillage) ──→ indépendante
 Phase 10 (Classification)→ dépend de Phase 4 (OCR) + Phase 3 (ES)
-Phase 11 (Espaces)       → FAIT — s'enrichit avec Phase 1 (folderCode) et Phase 7 (permissions)
+Phase 11 (Espaces)       → FAIT, s'enrichit avec Phase 1 (folderCode) et Phase 7 (permissions)
 ```

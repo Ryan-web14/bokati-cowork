@@ -1,8 +1,8 @@
-# Module Pass Plan & Propositions Commerciales — Guide Frontend
+# Module Pass Plan & Propositions Commerciales, Guide Frontend
 
 Ce document couvre les deux nouveaux modules ajoutés au backend :
-1. **Pass Plan System** — catalogue de plans de passes, achat, facturation, activation et renouvellement automatique
-2. **Module Commercial CRM** — propositions commerciales structurées avec lignes de service, cycle de vie et conversion
+1. **Pass Plan System** : catalogue de plans de passes, achat, facturation, activation et renouvellement automatique
+2. **Module Commercial CRM** : propositions commerciales structurées avec lignes de service, cycle de vie et conversion
 
 > Préfixe API commun : `ApiPath.V1` = `/sni/api/v1`  
 > Auth : Bearer JWT requis sur tous les endpoints.  
@@ -12,7 +12,7 @@ Ce document couvre les deux nouveaux modules ajoutés au backend :
 
 ## Table des matières
 
-### PARTIE 1 — Pass Plan System
+### PARTIE 1, Pass Plan System
 
 1. [Modèle de données](#1-modèle-de-données)
 2. [Cycle de vie du pass](#2-cycle-de-vie-du-pass)
@@ -25,11 +25,11 @@ Ce document couvre les deux nouveaux modules ajoutés au backend :
 9. [Flux d'activation par paiement](#9-flux-dactivation-par-paiement)
 10. [Renouvellement automatique](#10-renouvellement-automatique)
 
-### PARTIE 2 — Propositions Commerciales CRM
+### PARTIE 2, Propositions Commerciales CRM
 
-11. [Modèle de données — Propositions](#11-modèle-de-données--propositions)
+11. [Modèle de données, Propositions](#11-modèle-de-données--propositions)
 12. [Cycle de vie d'une proposition](#12-cycle-de-vie-dune-proposition)
-13. [Endpoints — Propositions](#13-endpoints--propositions)
+13. [Endpoints, Propositions](#13-endpoints--propositions)
 14. [Gestion des lignes](#14-gestion-des-lignes)
 15. [Calcul des montants](#15-calcul-des-montants)
 16. [Workflow complet](#16-workflow-complet)
@@ -41,7 +41,7 @@ Ce document couvre les deux nouveaux modules ajoutés au backend :
 
 ---
 
-# PARTIE 1 — Pass Plan System
+# PARTIE 1, Pass Plan System
 
 ## 1. Modèle de données
 
@@ -87,7 +87,7 @@ Pass (instance achetée)
   "id": 10,
   "planCode": "PPL-00001",
   "versionNumber": 1,
-  "name": "v1 — 1 jour, 5 000 XAF",
+  "name": "v1, 1 jour, 5 000 XAF",
   "description": "Première version tarifaire",
   "status": "ACTIVE",
   "duration": 1,
@@ -171,7 +171,7 @@ DRAFT ──> PENDING_ACTIVATION ──────────────> ACT
 
 ---
 
-## 3. Catalogue de plans — `/pass-plans`
+## 3. Catalogue de plans, `/pass-plans`
 
 Les plans et leurs versions se désignent par leur code. `id` porte ce code dans les réponses : celui d'un plan, `{code du plan}-V{numéro}` pour une version, `{code de version}-{devise}` pour un prix, le code du droit pour un droit. L'achat accepte `planVersionId` avec le code de version ; vide, la version active du plan.
 
@@ -235,7 +235,7 @@ Les plans et leurs versions se désignent par leur code. `id` porte ce code dans
 }
 ```
 
-Tous les champs sont optionnels — seuls les champs fournis sont mis à jour.
+Tous les champs sont optionnels, seuls les champs fournis sont mis à jour.
 
 ---
 
@@ -253,7 +253,7 @@ Tous les champs sont optionnels — seuls les champs fournis sont mis à jour.
 
 ```json
 {
-  "name": "v1 — 1 jour, 5 000 XAF",
+  "name": "v1, 1 jour, 5 000 XAF",
   "description": "Première version tarifaire",
   "duration": 1,
   "durationUnit": "DAY",
@@ -354,11 +354,11 @@ Tous les champs sont optionnels — seuls les champs fournis sont mis à jour.
 
 ---
 
-## 7. Achat d'un pass — Purchase
+## 7. Achat d'un pass, Purchase
 
 ### 7.1 Endpoint
 
-**`POST /pass-plans/{planCode}/purchase`** — Autorité : `PASS:WRITE`
+**`POST /pass-plans/{planCode}/purchase`** : Autorité : `PASS:WRITE`
 
 ```json
 {
@@ -411,7 +411,7 @@ Retourne un `PassResponse` complet (voir section 1.4).
 
 ---
 
-## 8. Gestion des passes — `/passes`
+## 8. Gestion des passes, `/passes`
 
 ### 8.1 Endpoints existants (inchangés)
 
@@ -553,7 +553,7 @@ Frontend                          Backend
 ```
 
 > **Important :** L'activation est automatique après paiement. Le frontend n'a pas besoin d'appeler
-> `/activate` dans ce flux — il suffit de poller `GET /passes/{passNumber}` ou d'écouter un webhook
+> `/activate` dans ce flux, il suffit de poller `GET /passes/{passNumber}` ou d'écouter un webhook
 > pour détecter le changement de statut.
 
 ---
@@ -577,9 +577,9 @@ Pour désactiver le renouvellement automatique, annuler le pass via `PATCH /pass
 
 ---
 
-# PARTIE 2 — Propositions Commerciales CRM
+# PARTIE 2, Propositions Commerciales CRM
 
-## 11. Modèle de données — Propositions
+## 11. Modèle de données, Propositions
 
 ### 11.1 ProposalResponse
 
@@ -621,7 +621,7 @@ Pour désactiver le renouvellement automatique, annuler le pass via `PATCH /pass
       "sortOrder": 0,
       "serviceType": "SUBSCRIPTION",
       "serviceRefCode": "PLAN-PREMIUM",
-      "label": "Abonnement Premium — 6 mois",
+      "label": "Abonnement Premium, 6 mois",
       "description": "Poste fixe + accès salle de réunion",
       "quantity": 6.00,
       "unitPrice": 75000.0000,
@@ -682,7 +682,7 @@ DRAFT ──send──> SENT ──view──> VIEWED
 
 ---
 
-## 13. Endpoints — Propositions
+## 13. Endpoints, Propositions
 
 Base : `/crm/proposals`
 
@@ -746,13 +746,13 @@ Base : `/crm/proposals`
 
 ### 13.3 Envoi
 
-**`PATCH /crm/proposals/{id}/send`** — Aucun body requis.
+**`PATCH /crm/proposals/{id}/send`** : Aucun body requis.
 
 Transition `DRAFT → SENT`. Enregistre `sentAt`.
 
 ### 13.4 Acceptation
 
-**`PATCH /crm/proposals/{id}/accept`** — Aucun body requis.
+**`PATCH /crm/proposals/{id}/accept`** : Aucun body requis.
 
 Transition `SENT` ou `VIEWED` → `ACCEPTED`. Enregistre `acceptedAt`.
 
@@ -784,7 +784,7 @@ Transition `SENT` ou `VIEWED` → `REJECTED`. Enregistre `rejectedAt` et `reject
 
 ```json
 {
-  "label": "Abonnement Premium — 6 mois",
+  "label": "Abonnement Premium, 6 mois",
   "description": "Poste fixe + accès salle de réunion",
   "serviceType": "SUBSCRIPTION",
   "serviceRefCode": "PLAN-PREMIUM",
@@ -827,7 +827,7 @@ Transition `SENT` ou `VIEWED` → `REJECTED`. Enregistre `rejectedAt` et `reject
 }
 ```
 
-Tous les champs sont optionnels — seuls les champs fournis sont mis à jour.
+Tous les champs sont optionnels, seuls les champs fournis sont mis à jour.
 
 ### 14.3 Supprimer une ligne
 

@@ -1,4 +1,4 @@
-# Roadmap — Fonctionnalités & Améliorations
+# Roadmap, Fonctionnalités & Améliorations
 
 > Document de référence complet. Répertorie tout ce qui est faisable dans le projet,
 > organisé par priorité et par thème. Basé sur l'audit de l'état actuel de la plateforme.
@@ -24,7 +24,7 @@
 
 **Pourquoi c'est critique :**
 Aucun canal formalisé pour qu'un client ou un membre signale un problème.
-Sans ce module, les réclamations se gèrent par email ou téléphone — aucune traçabilité.
+Sans ce module, les réclamations se gèrent par email ou téléphone, aucune traçabilité.
 
 **Ce qu'il faut construire :**
 
@@ -137,7 +137,7 @@ GET    /v1/tasks/due-today                      → tâches du jour
 
 ---
 
-### 1.4 🟠 CRM — Gestion des Prospects
+### 1.4 🟠 CRM, Gestion des Prospects
 
 **Pourquoi :**
 Un coworking a des leads (personnes qui visitent le site, demandent un devis) qui ne sont pas encore clients.
@@ -198,7 +198,7 @@ features/loyalty/
 
 ---
 
-### 1.6 🟡 Marketplace — Services Additionnels
+### 1.6 🟡 Marketplace, Services Additionnels
 
 **Pourquoi :**
 Un coworking peut proposer des services à la carte que les membres commandent depuis le portail.
@@ -276,7 +276,7 @@ chaque site doit avoir sa propre configuration tout en partageant une admin cent
 
 ## 2. Améliorations des Modules Existants
 
-### 2.1 🔴 Module Booking — Améliorations critiques
+### 2.1 🔴 Module Booking, Améliorations critiques
 
 #### Récurrence avancée
 **Actuellement :** récurrence créée mais limitée.
@@ -304,7 +304,7 @@ Ajouter un type de ressource `VIRTUAL_ROOM` avec lien de réunion (Zoom/Teams/Ji
 
 ---
 
-### 2.2 🟠 Module Billing — Améliorations importantes
+### 2.2 🟠 Module Billing, Améliorations importantes
 
 #### Avoir automatique sur annulation
 **Actuellement :** avoir créé manuellement.
@@ -341,7 +341,7 @@ CancellationPolicy:
 
 ---
 
-### 2.3 🟠 Module Payment — Améliorations importantes
+### 2.3 🟠 Module Payment, Améliorations importantes
 
 #### Paiement par lien (Payment Link)
 **Actuellement :** le paiement se fait via l'API directement.
@@ -368,7 +368,7 @@ CancellationPolicy:
 
 ---
 
-### 2.4 🟠 Module Subscription — Améliorations importantes
+### 2.4 🟠 Module Subscription, Améliorations importantes
 
 #### Période d'essai (Trial)
 **Actuellement :** `SubscriptionStatus.TRIALING` existe dans l'enum mais non implémenté.
@@ -408,7 +408,7 @@ CancellationPolicy:
 
 ---
 
-### 2.5 🟡 Module Resource — Améliorations
+### 2.5 🟡 Module Resource, Améliorations
 
 #### Tarification dynamique
 **Actuellement :** tarif fixe par règle de pricing.
@@ -439,7 +439,7 @@ CancellationPolicy:
 
 ---
 
-### 2.6 🟡 Module Document & KYC — Améliorations
+### 2.6 🟡 Module Document & KYC, Améliorations
 
 #### Signature électronique intégrée
 **Actuellement :** `DocumentSignatureStatus` existe, mais la signature est externe.
@@ -462,7 +462,7 @@ CancellationPolicy:
 
 ---
 
-### 2.7 🟡 Module Notification — Améliorations
+### 2.7 🟡 Module Notification, Améliorations
 
 #### SMS via Orange ou MTN Congo
 **Actuellement :** `NotificationChannel.SMS` existe dans l'enum mais non implémenté.
@@ -494,7 +494,7 @@ CancellationPolicy:
 
 ---
 
-### 2.8 🟡 Module Inventory — Améliorations
+### 2.8 🟡 Module Inventory, Améliorations
 
 #### Code-barres / QR Code sur les actifs
 **Actuellement :** `generateLabel()` existe dans `InventoryAdminController`.
@@ -520,7 +520,7 @@ CancellationPolicy:
 
 ---
 
-### 2.9 🟡 Module Analytics & Reporting — Améliorations
+### 2.9 🟡 Module Analytics & Reporting, Améliorations
 
 #### Dashboard temps réel
 **Actuellement :** rapports calculés à la demande.
@@ -552,11 +552,11 @@ CancellationPolicy:
 
 ## 3. Améliorations Techniques
 
-### 3.1 🔴 Sécurité — Points critiques
+### 3.1 🔴 Sécurité, Points critiques
 
 #### Tous les endpoints /v1/** sont ouverts
 ```java
-// SecurityConfig actuel — PROBLÈME CRITIQUE
+// SecurityConfig actuel, PROBLÈME CRITIQUE
 .requestMatchers(ApiPath.V1 + "/**").permitAll()
 ```
 → Implémenter le plan `plan-auth-clientplatform-async.md` (Étape 2)
@@ -652,7 +652,7 @@ Compatible avec ELK Stack ou Grafana Loki.
 
 ---
 
-### 3.4 🟡 Performance — Optimisations DB
+### 3.4 🟡 Performance, Optimisations DB
 
 #### Indexes manquants probables
 
@@ -715,7 +715,7 @@ springdoc:
 Annoter les controllers avec `@Tag`, `@Operation`, `@ApiResponse`.
 
 #### Versionning d'API
-**Actuellement :** `/sni/api/v1/` — une seule version.
+**Actuellement :** `/sni/api/v1/` : une seule version.
 **Amélioration :** prévoir `/sni/api/v2/` pour les breaking changes futurs sans casser les intégrations existantes.
 
 #### Webhooks sortants pour les partenaires
@@ -823,7 +823,7 @@ POST /client/referral/apply → appliquer un code parrain lors de l'inscription
 
 ## 5. Intégrations Externes envisageables
 
-### 5.1 🟠 Comptabilité — Export vers logiciel comptable
+### 5.1 🟠 Comptabilité, Export vers logiciel comptable
 
 **Export vers :**
 - Sage 100, QuickBooks, Wave (Africa)
@@ -890,7 +890,7 @@ Backend déjà compatible REST → développement d'une app mobile React Native 
 
 ## 6. Récapitulatif par ordre de priorité
 
-### 🔴 Priorité 1 — Sécurité et fondations
+### 🔴 Priorité 1, Sécurité et fondations
 
 | # | Quoi | Module concerné |
 |---|------|-----------------|
@@ -900,12 +900,12 @@ Backend déjà compatible REST → développement d'une app mobile React Native 
 | 4 | Auth client (realm CLIENT dans JWT) | ClientPlatform |
 | 5 | Support / Ticketing | Nouveau module |
 
-### 🟠 Priorité 2 — Expérience utilisateur
+### 🟠 Priorité 2, Expérience utilisateur
 
 | # | Quoi | Module concerné |
 |---|------|-----------------|
-| 6 | Portail client — réservation libre-service | ClientPlatform |
-| 7 | Portail client — tableau de bord | ClientPlatform |
+| 6 | Portail client, réservation libre-service | ClientPlatform |
+| 7 | Portail client, tableau de bord | ClientPlatform |
 | 8 | Notifications SMS (Orange Congo) | Notification |
 | 9 | Rappels automatiques de paiement | Billing |
 | 10 | Waitlist sur réservations complètes | Booking |
@@ -913,13 +913,13 @@ Backend déjà compatible REST → développement d'une app mobile React Native 
 | 12 | Visitor management | Nouveau module |
 | 13 | Recharge wallet mobile money côté client | ClientPlatform |
 
-### 🟡 Priorité 3 — Complétude métier
+### 🟡 Priorité 3, Complétude métier
 
 | # | Quoi | Module concerné |
 |---|------|-----------------|
 | 14 | Période d'essai abonnement (TRIALING) | Subscription |
 | 15 | Gel abonnement (PAUSED) | Subscription |
-| 16 | CRM — gestion prospects | Nouveau module |
+| 16 | CRM, gestion prospects | Nouveau module |
 | 17 | Politique d'annulation configurable | Booking/Billing |
 | 18 | Export comptabilité | Billing |
 | 19 | Tâches internes (Task management) | Nouveau module |
@@ -927,7 +927,7 @@ Backend déjà compatible REST → développement d'une app mobile React Native 
 | 21 | Calendrier iCal export | ClientPlatform |
 | 22 | Programme de fidélité | Nouveau module |
 
-### 🟢 Priorité 4 — Long terme
+### 🟢 Priorité 4, Long terme
 
 | # | Quoi | Module concerné |
 |---|------|-----------------|
@@ -936,6 +936,6 @@ Backend déjà compatible REST → développement d'une app mobile React Native 
 | 25 | Access control physique (badges RFID) | Nouveau module |
 | 26 | Multi-site / Multi-tenant | Architecture |
 | 27 | Vidéoconférence intégrée | Resource |
-| 28 | IA — recommandation créneaux | Analytics |
+| 28 | IA, recommandation créneaux | Analytics |
 | 29 | Monitoring Grafana / ELK | Infrastructure |
 | 30 | CI/CD GitHub Actions | Infrastructure |

@@ -1,16 +1,16 @@
-# Portail Client — Phase 4 : Guide Frontend — KYC & Contrats
+# Portail Client, Phase 4 : Guide Frontend, KYC & Contrats
 
 Tous les endpoints requièrent `Authorization: Bearer <accessToken>` sauf mention contraire.
 
 ---
 
-## Dossier KYC — `/client/documents/kyc`
+## Dossier KYC, `/client/documents/kyc`
 
 ### GET `/client/documents/kyc`
 
 Retourne le dossier KYC complet du membre : statut, documents soumis, liste des pièces requises.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "caseCode": "KYCCASE-20260614-0001",
@@ -41,11 +41,11 @@ Retourne le dossier KYC complet du membre : statut, documents soumis, liste des 
 |---|---|
 | `NOT_STARTED` | "Votre dossier KYC n'a pas encore été démarré" |
 | `IN_PROGRESS` | "Complétez votre dossier KYC" |
-| `SUBMITTED` | "Dossier soumis — en attente d'examen" |
+| `SUBMITTED` | "Dossier soumis, en attente d'examen" |
 | `UNDER_REVIEW` | "Votre dossier est en cours d'examen" |
 | `APPROVED` | "KYC approuvé ✓" |
-| `REJECTED` | "Dossier refusé — voir commentaire" |
-| `PENDING_CORRECTION` | "Correction requise — voir détails" |
+| `REJECTED` | "Dossier refusé, voir commentaire" |
+| `PENDING_CORRECTION` | "Correction requise, voir détails" |
 
 ---
 
@@ -53,7 +53,7 @@ Retourne le dossier KYC complet du membre : statut, documents soumis, liste des 
 
 Retourne la liste des types de documents requis avec leur statut de soumission actuel.
 
-**Réponse — `200 OK` :** Tableau d'objets `requirement` (même structure que le champ `requirements` de la réponse du dossier).
+**Réponse, `200 OK` :** Tableau d'objets `requirement` (même structure que le champ `requirements` de la réponse du dossier).
 
 ---
 
@@ -61,7 +61,7 @@ Retourne la liste des types de documents requis avec leur statut de soumission a
 
 Retourne un résumé allégé de complétion (sans la liste des documents).
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "caseCode": "KYCCASE-20260614-0001",
@@ -85,7 +85,7 @@ Utiliser cet endpoint pour afficher la barre de progression KYC sans charger tou
 
 Liste tous les documents soumis dans le dossier KYC en cours.
 
-**Réponse — `200 OK` :** Tableau de `ClientKycDocumentResponse`.
+**Réponse, `200 OK` :** Tableau de `ClientKycDocumentResponse`.
 
 ---
 
@@ -96,7 +96,7 @@ Téléverse un nouveau document KYC. **Content-Type : `multipart/form-data`**
 **Champs du formulaire :**
 | Champ | Requis | Description |
 |---|---|---|
-| `file` | Oui | Fichier à uploader (PDF, JPEG, PNG — max 10 Mo) |
+| `file` | Oui | Fichier à uploader (PDF, JPEG, PNG, max 10 Mo) |
 | `documentType` | Oui | Code du type de document (voir tableau ci-dessous) |
 | `documentNumber` | Non | Numéro du document |
 | `issueDate` | Non | Date d'émission (ISO : `2020-01-15`) |
@@ -115,7 +115,7 @@ Téléverse un nouveau document KYC. **Content-Type : `multipart/form-data`**
 | `BANK_STATEMENT` | Relevé bancaire |
 | `OTHER` | Autre document |
 
-**Réponse — `201 Created` :** `ClientKycDocumentResponse` avec `status: "PENDING"`.
+**Réponse, `201 Created` :** `ClientKycDocumentResponse` avec `status: "PENDING"`.
 
 **Erreurs :**
 | Statut | Signification |
@@ -146,14 +146,14 @@ await fetch('/sni/api/v1/client/documents/kyc/documents', {
 
 Retourne les détails et le statut de vérification d'un document spécifique.
 
-**Réponse — `200 OK` :** `ClientKycDocumentResponse`.
+**Réponse, `200 OK` :** `ClientKycDocumentResponse`.
 
 **Valeurs de `status` :**
 | Statut | Signification |
 |---|---|
 | `PENDING` | En attente d'examen |
 | `VERIFIED` | Approuvé par l'admin |
-| `REJECTED` | Refusé — une nouvelle soumission est requise |
+| `REJECTED` | Refusé, une nouvelle soumission est requise |
 | `EXPIRED` | Document expiré |
 
 ---
@@ -173,7 +173,7 @@ Resoumet un document (remplace le fichier). Autorisé uniquement si le statut ac
 |---|---|
 | `file` | Oui |
 
-**Réponse — `200 OK` :** `ClientKycDocumentResponse` mis à jour avec `status: "PENDING"`.
+**Réponse, `200 OK` :** `ClientKycDocumentResponse` mis à jour avec `status: "PENDING"`.
 
 ---
 
@@ -181,7 +181,7 @@ Resoumet un document (remplace le fichier). Autorisé uniquement si le statut ac
 
 Supprime un document. Autorisé uniquement si `status = PENDING` (pas encore examiné).
 
-**Réponse — `204 No Content`**
+**Réponse, `204 No Content`**
 
 ---
 
@@ -189,7 +189,7 @@ Supprime un document. Autorisé uniquement si `status = PENDING` (pas encore exa
 
 Soumet le dossier KYC complet pour examen par l'admin. Autorisé uniquement si le statut du dossier est `IN_PROGRESS` ou `PENDING_CORRECTION`.
 
-**Réponse — `200 OK` :** `ClientKycStatusResponse` mis à jour avec `status: "SUBMITTED"`.
+**Réponse, `200 OK` :** `ClientKycStatusResponse` mis à jour avec `status: "SUBMITTED"`.
 
 **Erreurs :**
 | Statut | Signification |
@@ -199,7 +199,7 @@ Soumet le dossier KYC complet pour examen par l'admin. Autorisé uniquement si l
 
 ---
 
-## Contrats — `/client/documents/contracts`
+## Contrats, `/client/documents/contracts`
 
 ### GET `/client/documents/contracts`
 
@@ -207,7 +207,7 @@ Retourne les contrats du membre, paginés.
 
 **Paramètres de requête :** `page`, `size`, `sort` (défaut : `createdAt,desc`)
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "content": [
@@ -234,7 +234,7 @@ Retourne les contrats du membre, paginés.
 
 Retourne les détails complets d'un contrat.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "contractCode": "CONTRACT-20260601-0001",
@@ -285,7 +285,7 @@ Signe le contrat électroniquement. Autorisé uniquement quand `canSign: true`.
 
 `accepted` doit être `true`. `signatureData` est optionnel (ex. : signature dessinée encodée en base64).
 
-**Réponse — `200 OK` :** `ClientContractResponse` mis à jour avec `status: "SIGNED"`.
+**Réponse, `200 OK` :** `ClientContractResponse` mis à jour avec `status: "SIGNED"`.
 
 **Erreurs :**
 | Statut | Signification |

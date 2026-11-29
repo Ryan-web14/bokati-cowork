@@ -1,4 +1,4 @@
-# Client Portal — Self-Registration, Authentication & Onboarding Flow
+# Client Portal, Self-Registration, Authentication & Onboarding Flow
 
 > **Audience** : Développeur frontend  
 > **Base URL** : `https://api.elleaose.com/sni/api/v1`  
@@ -11,11 +11,11 @@
 1. [Vue d'ensemble du flux](#1-vue-densemble-du-flux)
 2. [Inscription (Self-Registration)](#2-inscription-self-registration)
 3. [Vérification email (OTT)](#3-vérification-email-ott)
-4. [Connexion — 3 méthodes](#4-connexion--3-méthodes)
+4. [Connexion, 3 méthodes](#4-connexion--3-méthodes)
 5. [Onboarding Status](#5-onboarding-status)
-6. [KYC — Soumission des documents](#6-kyc--soumission-des-documents)
+6. [KYC, Soumission des documents](#6-kyc--soumission-des-documents)
 7. [Profil client](#7-profil-client)
-8. [Mot de passe — Reset & Change](#8-mot-de-passe--reset--change)
+8. [Mot de passe, Reset & Change](#8-mot-de-passe--reset--change)
 9. [Déverrouillage de compte](#9-déverrouillage-de-compte)
 10. [Gestion des sessions](#10-gestion-des-sessions)
 11. [Diagramme de séquence complet](#11-diagramme-de-séquence-complet)
@@ -208,7 +208,7 @@ Renvoie un nouveau code si le précédent a expiré.
 
 ---
 
-## 4. Connexion — 3 méthodes
+## 4. Connexion, 3 méthodes
 
 ### Méthode 1 : Login classique (email + mot de passe)
 
@@ -323,7 +323,7 @@ Révoque le refresh token et invalide la session.
 
 **Headers** : `Authorization: Bearer {accessToken}`
 
-Endpoint central pour le frontend — détermine l'état d'avancement du membre et les actions à afficher.
+Endpoint central pour le frontend, détermine l'état d'avancement du membre et les actions à afficher.
 
 **Response** `200 OK` :
 ```json
@@ -367,10 +367,10 @@ Endpoint central pour le frontend — détermine l'état d'avancement du membre 
 ### `restrictedActions`
 
 Actions bloquées tant que le KYC n'est pas validé ET que la grace period est expirée :
-- `BOOKING` — Réservation de salles
-- `PAYMENT` — Paiements
-- `CONTRACT` — Signature de contrats
-- `SUBSCRIPTION` — Souscription d'abonnements
+- `BOOKING` : Réservation de salles
+- `PAYMENT` : Paiements
+- `CONTRACT` : Signature de contrats
+- `SUBSCRIPTION` : Souscription d'abonnements
 
 **Logique** :
 - Si email non vérifié → TOUT bloqué
@@ -386,7 +386,7 @@ Actions bloquées tant que le KYC n'est pas validé ET que la grace period est e
 
 ---
 
-## 6. KYC — Soumission des documents
+## 6. KYC, Soumission des documents
 
 Base path : `/client/documents/kyc`
 
@@ -529,7 +529,7 @@ Mise à jour partielle du profil.
 
 ---
 
-## 8. Mot de passe — Reset & Change
+## 8. Mot de passe, Reset & Change
 
 ### 8.1 Mot de passe oublié (depuis la page login)
 
@@ -608,7 +608,7 @@ Si un compte est verrouillé après trop de tentatives de login :
 }
 ```
 
-**Response** : `200 OK` — compte déverrouillé, l'utilisateur peut se reconnecter.
+**Response** : `200 OK` : compte déverrouillé, l'utilisateur peut se reconnecter.
 
 ---
 

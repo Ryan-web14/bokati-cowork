@@ -8,7 +8,6 @@ import lombok.Data;
 @Data
 public class InventoryLocationRequest {
 
-//    private String locationCode;
 
     @NotBlank
     private String name;

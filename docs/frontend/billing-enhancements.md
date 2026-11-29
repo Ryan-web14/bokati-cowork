@@ -1,4 +1,4 @@
-# Guide Frontend — Améliorations Facturation (Sprint Billing v2)
+# Guide Frontend, Améliorations Facturation (Sprint Billing v2)
 
 Base API : `/sni/api/v1`
 
@@ -14,7 +14,7 @@ Ce document couvre les nouvelles fonctionnalités de facturation : édition de d
 |---|---|
 | `DRAFT` | Édition complète : en-tête, lignes, remises, clauses |
 | `ISSUED`, `SENT` | Édition restreinte : date d'échéance, conditions, instructions de paiement, notes internes |
-| `PARTIALLY_PAID`, `PAID`, `CANCELLED`, `VOIDED`, `REFUNDED` | Lecture seule — aucune modification |
+| `PARTIALLY_PAID`, `PAID`, `CANCELLED`, `VOIDED`, `REFUNDED` | Lecture seule, aucune modification |
 
 ### 1.1 Mettre à jour un document
 
@@ -22,11 +22,11 @@ Ce document couvre les nouvelles fonctionnalités de facturation : édition de d
 PUT /sni/api/v1/billing/documents/{documentNumber}
 ```
 
-**Corps de la requête — édition complète (DRAFT)**
+**Corps de la requête, édition complète (DRAFT)**
 
 ```json
 {
-  "title": "Facture prestation coworking — Juin 2026",
+  "title": "Facture prestation coworking, Juin 2026",
   "description": "Mise à jour suite validation client",
   "terms": "Paiement sous 30 jours.",
   "issueDate": "2026-06-01",
@@ -35,7 +35,7 @@ PUT /sni/api/v1/billing/documents/{documentNumber}
   "poNumber": "PO-0099",
   "projectCode": "PROJ-BETA",
   "salespersonCode": "USR-RYAN",
-  "paymentInstructions": "Virement Eco Bank — réf. à rappeler",
+  "paymentInstructions": "Virement Eco Bank, réf. à rappeler",
   "bankDetailsJson": "{\"bank\":\"Eco Bank\",\"rib\":\"123 456 789\"}",
   "language": "fr",
   "internalNotes": "Client a demandé une révision de la remise le 2026-06-05",
@@ -45,7 +45,7 @@ PUT /sni/api/v1/billing/documents/{documentNumber}
       "lineOrder": 1,
       "lineType": "SERVICE",
       "itemCode": "BUREAU-001",
-      "description": "Bureau privatif — juillet 2026",
+      "description": "Bureau privatif, juillet 2026",
       "quantity": 1,
       "unit": "mois",
       "unitPrice": 150000,
@@ -69,7 +69,7 @@ PUT /sni/api/v1/billing/documents/{documentNumber}
 }
 ```
 
-**Corps de la requête — édition restreinte (ISSUED / SENT)**
+**Corps de la requête, édition restreinte (ISSUED / SENT)**
 
 ```json
 {
@@ -95,7 +95,7 @@ Champs ignorés si le document n'est pas en statut `DRAFT` (retournés sans erre
 
 ### 1.2 Champ `internalNotes`
 
-Disponible sur tous les documents. Visible uniquement dans l'interface admin et manager — jamais affiché sur le PDF client ni dans les emails.
+Disponible sur tous les documents. Visible uniquement dans l'interface admin et manager, jamais affiché sur le PDF client ni dans les emails.
 
 Ce champ est aussi accessible en lecture dans la réponse standard :
 
@@ -200,7 +200,7 @@ Aucune réservation dans le système. Le staff saisit manuellement les détails.
   },
   "extraLines": [],
   "terms": "Paiement sous 15 jours.",
-  "internalNotes": "Réservation non saisie dans le système — client walk-in"
+  "internalNotes": "Réservation non saisie dans le système, client walk-in"
 }
 ```
 
@@ -222,7 +222,7 @@ Aucune réservation dans le système. Le staff saisit manuellement les détails.
 
 ---
 
-## 3. Catalogue de services — Préremplissage des lignes
+## 3. Catalogue de services, Préremplissage des lignes
 
 ### 3.1 Recherche unifiée dans le catalogue
 
@@ -235,7 +235,7 @@ GET /sni/api/v1/billing/catalog/lookup?q=salle&source=SERVICE_CATALOG,INVENTORY_
 | Paramètre | Type | Description |
 |---|---|---|
 | `q` | string | Texte libre (nom, code, description) |
-| `source` | enum(s) | Filtrer par source : `SERVICE_CATALOG`, `INVENTORY_ITEM`, `RESOURCE` — virgule pour plusieurs |
+| `source` | enum(s) | Filtrer par source : `SERVICE_CATALOG`, `INVENTORY_ITEM`, `RESOURCE` : virgule pour plusieurs |
 | `category` | string | Filtrer par catégorie (SERVICE_CATALOG uniquement) |
 | `page`, `size` | int | Pagination |
 
@@ -259,7 +259,7 @@ GET /sni/api/v1/billing/catalog/lookup?q=salle&source=SERVICE_CATALOG,INVENTORY_
       "sourceType": "INVENTORY_ITEM",
       "sourceCode": "INV-CAFE-001",
       "name": "Pack café & boissons",
-      "description": "Accès boissons chaudes — forfait journée",
+      "description": "Accès boissons chaudes, forfait journée",
       "category": "CONSOMMABLE",
       "unit": "forfait",
       "unitPrice": 3000,
@@ -321,7 +321,7 @@ POST /sni/api/v1/billing/catalog
 ```json
 {
   "name": "Location poste coworking",
-  "description": "Accès espace coworking — poste fixe",
+  "description": "Accès espace coworking, poste fixe",
   "category": "ESPACE",
   "unit": "jour",
   "unitPrice": 8000,
@@ -348,7 +348,7 @@ POST /sni/api/v1/billing/catalog
 {
   "itemCode": "SVC-000001",
   "name": "Location poste coworking",
-  "description": "Accès espace coworking — poste fixe",
+  "description": "Accès espace coworking, poste fixe",
   "category": "ESPACE",
   "unit": "jour",
   "unitPrice": 8000,
@@ -486,7 +486,7 @@ PATCH /sni/api/v1/billing/documents/{documentNumber}/recoverables/{recoverableNu
 
 ```json
 {
-  "notes": "Badge perdu par le client — déduction appliquée sur caution"
+  "notes": "Badge perdu par le client, déduction appliquée sur caution"
 }
 ```
 
@@ -513,7 +513,7 @@ Aucun corps requis.
 
 **Réponse** : `BillingDocumentResponse` du nouveau document (statut `DRAFT`).
 
-Cas d'usage : facturation récurrente pour un même client — dupliquer le mois précédent, ajuster les dates, émettre.
+Cas d'usage : facturation récurrente pour un même client, dupliquer le mois précédent, ajuster les dates, émettre.
 
 ---
 

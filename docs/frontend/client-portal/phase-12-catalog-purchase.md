@@ -1,4 +1,4 @@
-# Portail Client — Phase 12 : Guide Frontend — Catalogue & Achat d'Abonnements et Passes
+# Portail Client, Phase 12 : Guide Frontend, Catalogue & Achat d'Abonnements et Passes
 
 Tous les endpoints requièrent `Authorization: Bearer <accessToken>` sauf mention contraire.
 
@@ -20,7 +20,7 @@ Liste les plans d'abonnement disponibles (actifs et visibles uniquement).
 
 **Valeurs de `planType` :** `MEMBERSHIP`, `COWORKING_ACCESS`, `DEDICATED_DESK`, `PRIVATE_OFFICE`, `MEETING_ROOM_PACK`, `VIRTUAL_OFFICE`, `COMPANY_PLAN`, `CUSTOM`
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "data": [
@@ -66,7 +66,7 @@ Liste les plans d'abonnement disponibles (actifs et visibles uniquement).
 
 Retourne le détail complet d'un plan avec ses tarifs, avantages et droits.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "code": "PLN-COW-IND-202604-00000001",
@@ -133,7 +133,7 @@ Retourne le détail complet d'un plan avec ses tarifs, avantages et droits.
 }
 ```
 
-**Erreur — `404` :** Plan introuvable, archivé ou non visible.
+**Erreur, `404` :** Plan introuvable, archivé ou non visible.
 
 **UX :**
 - Afficher une page détaillée avec :
@@ -166,7 +166,7 @@ Crée un abonnement pour le membre authentifié.
 | `billingCycle` | enum | Oui | `MONTHLY`, `QUARTERLY`, `YEARLY`, `ONE_TIME`, `DAILY`, `WEEKLY` |
 | `autoRenew` | boolean | Non | Défaut : `true` |
 
-**Réponse — `200 OK` :** Retourne l'objet `SubscriptionResponse` (voir Phase 9).
+**Réponse, `200 OK` :** Retourne l'objet `SubscriptionResponse` (voir Phase 9).
 
 **Flux UX :**
 1. Utilisateur consulte le catalogue → sélectionne un plan
@@ -208,7 +208,7 @@ Achète un pass pour le membre authentifié.
 
 **Valeurs de `passType` :** `DAY_PASS`, `TIME_PACK`, `VISITOR_PASS`, `MEETING_ROOM_PACK`, `PROMOTIONAL_PASS`, `SUBSCRIPTION_PASS`, `COMPANY_SHARED_PASS`, `CUSTOM`
 
-**Réponse — `200 OK` :** Retourne l'objet `PassResponse` (voir Phase 9).
+**Réponse, `200 OK` :** Retourne l'objet `PassResponse` (voir Phase 9).
 
 **Flux UX :**
 1. Utilisateur consulte le catalogue des passes
@@ -247,7 +247,7 @@ Initie un paiement Mobile Money pour la facture liée à l'abonnement.
 
 **Valeurs de `correspondent` :** `MTN_MOMO_COG`, `AIRTEL_COG`, `MTN_MOMO_COD`, `AIRTEL_COD`, `ORANGE_COD`, `VODACOM_COD`
 
-**Réponse — `200 OK` :** Retourne `MobileMoneyDepositResponse` avec le statut de l'initiation.
+**Réponse, `200 OK` :** Retourne `MobileMoneyDepositResponse` avec le statut de l'initiation.
 
 **Erreurs :**
 | HTTP | Condition |
@@ -263,7 +263,7 @@ Paie la facture liée à l'abonnement via le portefeuille du membre.
 
 **Aucun corps de requête.**
 
-**Réponse — `200 OK` :** Retourne `PaymentTransactionResponse`.
+**Réponse, `200 OK` :** Retourne `PaymentTransactionResponse`.
 
 **Erreurs :**
 | HTTP | Condition |
@@ -300,7 +300,7 @@ Paie la facture liée au pass via le portefeuille du membre.
 
 Retourne tous les droits actifs du membre (issus de tous ses abonnements et passes).
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 [
   {
@@ -326,7 +326,7 @@ Retourne tous les droits actifs du membre (issus de tous ses abonnements et pass
 
 ---
 
-## Flux de paiement — Deux chemins possibles
+## Flux de paiement, Deux chemins possibles
 
 Le client peut payer sa facture de deux manières :
 
@@ -342,7 +342,7 @@ Le client peut payer sa facture de deux manières :
 ```
 1. GET /client/subscriptions/{n}            → détail de l'abonnement
 2. POST /client/subscriptions/{n}/pay/mobile-money  ou  /pay/wallet
-   — ou —
+   ou -
 1. GET /client/passes/{n}                   → détail du pass
 2. POST /client/passes/{n}/pay/mobile-money  ou  /pay/wallet
 ```
@@ -391,9 +391,9 @@ Les deux chemins produisent le même résultat : création d'un intent de paieme
 │  └───────────────────────────────────────────────────────────────┘   │
 │                                                                      │
 │  Avantages inclus :                                                  │
-│  ✓ Wi-Fi Haut Débit — Connexion fibre optique illimitée              │
-│  ✓ Espace Café — Accès libre au coin café et boissons              │
-│  ✓ Imprimante — 50 pages/mois incluses                              │
+│  ✓ Wi-Fi Haut Débit, Connexion fibre optique illimitée              │
+│  ✓ Espace Café, Accès libre au coin café et boissons              │
+│  ✓ Imprimante, 50 pages/mois incluses                              │
 │                                                                      │
 │  Droits :                                                            │
 │  • 160 heures de bureau partagé / mois                               │

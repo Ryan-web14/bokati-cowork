@@ -1,4 +1,4 @@
-# Mobile Money — PawaPay · Guide de test
+# Mobile Money, PawaPay · Guide de test
 
 ## URLs de base
 
@@ -36,9 +36,9 @@ Dans le tableau de bord PawaPay ([dashboard.pawapay.io](https://dashboard.pawapa
 
 ---
 
-## Flux complet — Deposit
+## Flux complet, Deposit
 
-### Étape 1 — Créer un PaymentIntent
+### Étape 1, Créer un PaymentIntent
 
 ```http
 POST /sni/api/v1/payments/intents
@@ -56,7 +56,7 @@ Content-Type: application/json
 }
 ```
 
-**Réponse** — noter `intentNumber` :
+**Réponse** : noter `intentNumber` :
 ```json
 {
   "intentNumber": "INT-CUST-20240101-00001",
@@ -68,7 +68,7 @@ Content-Type: application/json
 
 ---
 
-### Étape 2 — Initier le deposit mobile money
+### Étape 2, Initier le deposit mobile money
 
 ```http
 PATCH /sni/api/v1/payments/intents/INT-CUST-20240101-00001/mobile-money
@@ -82,7 +82,7 @@ Content-Type: application/json
 }
 ```
 
-**Réponse** — la transaction est en attente de confirmation opérateur :
+**Réponse** : la transaction est en attente de confirmation opérateur :
 ```json
 {
   "transactionNumber": "TXN-MOB-20240101-00001",
@@ -99,7 +99,7 @@ Le client reçoit une demande USSD/push sur son téléphone.
 
 ---
 
-### Étape 3 — Callback PawaPay (automatique)
+### Étape 3, Callback PawaPay (automatique)
 
 PawaPay appelle `POST /sni/api/v1/payments/mobile-money/pawaypay/callback` :
 
@@ -165,7 +165,7 @@ Content-Type: application/json
 }
 ```
 
-**Réponse** — la transaction de remboursement est en `PROCESSING` :
+**Réponse** : la transaction de remboursement est en `PROCESSING` :
 ```json
 {
   "transactionNumber": "TXN-MOB-20240101-00002",
@@ -233,7 +233,7 @@ Pour déclencher des scénarios spécifiques, utiliser les numéros de test docu
 | `242050000001` | Orange Congo | Succès |
 | `243810000001` | Airtel RDC | Succès |
 
-> En sandbox PawaPay, le résultat réel dépend de la configuration du compte sandbox — vérifier les numéros de test dans le dashboard.
+> En sandbox PawaPay, le résultat réel dépend de la configuration du compte sandbox, vérifier les numéros de test dans le dashboard.
 
 ---
 

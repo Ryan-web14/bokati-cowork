@@ -1,16 +1,16 @@
-# Portail Client — Phase 11 : Guide Frontend — Notifications, Profil & Sessions
+# Portail Client, Phase 11 : Guide Frontend, Notifications, Profil & Sessions
 
 Tous les endpoints requièrent `Authorization: Bearer <accessToken>`.
 
 ---
 
-## Profil — `/client/profile`
+## Profil, `/client/profile`
 
 ### GET `/client/profile`
 
 Retourne le profil du membre authentifié.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "memberId": "MBR-202601-XXXX",
@@ -48,9 +48,9 @@ Met à jour les informations du profil. Tous les champs sont optionnels.
 
 **Contraintes :** `firstname`/`lastname` max 350 caractères, `phone`/`whatsappPhone` max 30 caractères.
 
-**Réponse — `200 OK` :** `ClientProfileResponse` mis à jour.
+**Réponse, `200 OK` :** `ClientProfileResponse` mis à jour.
 
-**UX :** Mettre à jour l'état local depuis la réponse — ne pas refaire un GET.
+**UX :** Mettre à jour l'état local depuis la réponse, ne pas refaire un GET.
 
 ---
 
@@ -60,7 +60,7 @@ Initie un changement de mot de passe en envoyant un email de réinitialisation.
 
 **Corps :** Aucun.
 
-**Réponse — `204 No Content`**
+**Réponse, `204 No Content`**
 
 > **Comportement :** Cette action envoie un email de réinitialisation de mot de passe à l'adresse du membre. Le membre clique sur le lien dans l'email pour définir son nouveau mot de passe. Il n'y a pas de saisie d'ancien/nouveau mot de passe directement dans le portail.
 
@@ -72,7 +72,7 @@ Initie un changement de mot de passe en envoyant un email de réinitialisation.
 
 ---
 
-## Notifications — `/client/notifications`
+## Notifications, `/client/notifications`
 
 ### GET `/client/notifications`
 
@@ -83,7 +83,7 @@ Retourne les notifications non lues du membre (les plus récentes en premier).
 |---|---|---|
 | `limit` | int | Nombre max à retourner (défaut : 10, max : 50) |
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 [
   {
@@ -116,7 +116,7 @@ Marque une notification spécifique comme lue.
 
 **Corps :** Aucun.
 
-**Réponse — `204 No Content`**
+**Réponse, `204 No Content`**
 
 ---
 
@@ -126,11 +126,11 @@ Marque toutes les notifications non lues du membre comme lues.
 
 **Corps :** Aucun.
 
-**Réponse — `204 No Content`**
+**Réponse, `204 No Content`**
 
 ---
 
-### Widget de notification — Barre de navigation
+### Widget de notification, Barre de navigation
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -150,13 +150,13 @@ Marque toutes les notifications non lues du membre comme lues.
 
 ---
 
-## Sessions — `/client/sessions`
+## Sessions, `/client/sessions`
 
 ### GET `/client/sessions`
 
 Liste les sessions actives (refresh tokens non révoqués) du membre.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 [
   {
@@ -172,7 +172,7 @@ Liste les sessions actives (refresh tokens non révoqués) du membre.
 ]
 ```
 
-> **Note :** Les sessions n'incluent pas d'informations sur l'appareil ou l'adresse IP — uniquement l'ID, la date d'expiration et le statut actif.
+> **Note :** Les sessions n'incluent pas d'informations sur l'appareil ou l'adresse IP, uniquement l'ID, la date d'expiration et le statut actif.
 
 ---
 
@@ -180,11 +180,11 @@ Liste les sessions actives (refresh tokens non révoqués) du membre.
 
 Révoque une session spécifique.
 
-**Réponse — `204 No Content`**
+**Réponse, `204 No Content`**
 
-**Erreur — `404` :** Session introuvable ou appartient à un autre membre.
+**Erreur, `404` :** Session introuvable ou appartient à un autre membre.
 
-> **Note :** Si le membre révoque sa session actuelle, son access token restera valide jusqu'à expiration (15 min), mais il ne pourra plus renouveler — il sera déconnecté au prochain rafraîchissement.
+> **Note :** Si le membre révoque sa session actuelle, son access token restera valide jusqu'à expiration (15 min), mais il ne pourra plus renouveler, il sera déconnecté au prochain rafraîchissement.
 
 ---
 
@@ -192,7 +192,7 @@ Révoque une session spécifique.
 
 Révoque **toutes** les sessions actives du membre.
 
-**Réponse — `204 No Content`**
+**Réponse, `204 No Content`**
 
 > **ATTENTION :** Cela déconnecte le membre de tous ses appareils, y compris la session en cours. Afficher un avertissement clair avant d'appeler cet endpoint.
 
@@ -209,7 +209,7 @@ Après succès : effacer les tokens côté client → rediriger vers la page de 
 
 ---
 
-## Page Paramètres — Structure recommandée
+## Page Paramètres, Structure recommandée
 
 ```
 Paramètres

@@ -1,8 +1,8 @@
-# KYC Document Upload — Client (Espace Client) Guide
+# KYC Document Upload, Client (Espace Client) Guide
 
 Base URL: `/sni/api/v1`
 
-All client endpoints require a valid Member JWT. The member identity is derived from the token — no owner params needed.
+All client endpoints require a valid Member JWT. The member identity is derived from the token, no owner params needed.
 
 ---
 
@@ -39,9 +39,9 @@ GET /document-types/{code}/upload-config
 
 | Field config | What to render |
 |---|---|
-| `requiresDocumentNumber=true` | Text input "Numéro de document" — **required** |
-| `requiresIssueDate=true` | Date input "Date d'émission" — **required** |
-| `requiresExpiryDate=true` | Date input "Date d'expiration" — **required** |
+| `requiresDocumentNumber=true` | Text input "Numéro de document", **required** |
+| `requiresIssueDate=true` | Date input "Date d'émission", **required** |
+| `requiresExpiryDate=true` | Date input "Date d'expiration", **required** |
 | `requiresDocumentNumber=false` | Do NOT render that input |
 | `requiresIssueDate=false` | Do NOT render that input |
 | `requiresExpiryDate=false` | Do NOT render that input |
@@ -102,7 +102,7 @@ Content-Type: multipart/form-data
 |-------|----------|-------------|
 | `documentType` | ✅ | Must be a valid active code |
 | `file` | ✅ | Size and MIME validated against DocumentType config |
-| `side` | — | `FRONT` (default) or `BACK` |
+| `side` | | `FRONT` (default) or `BACK` |
 | `documentNumber` | conditional | **Required** if `requiresDocumentNumber=true` for this type |
 | `issueDate` | conditional | **Required** (`yyyy-MM-dd`) if `requiresIssueDate=true` for this type |
 | `expiryDate` | conditional | **Required** (`yyyy-MM-dd`) if `requiresExpiryDate=true` for this type |
@@ -111,8 +111,8 @@ Content-Type: multipart/form-data
 
 For types where `requiresBackSide=true` (e.g. CNI):
 
-1. `side=FRONT` — upload the front face → creates the KYC entry
-2. `side=BACK` — upload the back face → attaches to the existing entry
+1. `side=FRONT` : upload the front face → creates the KYC entry
+2. `side=BACK` : upload the back face → attaches to the existing entry
 
 BACK upload returns `400` if FRONT has not been uploaded yet.
 
@@ -256,8 +256,8 @@ Useful for progress bars.
 | Type | Number | Issue Date | Expiry Date | Back Side |
 |------|--------|-----------|------------|-----------|
 | `CNI` | ✅ required | ✅ required | ✅ required | ✅ required |
-| `PASSEPORT` | ✅ required | ✅ required | ✅ required | — |
-| `NIU` | ✅ required | — | ✅ required | — |
-| `JUSTIFICATIF_DOMICILE` | — | — | — | — |
-| `REGISTRE_COMMERCE` | ✅ required | ✅ required | — | — |
-| `PHOTO_IDENTITE` | — | — | — | — |
+| `PASSEPORT` | ✅ required | ✅ required | ✅ required | |
+| `NIU` | ✅ required | | ✅ required | |
+| `JUSTIFICATIF_DOMICILE` | |, | |, |
+| `REGISTRE_COMMERCE` | ✅ required | ✅ required | |, |
+| `PHOTO_IDENTITE` | |, | |, |

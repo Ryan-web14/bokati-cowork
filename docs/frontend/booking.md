@@ -1224,7 +1224,7 @@ lisibles par `GET /resource-pricing-rules?resourceCode=...`.
 `POST /client/bookings` et `POST /client/bookings/availability` ne portent aucun `bookingUnit` :
 le tarif s'y deduit toujours de la duree. Envoyer le champ sur une session client authentifiee
 donne un `400 Propriete inconnue dans le corps de la requete : bookingUnit`, le rejet des
-proprietes inconnues etant global. C'est voulu — un client ne choisit pas son propre tarif.
+proprietes inconnues etant global. C'est voulu, un client ne choisit pas son propre tarif.
 
 Une reservation client passe donc forcement par le tableau des paliers ci-dessus, et le montant
 affiche avant confirmation est celui qui sera facture.

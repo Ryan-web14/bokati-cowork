@@ -1,4 +1,4 @@
-# Guide Frontend/API — Payment / Billing / Wallet, phases 2 à 5
+# Guide Frontend/API, Payment / Billing / Wallet, phases 2 à 5
 
 Ce document décrit l'impact frontend des évolutions implémentées suite à
 `docs/plan-payment-billing-wallet-improvements.md`, phases 2 à 5 :
@@ -12,7 +12,7 @@ Toutes les routes mentionnées sont préfixées par `/api/v1` (voir `ApiPath.V1`
 
 ---
 
-## 1. Caisse — alerte de dépassement de plafond (`/payments/cash-registers`)
+## 1. Caisse, alerte de dépassement de plafond (`/payments/cash-registers`)
 
 ### 1.1 Nouveau champ `managerEmail`
 
@@ -48,7 +48,7 @@ ou tout déclenchement automatique de `analyzeSession`), un nouveau contrôle
 - Si un mouvement fait dépasser le solde théorique (`runningBalance`) au-delà de `maxCashAmount`,
   un email est envoyé **directement au manager de la caisse** (`managerEmail`, ou à
   l'adresse superviseur si absente), via le template générique de notification.
-- Cette alerte est **indépendante** du flag d'anomalie `NEAR_MAX_CASH_RECURRENCE` — elle ne
+- Cette alerte est **indépendante** du flag d'anomalie `NEAR_MAX_CASH_RECURRENCE` : elle ne
   crée **aucun** `CashAnomalyFlag` (ce n'est pas un signal de fraude mais une notification
   opérationnelle directe). Elle n'apparaît donc pas dans
   `GET /payments/cash-registers/anomalies`.
@@ -56,13 +56,13 @@ ou tout déclenchement automatique de `analyzeSession`), un nouveau contrôle
   caisse ; aucune nouvelle alerte de dépassement n'est renvoyée avant l'écoulement du délai
   configuré par `bokati.payment.cash-register.alert-cooldown-hours` (par défaut **6 heures**).
 
-Côté frontend : aucun nouvel endpoint à consommer pour ce point — le comportement est
+Côté frontend : aucun nouvel endpoint à consommer pour ce point, le comportement est
 purement notificatif (email). Si une vue "historique des alertes caisse" est envisagée plus
 tard, il faudra prévoir un endpoint dédié (non implémenté ici).
 
 ---
 
-## 2. Réservations — annulation : avoir et remboursement automatiques
+## 2. Réservations, annulation : avoir et remboursement automatiques
 
 ### 2.1 Nouvel endpoint : politique d'annulation
 
@@ -111,7 +111,7 @@ Quand une réservation **confirmée ou en cours** (`CONFIRMED`/`IN_PROGRESS`), d
      (`editType = "CANCELLATION_AUTO_CREDIT_NOTE"`), visible via
      `GET /billing/documents/{documentNumber}/edit-history` (si exposé côté UI facturation).
 3. Si aucun palier ne s'applique ou que le pourcentage est nul (ex. annulation tardive),
-   **aucun avoir ni remboursement n'est généré** — uniquement l'annulation standard.
+   **aucun avoir ni remboursement n'est généré** : uniquement l'annulation standard.
 
 Ce traitement est **best-effort et non bloquant** : une erreur lors de la génération de
 l'avoir/remboursement n'empêche jamais l'annulation de la réservation (elle est journalisée
@@ -122,7 +122,7 @@ transactions).
 
 ---
 
-## 3. Abonnements — acompte/caution bloqué via Wallet (`WalletHold`)
+## 3. Abonnements, acompte/caution bloqué via Wallet (`WalletHold`)
 
 ### 3.1 Création d'abonnement
 
@@ -141,7 +141,7 @@ GET /wallets/{walletNumber}/holds?sourceType=SUBSCRIPTION&sourceCode={subscripti
 ```
 
 > Comportement **non bloquant** : si le wallet ne peut pas être résolu ou si la pose du hold
-> échoue (ex. solde insuffisant — selon l'implémentation de `WalletHoldService.create`),
+> échoue (ex. solde insuffisant, selon l'implémentation de `WalletHoldService.create`),
 > l'abonnement est tout de même créé ; l'erreur est journalisée côté serveur. Le frontend
 > peut donc afficher un état "acompte non bloqué" si `GET .../holds` ne retourne aucun hold
 > `ACTIVE` pour cet abonnement, et orienter vers une relance manuelle.
@@ -153,20 +153,20 @@ GET /wallets/{walletNumber}/holds?sourceType=SUBSCRIPTION&sourceCode={subscripti
 `sourceCode = subscriptionNumber`) est traité automatiquement :
 
 - **Aucune facture impayée** pour le souscripteur → le hold est **libéré**
-  (`WalletHoldStatus.RELEASED`) — les fonds redeviennent disponibles dans le wallet.
+  (`WalletHoldStatus.RELEASED`), les fonds redeviennent disponibles dans le wallet.
 - **Facture(s) impayée(s)** détectée(s) (via les documents "recouvrables" du souscripteur)
-  → le hold est **capturé** (`WalletHoldStatus.CAPTURED`) — le montant est définitivement
+  → le hold est **capturé** (`WalletHoldStatus.CAPTURED`), le montant est définitivement
   déduit du wallet pour compenser l'impayé. Un événement est tracé dans l'historique de
   l'abonnement (`GET /subscriptions/{subscriptionNumber}/events` ou équivalent).
 
 > Limite de scope volontaire : aucune facture de régularisation n'est générée
-> automatiquement lors d'une capture — cela reste une suite manuelle pour l'équipe finance.
+> automatiquement lors d'une capture, cela reste une suite manuelle pour l'équipe finance.
 > Le frontend peut simplement refléter le statut final du hold (`CAPTURED`/`RELEASED`) dans
 > la vue wallet/abonnement.
 
 ---
 
-## 4. Paiements — historique des remboursements partiels et plafonnement
+## 4. Paiements, historique des remboursements partiels et plafonnement
 
 ### 4.1 Nouvel endpoint : liste des remboursements d'une transaction
 
@@ -175,12 +175,12 @@ GET /payments/transactions/{transactionNumber}/refunds
 ```
 
 Retourne la liste chronologique (`PaymentTransactionResponse[]`) de tous les remboursements
-et contrepassations émis pour cette transaction d'origine — utile pour afficher un historique
+et contrepassations émis pour cette transaction d'origine, utile pour afficher un historique
 détaillé "remboursé X le DD/MM, remboursé Y le DD/MM…" sur la fiche transaction/paiement.
 
 ### 4.2 Changement de comportement : `POST /payments/transactions/{transactionNumber}/refund`
 
-**Avant** : un seul remboursement (partiel ou total) était possible par transaction — toute
+**Avant** : un seul remboursement (partiel ou total) était possible par transaction, toute
 tentative suivante échouait avec un conflit "transaction already refunded", même si le
 premier remboursement n'était que partiel.
 
@@ -196,7 +196,7 @@ premier remboursement n'était que partiel.
   **409 Conflict** ("transaction already fully refunded/reversed").
 - Le **statut de la transaction d'origine** ne bascule à `REFUNDED`/`REVERSED` (et celui de
   l'intention de paiement associée) **que lorsque le cumul des remboursements atteint le
-  montant total d'origine** — pas de nouveau statut intermédiaire introduit (la transaction
+  montant total d'origine**, pas de nouveau statut intermédiaire introduit (la transaction
   reste `SUCCEEDED` tant que le remboursement est partiel). Le frontend doit donc se fier au
   cumul (`GET .../refunds`) plutôt qu'au seul statut pour déterminer si une transaction a été
   partiellement remboursée.
@@ -210,10 +210,10 @@ premier remboursement n'était que partiel.
 
 | Méthode | Route | Nouveauté |
 |---|---|---|
-| GET | `/bookings/cancellation-policy` | Nouveau — paliers de remboursement actifs |
-| GET | `/payments/transactions/{transactionNumber}/refunds` | Nouveau — historique des remboursements |
+| GET | `/bookings/cancellation-policy` | Nouveau, paliers de remboursement actifs |
+| GET | `/payments/transactions/{transactionNumber}/refunds` | Nouveau, historique des remboursements |
 | POST | `/payments/cash-registers` (create) | Champ `managerEmail` ajouté à la requête et à la réponse |
-| POST | `/payments/transactions/{transactionNumber}/refund` | Comportement changé — plafonnement cumulé, 400 si dépassement, statut d'origine ne flippe qu'au remboursement complet |
-| PATCH | `/bookings/{bookingNumber}/cancel` | Comportement enrichi — avoir + remboursement automatiques selon la politique d'annulation (non bloquant) |
-| POST | `/subscriptions` | Comportement enrichi — pose automatique d'un `WalletHold` si `depositAmount > 0` (non bloquant) |
-| (lifecycle) | annulation d'abonnement | Comportement enrichi — libération ou capture automatique du `WalletHold` de dépôt |
+| POST | `/payments/transactions/{transactionNumber}/refund` | Comportement changé, plafonnement cumulé, 400 si dépassement, statut d'origine ne flippe qu'au remboursement complet |
+| PATCH | `/bookings/{bookingNumber}/cancel` | Comportement enrichi, avoir + remboursement automatiques selon la politique d'annulation (non bloquant) |
+| POST | `/subscriptions` | Comportement enrichi, pose automatique d'un `WalletHold` si `depositAmount > 0` (non bloquant) |
+| (lifecycle) | annulation d'abonnement | Comportement enrichi, libération ou capture automatique du `WalletHold` de dépôt |

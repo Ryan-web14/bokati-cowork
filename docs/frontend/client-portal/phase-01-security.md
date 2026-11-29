@@ -1,8 +1,8 @@
-# Client Portal — Phase 1 : Sécurité & Accès
+# Client Portal, Phase 1 : Sécurité & Accès
 ## Guide d'intégration Frontend
 
 **Date :** 2026-06-14  
-**Phase :** 1 — Fondation sécurité  
+**Phase :** 1, Fondation sécurité  
 **Statut :** Implémenté
 
 ---
@@ -17,7 +17,7 @@ Avant Phase 1, toutes les routes `/sni/api/v1/**` exigeaient un rôle admin. Apr
 
 ---
 
-## 2. Authentification — Flux de base
+## 2. Authentification, Flux de base
 
 ### 2.1 Login
 
@@ -146,12 +146,12 @@ Révoque le refresh token côté serveur. Supprimer les deux tokens côté clien
 | Access token | **Memory** (variable JS, pas localStorage) | 15 min |
 | Refresh token | **HttpOnly cookie** (si même domaine) ou **localStorage** (si mobile/SPA cross-origin) | 7 jours |
 
-> Ne jamais stocker l'access token dans localStorage — XSS lisible.  
+> Ne jamais stocker l'access token dans localStorage, XSS lisible.  
 > Le refresh token en localStorage est acceptable sur mobile natif ou SPA sans SSR.
 
 ---
 
-## 5. Onboarding progressif — Grace period 7 jours
+## 5. Onboarding progressif, Grace period 7 jours
 
 ### 5.1 Principe
 
@@ -223,7 +223,7 @@ avant que certaines fonctionnalités soient restreintes.
 
 ## 6. Flux d'inscription (Self-Registration)
 
-### Étape 1 — Formulaire d'inscription
+### Étape 1, Formulaire d'inscription
 
 ```
 POST /sni/api/v1/auth/register
@@ -260,7 +260,7 @@ Content-Type: application/json
 { "errorCode": "INVALID_EMAIL_FORMAT" }
 ```
 
-### Étape 2 — Vérification email (OTT)
+### Étape 2, Vérification email (OTT)
 
 ```
 POST /sni/api/v1/auth/ott/validate
@@ -292,7 +292,7 @@ Après ce point, le membre est authentifié. Rediriger vers le dashboard portal.
 { "errorCode": "OTT_EXPIRED", "errorDescription": "Code expiré (15 min)" }
 ```
 
-### Étape 3 — Renvoyer le code
+### Étape 3, Renvoyer le code
 
 ```
 POST /sni/api/v1/auth/ott/request
@@ -320,13 +320,13 @@ Content-Type: application/json
 ## 7. Flux connexion OTT (sans mot de passe)
 
 ```
-Étape 1 — Demander un code :
+Étape 1, Demander un code :
 POST /sni/api/v1/auth/ott/request
 { "email": "jean@example.com" }
 → Reçoit { verificationToken }
 → Email avec code 6 chiffres envoyé au membre
 
-Étape 2 — Valider le code :
+Étape 2, Valider le code :
 POST /sni/api/v1/auth/ott/validate
 { "ottToken": "123456", "verificationToken": "eyJ..." }
 → Reçoit { accessToken, refreshToken }
@@ -343,9 +343,9 @@ Même résultat que le login classique. Utile comme "magic link" pour les membre
 POST /sni/api/v1/auth/password-reset/request
 { "email": "jean@example.com" }
 → Email avec lien de réinitialisation (valide 24h)
-→ Response: { "success": true } (toujours, même si email inconnu — sécurité)
+→ Response: { "success": true } (toujours, même si email inconnu, sécurité)
 
-Étape 2 — Formulaire de nouveau mot de passe :
+Étape 2, Formulaire de nouveau mot de passe :
 POST /sni/api/v1/auth/password-reset/confirm
 {
   "token": "uuid-depuis-le-lien-email",

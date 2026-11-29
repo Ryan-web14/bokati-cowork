@@ -50,3 +50,10 @@ CLAUDE.md.md
 *.b64
 storage/.prod-pw.txt
 storage/.pdf-signing-prod.password
+
+### Traces d'outillage et donnees locales ###
+CLAUDE.md
+.claude/
+*.patch
+# Documents deposes par les utilisateurs : jamais dans le depot.
+storage/documents/

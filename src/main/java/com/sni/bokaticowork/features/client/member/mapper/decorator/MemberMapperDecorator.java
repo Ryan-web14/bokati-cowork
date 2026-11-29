@@ -108,12 +108,6 @@ public abstract class MemberMapperDecorator implements MemberMapper {
             updated = true;
         }
 
-//        if (hasText(request.getCompanyName()) && isSameValue(member
-//                .getCompanyName(), request.getCompanyName())) {
-//            member
-//                    .setCompanyName(request.getCompanyName().trim());
-//            updated = true;
-//        }
 
         if (hasText(request.getEmail()) && !isSameEmail(member.getEmail(), request.getEmail())) {
             member.setEmail(request.getEmail().trim().toLowerCase(Locale.ROOT));

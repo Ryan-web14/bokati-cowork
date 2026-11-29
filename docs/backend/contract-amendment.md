@@ -1,4 +1,4 @@
-# Module Contract Amendment — Documentation Backend
+# Module Contract Amendment, Documentation Backend
 
 Documentation technique pour les développeurs backend intervenant sur le module d'avenants contractuels (`ContractAmendment`).
 
@@ -215,8 +215,8 @@ Quand `ContractAmendmentServiceImpl.sign()` bascule le contrat original en `AMEN
 | `AMENDMENT_SUBMITTED_FOR_REVIEW`      | `submitForReview()`                                    |
 | `AMENDMENT_REVIEW_APPROVED`           | `approveReview()`                                      |
 | `AMENDMENT_REVIEW_REJECTED`           | `rejectReview()`                                       |
-| `AMENDMENT_SIGNED`                    | `sign()` — pour l'avenant                              |
-| `CONTRACT_AMENDED`                    | `sign()` — pour le contrat original                    |
+| `AMENDMENT_SIGNED`                    | `sign()` : pour l'avenant                              |
+| `CONTRACT_AMENDED`                    | `sign()` : pour le contrat original                    |
 | `AMENDMENT_CANCELLED`                 | `cancel()`                                             |
 
 ---

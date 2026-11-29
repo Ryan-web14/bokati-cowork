@@ -1,4 +1,4 @@
-# Implémentation Audit — Contrat, Ressource, Member, Customer
+# Implémentation Audit, Contrat, Ressource, Member, Customer
 
 > Date d'implémentation : 2026-06-18
 > Référence audit : `docs/to-implement/audit-contrat-resource-member-customer.md` (08/06/2026)
@@ -25,11 +25,11 @@
 
 | Phase | Items | Description |
 |-------|-------|-------------|
-| **Phase 1 — Bugs critiques** | 3 | Validation téléphone corrigée, mot de passe sécurisé, endpoint REST invalide supprimé |
-| **Phase 2 — Intégrité** | 6 | Unicité email/phone, machine à états Customer, null-safety, transactions, pagination |
-| **Phase 3 — Nettoyage** | 5 | Code mort supprimé, notifications contrat branchées, champs DB mappés, isMember synchronisé |
-| **Phase 4 — Compléments** | 4 | Contraintes prix, devis croisé policy, signOrder enforced, suspension_reason séparé |
-| **Phase 5 — Features** | 5 | Renouvellement contrats, workflow approbation, templates dynamiques, alertes expiration |
+| **Phase 1, Bugs critiques** | 3 | Validation téléphone corrigée, mot de passe sécurisé, endpoint REST invalide supprimé |
+| **Phase 2, Intégrité** | 6 | Unicité email/phone, machine à états Customer, null-safety, transactions, pagination |
+| **Phase 3, Nettoyage** | 5 | Code mort supprimé, notifications contrat branchées, champs DB mappés, isMember synchronisé |
+| **Phase 4, Compléments** | 4 | Contraintes prix, devis croisé policy, signOrder enforced, suspension_reason séparé |
+| **Phase 5, Features** | 5 | Renouvellement contrats, workflow approbation, templates dynamiques, alertes expiration |
 
 ### Fichiers modifiés/créés
 
@@ -46,11 +46,11 @@
 
 **Fichier** : `core/utils/validation/ValidationUtils.java`
 
-**Avant** : `validatePhoneNumber()` retournait `!matches()` — un numéro valide retournait `false`.
+**Avant** : `validatePhoneNumber()` retournait `!matches()` : un numéro valide retournait `false`.
 
 **Après** : Retourne `matches()` directement. Null-safe. Tous les appelants corrigés (Customer, Member, Business).
 
-**Pattern accepté** : `^0[456][0-9]{7}$` — numéros congolais 9 chiffres commençant par 04, 05 ou 06.
+**Pattern accepté** : `^0[456][0-9]{7}$` : numéros congolais 9 chiffres commençant par 04, 05 ou 06.
 
 **Impact frontend** : Aucun changement d'API. Les numéros valides sont désormais acceptés au lieu d'être rejetés.
 
@@ -67,12 +67,12 @@ Le bloc de validation WhatsApp était commenté. Il est réactivé : si `whatsap
 **Fichiers** : `CustomerServiceImpl.java`, `CustomerRepository.java`
 
 **Création** : Avant d'insérer, le service vérifie :
-- `existsByEmailAndDeletedFalse(email)` — rejette si l'email existe déjà
-- `findByPhoneAndDeletedFalse(phone)` — rejette si le téléphone existe déjà
+- `existsByEmailAndDeletedFalse(email)` : rejette si l'email existe déjà
+- `findByPhoneAndDeletedFalse(phone)` : rejette si le téléphone existe déjà
 
 **Mise à jour** : Avant de modifier, vérifie :
-- `existsByEmailAndIdNot(email, id)` — l'email n'est pas utilisé par un autre customer
-- `existsByPhoneAndIdNot(phone, id)` — idem pour le téléphone
+- `existsByEmailAndIdNot(email, id)` : l'email n'est pas utilisé par un autre customer
+- `existsByPhoneAndIdNot(phone, id)` : idem pour le téléphone
 
 **Impact frontend** :
 
@@ -92,7 +92,7 @@ PENDING    → ACTIVE, INACTIVE, ARCHIVED
 ACTIVE     → SUSPENDED, INACTIVE, ARCHIVED
 SUSPENDED  → ACTIVE, INACTIVE, ARCHIVED
 INACTIVE   → ACTIVE, ARCHIVED
-ARCHIVED   → (aucune — terminal)
+ARCHIVED   → (aucune, terminal)
 ```
 
 **Impact frontend** :
@@ -104,12 +104,12 @@ ARCHIVED   → (aucune — terminal)
 
 **Fichier** : `CustomerMapper.java`
 
-`toSummary()` gère désormais les cas où `firstname` ou `lastname` est `null` — plus de `"null null"` dans les réponses.
+`toSummary()` gère désormais les cas où `firstname` ou `lastname` est `null` : plus de `"null null"` dans les réponses.
 
 ### 2.6 Code mort supprimé
 
-- `CompanyCustomerResponse.java` — supprimé
-- `CustomerCreationResponse.java` — supprimé
+- `CompanyCustomerResponse.java` : supprimé
+- `CustomerCreationResponse.java` : supprimé
 
 ### 2.7 Synchronisation `isMember`
 
@@ -125,7 +125,7 @@ Le champ `Customer.isMember` est désormais synchronisé automatiquement :
 
 ### 3.1 Validation téléphone corrigée
 
-Même correctif que Customer — tous les appelants dans `MemberServiceImpl` corrigés (création + mise à jour + WhatsApp).
+Même correctif que Customer, tous les appelants dans `MemberServiceImpl` corrigés (création + mise à jour + WhatsApp).
 
 ### 3.2 Mot de passe sécurisé
 
@@ -143,7 +143,7 @@ Même correctif que Customer — tous les appelants dans `MemberServiceImpl` cor
 
 ### 3.3 Endpoint doublon supprimé
 
-`GET /sni/api/v1/members/search/by-name` — supprimé (doublon de `POST /sni/api/v1/members/search` avec violation HTTP spec `@RequestBody` sur GET).
+`GET /sni/api/v1/members/search/by-name` : supprimé (doublon de `POST /sni/api/v1/members/search` avec violation HTTP spec `@RequestBody` sur GET).
 
 **Impact frontend** : Utiliser `POST /members/search` à la place. Le body `MemberSearchCriteria` reste identique.
 
@@ -168,8 +168,8 @@ Les champs suivants, présents en base de données depuis V3, sont désormais ma
 
 ### 3.6 Code mort supprimé
 
-- `MemberPdfGenerationImpl.java` — supprimé
-- `MemberPdfGeneration.java` (interface) — supprimé
+- `MemberPdfGenerationImpl.java` : supprimé
+- `MemberPdfGeneration.java` (interface), supprimé
 
 ---
 
@@ -248,7 +248,7 @@ Le worker horaire exécute désormais deux nouvelles tâches :
 Quand un membre tente de signer un contrat, le système vérifie que toutes les parties avec un `signOrder` inférieur (et `mustSign=true`) ont déjà signé. Sinon → 400 :
 
 ```
-You cannot sign yet — previous signatories have not completed their signatures
+You cannot sign yet, previous signatories have not completed their signatures
 ```
 
 **Impact frontend** : Afficher un message d'information si le bouton "Signer" est désactivé, indiquant que d'autres signataires doivent d'abord signer.
@@ -277,7 +277,7 @@ You cannot sign yet — previous signatories have not completed their signatures
 **Comportement** :
 - `listTemplates()` charge d'abord depuis la base. Si vide, retombe sur les 4 templates hardcodés
 - `validate()` accepte les templates de la base ET les hardcodés
-- Les templates Thymeleaf dans `resources/templates/contracts/` restent le moteur de rendu — le code du template détermine quel fichier Thymeleaf utiliser
+- Les templates Thymeleaf dans `resources/templates/contracts/` restent le moteur de rendu, le code du template détermine quel fichier Thymeleaf utiliser
 
 **Migration V163** : La table est créée et pré-seedée avec les 4 templates existants.
 
@@ -305,8 +305,8 @@ You cannot sign yet — previous signatories have not completed their signatures
 
 | Champ | Contrainte ajoutée |
 |-------|-------------------|
-| `price` | `@NotNull @Min(0)` — obligatoire, ≥ 0 |
-| `adjustmentValue` | `@Min(0)` — ≥ 0 si fourni |
+| `price` | `@NotNull @Min(0)` : obligatoire, ≥ 0 |
+| `adjustmentValue` | `@Min(0)` : ≥ 0 si fourni |
 
 **Impact frontend** : Les formulaires de création/édition de règles tarifaires doivent valider ces contraintes côté client. Le backend retournera 400 si elles ne sont pas respectées.
 
@@ -330,13 +330,13 @@ You cannot sign yet — previous signatories have not completed their signatures
 
 Les méthodes `list()`, `listByResource()`, `listGroupedByResource()` n'ont plus `@Transactional(readOnly=true)` car elles appellent `expirePastAvailabilitySlots()` qui écrit en base.
 
-**Impact frontend** : Aucun — correctif interne de cohérence transactionnelle.
+**Impact frontend** : Aucun, correctif interne de cohérence transactionnelle.
 
 ---
 
 ## 6. Migration de données
 
-### V163 — Contrat : suspension, renouvellement, revue, templates
+### V163, Contrat : suspension, renouvellement, revue, templates
 
 ```sql
 -- Nouveaux champs sur contract_record
@@ -410,7 +410,7 @@ ON CONFLICT (code) DO NOTHING;
 | Violation policy réservation | 400 | Demande de devis | Afficher la contrainte violée (durée min/max, préavis) |
 | Phone/WhatsApp invalide | 400 | Formulaires avec téléphone | Valider format `0[456]XXXXXXX` avant soumission |
 
-### 7.5 Workflow contrat — Diagramme mis à jour
+### 7.5 Workflow contrat, Diagramme mis à jour
 
 ```
 DRAFT
@@ -441,7 +441,7 @@ DRAFT
   │     └─→ NONE: expiration simple
 ```
 
-### 7.6 Machine à états Customer — Transitions autorisées
+### 7.6 Machine à états Customer, Transitions autorisées
 
 ```
         ┌──────────┐
@@ -472,4 +472,4 @@ Les items suivants n'ont pas été traités dans ce cycle :
 |------|--------|--------|
 | Intégration e-signature (DocuSign/Yousign) | Nécessite un choix de fournisseur et un contrat commercial | Contrat |
 | Granularité créneaux configurable (`slotDurationMinutes`) | Changement architectural à planifier | Ressource |
-| Address en LAZY fetch (Customer) | Risque de régression sur les vues existantes — à tester exhaustivement | Customer |
+| Address en LAZY fetch (Customer) | Risque de régression sur les vues existantes, à tester exhaustivement | Customer |

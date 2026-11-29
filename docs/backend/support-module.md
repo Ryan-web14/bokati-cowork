@@ -1,4 +1,4 @@
-# Module Support — Documentation complète
+# Module Support, Documentation complète
 
 > Dernière mise à jour : 2026-05-05  
 > Statut : ✅ Complet et production-ready
@@ -114,7 +114,7 @@ features/support/
 | GET | `/metrics` | SUPPORT:METRICS | Métriques temps réel |
 | GET | `/analytics` | SUPPORT:METRICS | Analytics par période (`?from=&to=`) |
 
-**Quick Replies — Base URL :** `/sni/api/v1/support/quick-replies`
+**Quick Replies, Base URL :** `/sni/api/v1/support/quick-replies`
 
 | Méthode | Chemin | Permission | Description |
 |---|---|---|---|

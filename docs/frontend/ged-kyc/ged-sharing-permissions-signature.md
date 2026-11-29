@@ -1,4 +1,4 @@
-# GED — Partage, permissions & signature électronique
+# GED, Partage, permissions & signature électronique
 
 > **Base URL** : `https://api.elleaose.com/sni/api/v1`
 > **Back-office** (admin), **sauf** l'ouverture d'un lien de partage (`GET /shares/{token}`) qui est **publique**.
@@ -6,7 +6,7 @@
 
 ---
 
-## Partie A — Liens de partage
+## Partie A, Liens de partage
 
 Permettent de partager un document ou un dossier via une URL, éventuellement protégée par mot de passe, avec expiration et quota d'accès.
 
@@ -29,9 +29,9 @@ Content-Type: application/json
 | Champ | Obligatoire | Description |
 |---|---|---|
 | `expiresInHours` | ✅ | Durée de validité en heures. |
-| `password` | — | Si fourni, le lien devient protégé (`passwordProtected = true`). |
-| `allowDownload` | — | Autorise le téléchargement (défaut `true`). |
-| `maxAccessCount` | — | Nombre max d'accès (nul = illimité). |
+| `password` | | Si fourni, le lien devient protégé (`passwordProtected = true`). |
+| `allowDownload` | | Autorise le téléchargement (défaut `true`). |
+| `maxAccessCount` | | Nombre max d'accès (nul = illimité). |
 
 **Réponse** `201 Created` → `ShareLinkResponse` :
 ```json
@@ -52,7 +52,7 @@ Content-Type: application/json
 }
 ```
 
-`shareUrl` correspond exactement au chemin public `/shares/{token}` — utilisable tel quel dans un email/lien sans connexion.
+`shareUrl` correspond exactement au chemin public `/shares/{token}` : utilisable tel quel dans un email/lien sans connexion.
 
 ### A.2 Ouvrir un lien (public)
 
@@ -62,9 +62,9 @@ GET /shares/{token}?password=secret123        (public, aucune authentification)
 **Réponse** `200 OK` → `ShareLinkResponse` (avec `accessCount` incrémenté).
 
 Règles d'accès :
-- **Expiration** — vérifiée à chaque accès ; **400** si `expiresAt` dépassé.
-- **Quota** — **400** si `accessCount >= maxAccessCount`.
-- **Mot de passe** — si `passwordProtected = true`, le frontend doit demander le mot de passe et le transmettre en query `?password=...`. Absent/incorrect → **401 Unauthorized** (`"This share link requires a valid password"`). Si le lien n'est pas protégé, le paramètre est ignoré.
+- **Expiration** : vérifiée à chaque accès ; **400** si `expiresAt` dépassé.
+- **Quota** : **400** si `accessCount >= maxAccessCount`.
+- **Mot de passe** : si `passwordProtected = true`, le frontend doit demander le mot de passe et le transmettre en query `?password=...`. Absent/incorrect → **401 Unauthorized** (`"This share link requires a valid password"`). Si le lien n'est pas protégé, le paramètre est ignoré.
 
 ### A.3 Lister / révoquer
 
@@ -75,7 +75,7 @@ DELETE /shares/{token}                          → 204 No Content            (r
 
 ---
 
-## Partie B — Permissions fines · `/document-permissions`
+## Partie B, Permissions fines · `/document-permissions`
 
 Accorder à un utilisateur/rôle un droit précis sur un document ou un dossier.
 
@@ -138,7 +138,7 @@ GET    /document-permissions/effective?userId=17&documentCode=DOC-...42
 
 ---
 
-## Partie C — Signature électronique · `/documents/{documentCode}/signatures`
+## Partie C, Signature électronique · `/documents/{documentCode}/signatures`
 
 ### C.1 Créer une demande de signature
 
@@ -160,7 +160,7 @@ Content-Type: application/json
 | `signerType` | ✅ | Type de signataire (ex `MEMBER`, `CUSTOMER`, `USER`). |
 | `signerId` | ✅ | Id du signataire. |
 | `signerName` | ✅ | Nom affiché. |
-| `signerEmail` | — | Email (validé si fourni). |
+| `signerEmail` | | Email (validé si fourni). |
 
 **Réponse** `201 Created` → `DocumentSignatureResponse` :
 ```json
@@ -193,4 +193,4 @@ PATCH /documents/{documentCode}/signatures/{signatureId}/sign      → DocumentS
 
 **Enum `DocumentSignatureStatus`** : `PENDING, SIGNED, DECLINED, EXPIRED`.
 
-> ⚠️ Ce contrôleur est **back-office uniquement** — il n'existe pas aujourd'hui de route publique/portail pour qu'un signataire externe signe sans compte admin. Pour un parcours « sans connexion », passer par le mécanisme `/shares/**` (Partie A) ou une future route publique dédiée.
+> ⚠️ Ce contrôleur est **back-office uniquement** : il n'existe pas aujourd'hui de route publique/portail pour qu'un signataire externe signe sans compte admin. Pour un parcours « sans connexion », passer par le mécanisme `/shares/**` (Partie A) ou une future route publique dédiée.

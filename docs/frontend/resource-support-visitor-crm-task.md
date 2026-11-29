@@ -413,7 +413,7 @@ Deux flux declenchent desormais la creation automatique d'un ticket de support
 - **Quota de no-show (reservation)**: lorsque `BookingPolicyEnforcer` detecte qu'un owner a atteint
   le quota mensuel de no-show de sa politique de reservation, un ticket `BOOKING` / `HIGH` est cree
   avec `ownerType`/`ownerCode` correspondant au client, `relatedType = "BOOKING_NO_SHOW_QUOTA"`,
-  `relatedCode = <ownerCode>`, **avant** que la reservation ne soit rejetee — le ticket est cree dans
+  `relatedCode = <ownerCode>`, **avant** que la reservation ne soit rejetee, le ticket est cree dans
   une transaction independante (`PROPAGATION_REQUIRES_NEW`) afin de survivre au rollback de la
   creation de reservation refusee.
 
@@ -435,7 +435,7 @@ Endpoints admin (`SUPPORT:READ`/`SUPPORT:WRITE`/`SUPPORT:METRICS`):
 | `GET` | `/support/knowledge-base/analytics?from=&to=` | `SUPPORT:METRICS` | Articles consultes vs tickets crees sur la periode |
 | `POST` | `/support/tickets/{ticketNumber}/messages/{messageId}/convert-to-article` | `SUPPORT:WRITE` | Convertir un message agent en article |
 
-Endpoints publics/client (authentifie, sans permission specifique — comme `/client/support/tickets`):
+Endpoints publics/client (authentifie, sans permission specifique, comme `/client/support/tickets`):
 
 | Methode | Endpoint | Usage |
 | --- | --- | --- |
@@ -507,7 +507,7 @@ Notes :
 - `slaBreachRate` est le pourcentage de tickets crees sur la periode ayant subi une violation SLA ;
 - `reopenedCount` compte les evenements timeline `REOPENED` sur la periode ;
 - `waitingClientCount` est le nombre de tickets actuellement en statut `WAITING_CLIENT` (instantane,
-  non borne par `from`/`to`) — sert de proxy pour le widget "en attente client" ;
+  non borne par `from`/`to`), sert de proxy pour le widget "en attente client" ;
 - `backlogByAgent` est la charge actuelle (tickets `OPEN`/`IN_PROGRESS`/`WAITING_CLIENT`) par agent,
   cle = `agentId` ;
 - `csatByCategory`/`csatByAgent` : note CSAT moyenne (1-5) groupee par categorie / par agent, absente

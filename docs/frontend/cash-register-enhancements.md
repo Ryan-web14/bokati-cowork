@@ -1,4 +1,4 @@
-# Guide Frontend/API — Améliorations Cash Register (mouvements, statistiques, anomalies, demandes)
+# Guide Frontend/API, Améliorations Cash Register (mouvements, statistiques, anomalies, demandes)
 
 Ce document complète `docs/payment-frontend-api.md` (section "Cash register") en couvrant les
 nouvelles fonctionnalités ajoutées au module caisse :
@@ -36,12 +36,12 @@ En plus des champs existants (`movementType`, `amount`, `documentType`, `flowCat
 }
 ```
 
-- `relatedMovementNumber` — relie ce mouvement à un autre (ex. contrepassation, remboursement lié à un paiement)
-- `batchId` — regroupe des mouvements générés en lot (ex. import, rapprochement)
-- `exchangeRate` — taux de change appliqué si le mouvement provient d'une devise étrangère
-- `channel` — `MANUAL`, `AUTO_PAYMENT`, `IMPORT`, `API`, `POS`
-- `deviceCode` / `deviceIp` — traçabilité du poste/dispositif à l'origine du mouvement
-- `subCategory` / `tags` — classification libre pour le reporting et les filtres
+- `relatedMovementNumber` : relie ce mouvement à un autre (ex. contrepassation, remboursement lié à un paiement)
+- `batchId` : regroupe des mouvements générés en lot (ex. import, rapprochement)
+- `exchangeRate` : taux de change appliqué si le mouvement provient d'une devise étrangère
+- `channel` : `MANUAL`, `AUTO_PAYMENT`, `IMPORT`, `API`, `POS`
+- `deviceCode` / `deviceIp` : traçabilité du poste/dispositif à l'origine du mouvement
+- `subCategory` / `tags` : classification libre pour le reporting et les filtres
 
 ### 1.2 Nouveaux champs de `CashMovementResponse`
 
@@ -67,11 +67,11 @@ En plus des champs existants (`movementType`, `amount`, `documentType`, `flowCat
 }
 ```
 
-- `status` — `PENDING`, `CONFIRMED`, `REVERSED`, `CANCELLED`
-- `runningBalance` — solde de caisse théorique après ce mouvement, recalculé en rejouant
+- `status` : `PENDING`, `CONFIRMED`, `REVERSED`, `CANCELLED`
+- `runningBalance` : solde de caisse théorique après ce mouvement, recalculé en rejouant
   chronologiquement tous les mouvements de la session depuis `openingAmount`
-- `riskScore` — score de risque optionnel (alimenté par les règles de détection d'anomalies)
-- `attachments` — liste des pièces jointes (voir 1.3)
+- `riskScore` : score de risque optionnel (alimenté par les règles de détection d'anomalies)
+- `attachments` : liste des pièces jointes (voir 1.3)
 
 ### 1.3 Pièces jointes d'un mouvement
 
@@ -168,8 +168,8 @@ PATCH /cash-registers/requests/{requestNumber}/reject
 ```
 
 - À l'approbation : exécution automatique (création du mouvement lié), notification email au
-  demandeur ("Demande de caisse approuvée — ...") avec mention du mouvement généré
-- Au rejet : notification email au demandeur ("Demande de caisse rejetée — ...") avec le motif
+  demandeur ("Demande de caisse approuvée, ...") avec mention du mouvement généré
+- Au rejet : notification email au demandeur ("Demande de caisse rejetée, ...") avec le motif
 
 ---
 
@@ -230,9 +230,9 @@ GET /cash-registers/statistics/cashiers/{cashierCode}
 - `reviewFrequencyPercentage` = part des sessions ayant généré un écart non nul
 - `averageVarianceAmount` / `varianceStandardDeviation` proviennent de l'historique des
   sessions clôturées du caissier (agrégat SQL `AVG`/`STDDEV_SAMP`)
-- `varianceTrend` — `IMPROVING`, `STABLE` ou `DEGRADING`, calculé en comparant la moyenne des
+- `varianceTrend` : `IMPROVING`, `STABLE` ou `DEGRADING`, calculé en comparant la moyenne des
   écarts absolus de la première moitié des sessions clôturées vis-à-vis de la seconde moitié
-- `riskScore` — score composite dérivé de la fréquence de revue, de l'écart-type des écarts et
+- `riskScore` : score composite dérivé de la fréquence de revue, de l'écart-type des écarts et
   de la tendance (0 à 100)
 
 ### 3.3 Statistiques de caisse (registre)
@@ -257,8 +257,8 @@ GET /cash-registers/statistics/registers/{registerCode}?fromDate=2026-04-01T00:0
 }
 ```
 
-- `peakHours` — top 5 des heures (UTC) avec le plus de mouvements sur la période
-- `periodOverPeriodChangePercentage` — variation du nombre de mouvements vs. une période
+- `peakHours` : top 5 des heures (UTC) avec le plus de mouvements sur la période
+- `periodOverPeriodChangePercentage` : variation du nombre de mouvements vs. une période
   précédente de même durée immédiatement avant `fromDate` (`null` si dates non fournies ou
   absence de données comparatives)
 
@@ -279,7 +279,7 @@ Routes préfixées par `/cash-registers/anomalies`. Les règles sont exécutées
 | `EXCESSIVE_REFUNDS`         | Ratio remboursements / paiements > 30 % (avec au moins 3 remboursements) |
 | `EXCESSIVE_ADJUSTMENTS`     | 5 ajustements manuels ou plus sur la session |
 | `OFF_HOURS_SESSION`         | Session ouverte entre 22h et 6h (UTC) |
-| `THRESHOLD_STRUCTURING`     | 3 mouvements ou plus avec des montants compris entre 80 % et 100 % du plafond de caisse (`maxCashAmount`) — fractionnement suspect |
+| `THRESHOLD_STRUCTURING`     | 3 mouvements ou plus avec des montants compris entre 80 % et 100 % du plafond de caisse (`maxCashAmount`), fractionnement suspect |
 | `NEAR_MAX_CASH_RECURRENCE`  | Le solde courant atteint au moins 90 % du plafond de caisse à 2 reprises ou plus sans dépôt |
 
 Chaque règle ne génère **qu'un seul** signalement par session (idempotence via
@@ -332,7 +332,7 @@ PATCH /cash-registers/anomalies/{flagNumber}/review
 {
   "reviewedBy": "supervisor-001",
   "status": "ACKNOWLEDGED",
-  "note": "Vérifié avec le caissier — erreur de comptage corrigée"
+  "note": "Vérifié avec le caissier, erreur de comptage corrigée"
 }
 ```
 
@@ -351,15 +351,15 @@ GET /cash-registers/requests/{requestNumber}/document
 GET /cash-registers/sessions/{sessionNumber}/closing-report
 ```
 
-- **Document de mouvement** — pièce justificative individuelle (bon de sortie, bordereau de
+- **Document de mouvement** : pièce justificative individuelle (bon de sortie, bordereau de
   remise de fonds, pièce de caisse, etc. selon `documentType`/`movementType`) avec montant,
   motif, statut de signature et emplacements de signature
-- **Document de demande** — récapitulatif de la demande de justificatif/remise de fonds avec
+- **Document de demande** : récapitulatif de la demande de justificatif/remise de fonds avec
   son statut de validation, le mouvement généré et la note du superviseur
-- **Rapport de clôture de session** — synthèse complète d'une session clôturée : informations
+- **Rapport de clôture de session** : synthèse complète d'une session clôturée : informations
   d'ouverture/fermeture, totaux par catégorie de flux, écart constaté, statistiques
   (durée, nombre de mouvements, ratio entrées/sorties, temps d'inactivité) et détail
-  chronologique des mouvements avec solde courant — prêt à être signé par le caissier et le
+  chronologique des mouvements avec solde courant, prêt à être signé par le caissier et le
   superviseur
 
 ---

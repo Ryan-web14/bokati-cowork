@@ -1,4 +1,4 @@
-teamsHHE # Check-in & Booking Modification — Frontend Documentation
+teamsHHE # Check-in & Booking Modification, Frontend Documentation
 
 ## 1. Client Self-Check-in (Confirmation Page Button)
 
@@ -6,7 +6,7 @@ The confirmation page (`GET /sni/api/v1/public/bookings/{bookingNumber}?token=..
 
 1. Requests the browser's geolocation (if the server has geolocation configured)
 2. POSTs to `/sni/api/v1/public/bookings/check-in/self` with the booking token + coordinates
-3. Shows an inline success or error message — no page reload
+3. Shows an inline success or error message, no page reload
 
 ### Conditions for success
 | Condition | Controlled by |
@@ -47,7 +47,7 @@ token=XXXX-XXXX&lat=4.3947&lng=18.5582
 
 ---
 
-## 2. QR Code Scanner — Admin Terminal Setup
+## 2. QR Code Scanner, Admin Terminal Setup
 
 The QR code printed in confirmation emails and PDFs points to:
 ```
@@ -64,7 +64,7 @@ This URL now requires the device to be configured as an authorized scanner termi
    ```
 2. Enter the scanner key (provided by the system administrator via `CHECKIN_SCANNER_KEY`)
 3. Click **"Configurer ce terminal"**
-4. On success, the device is now authorized for 1 year — a `bokati_scanner` cookie is set
+4. On success, the device is now authorized for 1 year, a `bokati_scanner` cookie is set
 
 Once configured, scanning any booking QR code on that device will automatically perform check-in and display the result page.
 
@@ -80,7 +80,7 @@ This is the fallback path if the main scanner tablet is unavailable.
 
 ---
 
-## 3. Admin Portal — New Booking Management Endpoints
+## 3. Admin Portal, New Booking Management Endpoints
 
 All endpoints below require a valid JWT (`Authorization: Bearer {token}`) with admin privileges.
 
@@ -124,10 +124,10 @@ PATCH /sni/api/v1/bookings/{bookingNumber}/transfer
 ```
 
 Fields:
-- `newOwnerType` — `MEMBER`, `CUSTOMER`, or other `SubscriberType` values (required)
-- `newOwnerCode` — the target owner's identifier (required)
-- `newContactName/Email/Phone` — optional, updates the booking contact info
-- `sendEmail: true` — sends a booking confirmation email to the new contact email
+- `newOwnerType` : `MEMBER`, `CUSTOMER`, or other `SubscriberType` values (required)
+- `newOwnerCode` : the target owner's identifier (required)
+- `newContactName/Email/Phone` : optional, updates the booking contact info
+- `sendEmail: true` : sends a booking confirmation email to the new contact email
 
 **Works on:** any status except `COMPLETED` and `CANCELLED`.
 
@@ -192,7 +192,7 @@ PATCH /sni/api/v1/bookings/{bookingNumber}/change-resource
 
 ---
 
-## 4. Booking Event Log — New Event Types
+## 4. Booking Event Log, New Event Types
 
 The `GET /sni/api/v1/bookings/{bookingNumber}/events` endpoint will now return the following new event types:
 

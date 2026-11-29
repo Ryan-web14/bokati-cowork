@@ -1,7 +1,7 @@
-# KYC — Dossiers (back-office)
+# KYC, Dossiers (back-office)
 
 > **Base URL** : `https://api.elleaose.com/sni/api/v1`
-> **Base de ce module** : `/kyc/cases` — **back-office** (JWT admin requis).
+> **Base de ce module** : `/kyc/cases` : **back-office** (JWT admin requis).
 > Voir le [README](./README.md) pour le rattachement `ownerType`/`ownerCode`.
 
 Un **dossier KYC** regroupe, pour un propriétaire (client, membre ou entreprise), l'ensemble des documents d'identité/justificatifs à collecter et à valider. Ce document couvre tout le cycle de vie : création, exigences, revue des documents, décision, notes, timeline, risque et export PDF.
@@ -41,13 +41,13 @@ Objet renvoyé par la plupart des routes ci-dessous.
   "requirements": [
     { "documentTypeCode": "CNI", "documentTypeName": "Carte nationale d'identité", "required": true, "requiresBackSide": true, "status": "VERIFIED", "documentCode": "KYD-...01", "backDocumentCode": "KYD-...02" }
   ],
-  "documents": [ /* KycDocumentResponse[] — voir §5 */ ]
+  "documents": [ /* KycDocumentResponse[], voir §5 */ ]
 }
 ```
 
 | Champ | Notes |
 |---|---|
-| `code` | Numéro public du dossier — identifiant à utiliser dans les routes `/{code}`. |
+| `code` | Numéro public du dossier, identifiant à utiliser dans les routes `/{code}`. |
 | `ownerType` / `ownerCode` / `ownerName` | Propriétaire rattaché (voir création ci-dessous). |
 | `status` | `KycCaseStatus` (voir cycle de vie plus bas). |
 | `complete` / `approved` | Raccourcis booléens pratiques pour l'UI. |
@@ -76,7 +76,7 @@ Idempotency-Key: <uuid>
 |---|---|---|
 | `ownerType` | ✅ | `DocumentOwnerType` : `CUSTOMER, MEMBER, BUSINESS, …`. |
 | `ownerCode` | ✅ | **Code public** du propriétaire (ex : le `customerId`/`memberId` affiché dans l'UI, **jamais** l'id interne numérique). |
-| `documentTypeCodes` | — | Pré-remplit les exigences du dossier. |
+| `documentTypeCodes` | | Pré-remplit les exigences du dossier. |
 
 **Réponse** `201 Created` → `KycCaseResponse`.
 
@@ -133,7 +133,7 @@ PATCH /kyc/cases/{code}/assign               → KycCaseResponse
 ```json
 { "assignedTo": 42, "email": null }
 ```
-Assigner par `assignedTo` (id) **ou** `email` (les deux optionnels — fournir l'un des deux).
+Assigner par `assignedTo` (id) **ou** `email` (les deux optionnels, fournir l'un des deux).
 
 ```http
 PATCH /kyc/cases/{code}/risk-level           → KycCaseResponse
@@ -216,7 +216,7 @@ POST /kyc/cases/{code}/documents/bulk-approve
 { "documentCodes": ["KYD-...01", "KYD-...02"], "reviewedBy": 42 }
 ```
 
-### 5.2 Rejeter plusieurs documents — **motif par document**
+### 5.2 Rejeter plusieurs documents, **motif par document**
 
 ```http
 POST /kyc/cases/{code}/documents/bulk-reject
@@ -332,5 +332,5 @@ GET /kyc/cases/my-queue?userId=42&page=0&size=20      → PaginatedResponse<KycC
 
 - OCR par document (résultat consultable via [kyc-document-review-admin.md](./kyc-document-review-admin.md)).
 - Rappels d'expiration hebdomadaires + expiration automatique après la période de grâce.
-- Relances des dossiers incomplets (job quotidien) — reflétées dans `reminderCount`/`lastReminderSentAt`.
+- Relances des dossiers incomplets (job quotidien), reflétées dans `reminderCount`/`lastReminderSentAt`.
 - Auto-approbation de certains types de documents après un délai configuré (`autoApproveAfterDays` sur le type de document).

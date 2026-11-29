@@ -1,4 +1,4 @@
-# Facturation — nouvelles fonctionnalités, intégration frontend
+# Facturation, nouvelles fonctionnalités, intégration frontend
 
 Écrit le 2026-08-29. Couvre les quatre lots livrés : catalogue enrichi, garde-fous de remise,
 versionnage des documents, avoir vers portefeuille.
@@ -17,7 +17,7 @@ POST /billing/documents/simulate
 ```
 
 Le corps reprend celui de `POST /billing/documents`, en plus permissif : **`documentType` et
-`currency` sont facultatifs** — simuler n'engage rien, exiger un type de document n'aurait pas de
+`currency` sont facultatifs**, simuler n'engage rien, exiger un type de document n'aurait pas de
 sens. À défaut, le serveur retient `INVOICE` et la devise par défaut, et les renvoie dans la
 réponse avec le `title`, pour que l'aperçu affiche son en-tête sans rien deviner. Seules les
 lignes sont validées. Rien n'est écrit, aucun numéro de
@@ -65,7 +65,7 @@ la même charge utile pour de bon.
 
 `effectiveRate` est le taux de remise réellement obtenu sur la ligne, **recalculé depuis les
 montants même quand la remise a été saisie en valeur**. C'est le chiffre qu'on cherchait à la
-calculatrice — affichez-le à côté de la remise.
+calculatrice, affichez-le à côté de la remise.
 
 `lineDiscountAmount` et `documentDiscountAmount` séparent ce que portent les lignes de ce qui est
 appliqué au document entier. Le calcul n'exposait que le total.
@@ -118,7 +118,7 @@ direct ; le refus n'arrive qu'au moment d'émettre, et il ne doit alors surprend
 | `DOCUMENT_DISCOUNT_RATE` | Remise totale au-delà du taux admis |
 | `DOCUMENT_DISCOUNT_AMOUNT` | Remise totale au-delà du plafond en valeur |
 
-`severity` vaut `WARN` ou `BLOCK`. Seules les `BLOCK` empêchent l'émission — le drapeau `blocked`
+`severity` vaut `WARN` ou `BLOCK`. Seules les `BLOCK` empêchent l'émission, le drapeau `blocked`
 de la simulation les résume. `message` est rédigé pour être affiché tel quel.
 
 ### Émettre malgré tout
@@ -128,14 +128,14 @@ PATCH /billing/documents/{documentNumber}/issue?discountOverrideReason=Geste%20c
 ```
 
 Sans motif, ou sans la permission `BILLING:DISCOUNT_OVERRIDE`, l'appel renvoie **400** avec le
-détail du dépassement — pas 403, car ce n'est pas l'accès à la route qui est refusé mais
+détail du dépassement, pas 403, car ce n'est pas l'accès à la route qui est refusé mais
 l'opération demandée.
 
 Le motif est obligatoire : un dépassement silencieux n'aurait aucune valeur de contrôle. Il est
 conservé sur le document avec son auteur et sa date, et tracé au journal fiscal.
 
 **Parcours conseillé.** Si `blocked` est vrai à la simulation, affichez les violations et
-proposez un champ « motif de dérogation » — mais seulement aux comptes qui détiennent la
+proposez un champ « motif de dérogation », mais seulement aux comptes qui détiennent la
 permission. Sinon, l'utilisateur remplit un champ pour se voir refuser ensuite.
 
 ---
@@ -146,27 +146,27 @@ Les endpoints n'ont pas changé (`/billing/catalog`). Les corps se sont étoffé
 
 ### Champs ajoutés
 
-**Économie** — `costPrice`, `floorPrice`, `minMarginRate`, `maxDiscountRate`,
+**Économie** : `costPrice`, `floorPrice`, `minMarginRate`, `maxDiscountRate`,
 `discountPolicy` (`NONE` par défaut, `WARN`, `BLOCK`).
 
-**Contenu** — `detailedDescription`, `includedItems` (liste de libellés), `imageUrl`.
+**Contenu** : `detailedDescription`, `includedItems` (liste de libellés), `imageUrl`.
 
-**Saisie** — `billingMode` (`UNIT`, `HOURLY`, `DAILY`, `MONTHLY`, `FIXED`), `defaultQuantity`,
+**Saisie** : `billingMode` (`UNIT`, `HOURLY`, `DAILY`, `MONTHLY`, `FIXED`), `defaultQuantity`,
 `minQuantity`, `maxQuantity`, `taxableByDefault`.
 
-**Classement** — `subcategory`, `tags`, `externalReference`, `validFrom`, `validUntil`.
+**Classement** : `subcategory`, `tags`, `externalReference`, `validFrom`, `validUntil`.
 
 Tous facultatifs. Laissés vides, l'article se comporte comme avant.
 
 ### Désigner un article du catalogue
 
 Le champ est **`itemCode`**. `catalogSourceCode` est accepté comme alias, de même que
-`catalogSourceType` pour `sourceType` — les deux orthographes fonctionnent, sur la création
+`catalogSourceType` pour `sourceType` : les deux orthographes fonctionnent, sur la création
 comme sur la modification.
 
 > **Pourquoi cet alias existe.** Une clé mal nommée sur ce champ n'échoue pas : la propriété
 > inconnue est ignorée, la ligne n'est rattachée à aucun article, et le plancher de prix, le taux
-> de remise maximal, la catégorie et l'unité cessent tous de s'appliquer — sans le moindre
+> de remise maximal, la catégorie et l'unité cessent tous de s'appliquer, sans le moindre
 > message. Une remise de 40 % passait ainsi sans déclencher un seul garde-fou.
 >
 > Si vous écrivez une nouvelle intégration, employez `itemCode` : c'est le nom du champ, l'autre
@@ -174,14 +174,14 @@ comme sur la modification.
 
 ### Deux champs en lecture seule qui comptent
 
-`effectiveFloorPrice` est le plancher **réellement appliqué** — il peut exister alors que
+`effectiveFloorPrice` est le plancher **réellement appliqué** : il peut exister alors que
 `floorPrice` est vide, parce qu'il se déduit du coût. **Affichez celui-ci, pas `floorPrice`.**
 
 `floorPriceOrigin` dit d'où il vient : `EXPLICIT`, `DERIVED_FROM_MARGIN`, `COST_PRICE` ou `NONE`.
 Il sert à expliquer un refus plutôt qu'à opposer un nombre nu.
 
 La dérivation emploie le **taux de marque** : `coût / (1 − taux)`. À 8 000 de coût et 20 % de
-marge minimale, le plancher vaut 10 000 — la marge réalisée à ce prix est bien de 20 % du prix de
+marge minimale, le plancher vaut 10 000, la marge réalisée à ce prix est bien de 20 % du prix de
 vente.
 
 `currentlyValid` indique si l'article est dans sa fenêtre de validité aujourd'hui.
@@ -189,7 +189,7 @@ vente.
 ### Effacer un champ
 
 `PUT /billing/catalog/{itemCode}` n'applique que les champs présents. Un champ absent est
-conservé — il ne peut donc pas être vidé en l'omettant. Pour retirer un plancher :
+conservé, il ne peut donc pas être vidé en l'omettant. Pour retirer un plancher :
 
 ```json
 { "clearFields": ["floorPrice"] }
@@ -218,7 +218,7 @@ GET /billing/documents/{documentNumber}/versions/{versionNumber}
 GET /billing/documents/{documentNumber}/versions/{from}/diff/{to}
 ```
 
-La liste ne porte pas les instantanés — ils sont volumineux. Le détail les inclut.
+La liste ne porte pas les instantanés, ils sont volumineux. Le détail les inclut.
 
 ```json
 {
@@ -254,7 +254,7 @@ Les listes de lignes sont comparées dans leur ensemble, sous le champ `lines`, 
 ligne : un réordonnancement ou une suppression déplace les indices, et une comparaison
 positionnelle rapporterait des changements qui n'en sont pas.
 
-**Un document scellé n'est pas versionné** — il est immuable, sa correction passe par un avoir ou
+**Un document scellé n'est pas versionné** : il est immuable, sa correction passe par un avoir ou
 une facture rectificative.
 
 ---
@@ -269,7 +269,7 @@ POST /billing/credit-notes/{creditNoteNumber}/refund-to-wallet?reason=...
 créance existe et doit lui rester acquise pour ses prochaines commandes.
 
 L'opération est **idempotente** : un second appel retrouve l'écriture d'origine au lieu de
-recréditer. Un double clic est donc sans conséquence — mais n'en faites pas une raison de ne pas
+recréditer. Un double clic est donc sans conséquence, mais n'en faites pas une raison de ne pas
 désactiver le bouton.
 
 Refus possibles, tous en 400 :
@@ -317,13 +317,13 @@ durcissement sans redéploiement.
 - **`ServiceCatalogItemResponse`** gagne vingt champs. Aucun n'est retiré.
 - **`SimulateBillingDocumentResponse`** gagne `violations` et `blocked`.
 - **`issue`** accepte `discountOverrideReason` en paramètre de requête, facultatif, et peut
-  désormais répondre 400 sur un dépassement de remise — ce n'était pas le cas auparavant.
+  désormais répondre 400 sur un dépassement de remise, ce n'était pas le cas auparavant.
 - **`update`** archive une version à chaque appel. Sans effet sur la réponse.
 - **`send`** marque la dernière version comme transmise. Sans effet sur la réponse.
-- **Relevé client** — `statementTotals` se limite désormais aux factures et proformas. Les devis
+- **Relevé client** : `statementTotals` se limite désormais aux factures et proformas. Les devis
   n'entrent plus dans le total facturé, les chiffres affichés vont donc baisser sur les clients
   ayant des devis ouverts. C'est une correction, pas une régression.
-- **Facture annulée** — son statut passe bien à `CANCELLED` après annulation par avoir, là où il
+- **Facture annulée** : son statut passe bien à `CANCELLED` après annulation par avoir, là où il
   restait à `PAID`. Une facture annulée ne compte plus dans le chiffre d'affaires.
 
 ---

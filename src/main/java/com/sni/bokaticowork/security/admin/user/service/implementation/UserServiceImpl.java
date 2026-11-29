@@ -323,7 +323,6 @@ public class UserServiceImpl implements UserService {
         Users user = userRepo.findByEmail(email).orElseThrow(
                 () -> new ResourceNotFoundException("User with email " + email + " not found"));
         user.setLastLogin(LocalDateTime.now());
-        //userRepo.save(user);
     }
 
     @Override

@@ -1,4 +1,4 @@
-# Event-Driven Architecture — Backend Reference
+# Event-Driven Architecture, Backend Reference
 
 Technical documentation for the real-time notification system built on Redis Pub/Sub and WebSocket STOMP.
 
@@ -29,7 +29,7 @@ Technical documentation for the real-time notification system built on Redis Pub
 
 - **Multi-instance:** Spring `ApplicationEventPublisher` is JVM-local. A user connected on instance A would never receive an event published on instance B. Redis solves cross-instance fan-out.
 - **No new infra:** Redis already runs on port 6379 (sessions + cache).
-- **At-most-once:** Acceptable for real-time push — the database is the source of truth. Clients can always fall back to REST polling.
+- **At-most-once:** Acceptable for real-time push, the database is the source of truth. Clients can always fall back to REST polling.
 
 ---
 
@@ -39,19 +39,19 @@ Technical documentation for the real-time notification system built on Redis Pub
 
 ```
 core/event/
-  RedisChannelSubscriber.java          — Interface: channel() + MessageListener
-  RedisEventPublisher.java             — publish(channel, event) → StringRedisTemplate.convertAndSend()
-  RedisChannels.java                   — Channel name constants
-  WebSocketTopics.java                 — WebSocket destination constants
+  RedisChannelSubscriber.java         , Interface: channel() + MessageListener
+  RedisEventPublisher.java            , publish(channel, event) → StringRedisTemplate.convertAndSend()
+  RedisChannels.java                  , Channel name constants
+  WebSocketTopics.java                , WebSocket destination constants
   dto/
-    WebSocketNotificationEvent.java    — Redis transit DTO for IN_APP notifications
-    InventoryAlertEvent.java           — Redis transit DTO for inventory alerts
-    ClientNotificationPayload.java     — Final payload pushed to WebSocket clients
-    AdminAlertEvent.java               — Broadcast payload for admin dashboard
+    WebSocketNotificationEvent.java   , Redis transit DTO for IN_APP notifications
+    InventoryAlertEvent.java          , Redis transit DTO for inventory alerts
+    ClientNotificationPayload.java    , Final payload pushed to WebSocket clients
+    AdminAlertEvent.java              , Broadcast payload for admin dashboard
   subscriber/
-    InAppNotificationRedisSubscriber   — Redis → convertAndSendToUser(/queue/notifications)
-    InventoryAlertRedisSubscriber      — Redis → convertAndSend(/topic/inventory/alerts)
-    AdminAlertRedisSubscriber          — Redis → convertAndSend(/topic/admin/alerts)
+    InAppNotificationRedisSubscriber  , Redis → convertAndSendToUser(/queue/notifications)
+    InventoryAlertRedisSubscriber     , Redis → convertAndSend(/topic/inventory/alerts)
+    AdminAlertRedisSubscriber         , Redis → convertAndSend(/topic/admin/alerts)
 ```
 
 ### Configuration (`core/configuration/`)
@@ -82,7 +82,7 @@ core/event/
 
 ---
 
-## 4. Data Flow — IN_APP Notifications
+## 4. Data Flow, IN_APP Notifications
 
 ```
 Module action
@@ -136,7 +136,7 @@ Module action
 
 ## 6. Unmodified Files (backward compatibility)
 
-- `MemberInAppNotifier` + its 5 callers (Booking, Billing, Contract, Subscription ×2) — gain WebSocket push for free
+- `MemberInAppNotifier` + its 5 callers (Booking, Billing, Contract, Subscription ×2), gain WebSocket push for free
 - `OutboxWorker`, `OutboxService`, all 6 `OutboxEventProcessor` implementations
 - `NotificationWorker`, `WebhookDeliveryWorker`
 - `SubscriptionNotificationDispatchWorker`
@@ -161,7 +161,7 @@ Module action
 | Billing | Overdue detection | `/topic/admin/alerts` | AdminInAppNotifier.broadcastAlert |
 | Support | Ticket messages | `/topic/support/tickets/{id}` | Direct SimpMessagingTemplate (existing) |
 
-### Workers (polling — unchanged)
+### Workers (polling, unchanged)
 
 | Worker | Interval | Purpose |
 |--------|----------|---------|
@@ -231,7 +231,7 @@ adminInAppNotifier.broadcastAlert(
 4. Create a new subscriber implementing `RedisChannelSubscriber`
 5. Publish via `redisEventPublisher.publish(channel, dto)` from your module
 
-The `RedisPubSubConfig` auto-discovers all `RedisChannelSubscriber` beans — no config changes needed.
+The `RedisPubSubConfig` auto-discovers all `RedisChannelSubscriber` beans, no config changes needed.
 
 ---
 

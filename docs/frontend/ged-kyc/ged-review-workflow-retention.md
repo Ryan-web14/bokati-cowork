@@ -1,17 +1,17 @@
-# GED — File de revue, workflows d'approbation & rétention
+# GED, File de revue, workflows d'approbation & rétention
 
 > **Base URL** : `https://api.elleaose.com/sni/api/v1`
 > **Back-office**, réservé aux réviseurs / compliance.
 
 Trois blocs pour les gros volumes et les circuits d'approbation :
 
-- **File de revue en masse** (`/review`) — traiter plusieurs documents d'un coup.
-- **Workflows personnalisés** (`/document-workflows`) — circuits multi-étapes.
-- **Politiques de rétention** (`/document-retention-policies`) — archivage/purge automatique.
+- **File de revue en masse** (`/review`), traiter plusieurs documents d'un coup.
+- **Workflows personnalisés** (`/document-workflows`), circuits multi-étapes.
+- **Politiques de rétention** (`/document-retention-policies`), archivage/purge automatique.
 
 ---
 
-## Partie A — File de revue en masse · `/review`
+## Partie A, File de revue en masse · `/review`
 
 🔒 File globale : permission **`DOCUMENT:REVIEW`**. Files et actions par espace : contrôle **par espace** (`DOCUMENT_REVIEW_<SPACE>`).
 
@@ -59,7 +59,7 @@ POST /review/{space}/bulk-request-correction
 ```
 `correctionNote` obligatoire ; `deadlineDays` défaut `7` (min 1).
 
-### A.5 Réponse commune — `DocumentBulkActionResponse`
+### A.5 Réponse commune, `DocumentBulkActionResponse`
 
 Les trois actions renvoient le même objet, avec le détail par document :
 
@@ -76,11 +76,11 @@ Les trois actions renvoient le même objet, avec le détail par document :
 }
 ```
 
-> ⚠️ **Un seul motif/commentaire pour tout le lot** — les actions en masse GED n'acceptent pas un motif différent par document (contrairement au KYC, voir [kyc-document-review-admin.md](./kyc-document-review-admin.md)). En revanche `results[]` détaille le succès/échec de chaque élément.
+> ⚠️ **Un seul motif/commentaire pour tout le lot** : les actions en masse GED n'acceptent pas un motif différent par document (contrairement au KYC, voir [kyc-document-review-admin.md](./kyc-document-review-admin.md)). En revanche `results[]` détaille le succès/échec de chaque élément.
 
 ---
 
-## Partie B — Workflows d'approbation personnalisés · `/document-workflows`
+## Partie B, Workflows d'approbation personnalisés · `/document-workflows`
 
 Pour les documents nécessitant plusieurs étapes de validation successives (au-delà du simple approve/reject). Aucune permission spécifique déclarée (auth admin standard).
 
@@ -107,15 +107,15 @@ Content-Type: application/json
 | Champ | Obligatoire | Description |
 |---|---|---|
 | `name` | ✅ | Nom du workflow. |
-| `description` | — | Texte libre. |
-| `workflowType` | — | Type (ex `SEQUENTIAL`). |
-| `space` / `documentTypeCode` | — | Portée d'application. |
+| `description` | | Texte libre. |
+| `workflowType` | | Type (ex `SEQUENTIAL`). |
+| `space` / `documentTypeCode` | | Portée d'application. |
 | `steps` | ✅ (non vide) | Étapes ordonnées. |
 | `steps[].stepName` | ✅ | Nom de l'étape. |
 | `steps[].approverType` | ✅ | Type d'approbateur (ex `ROLE`, `USER`). |
 | `steps[].approverValue` | ✅ | Valeur associée (rôle ou id utilisateur). |
-| `steps[].required` | — | Étape obligatoire. |
-| `steps[].autoApproveDays` | — | Auto-approbation de l'étape après N jours. |
+| `steps[].required` | | Étape obligatoire. |
+| `steps[].autoApproveDays` | | Auto-approbation de l'étape après N jours. |
 
 **Réponse** `201 Created` → `WorkflowResponse` :
 
@@ -179,7 +179,7 @@ GET  /document-workflows/my-pending                                   → List<W
 
 ---
 
-## Partie C — Politiques de rétention · `/document-retention-policies`
+## Partie C, Politiques de rétention · `/document-retention-policies`
 
 🔒 **Toutes** les routes exigent **`DOCUMENT:REVIEW`**. Une politique déclenche automatiquement un archivage ou un marquage de purge après une durée.
 
@@ -205,11 +205,11 @@ Content-Type: application/json
 |---|---|---|
 | `code` | ✅ | Identifiant unique. |
 | `name` | ✅ | Libellé. |
-| `space` | — | Portée par espace (**nul = global**). |
-| `documentTypeCode` | — | Restreint à un type de document. |
+| `space` | | Portée par espace (**nul = global**). |
+| `documentTypeCode` | | Restreint à un type de document. |
 | `retentionDays` | ✅ (≥ 1) | Durée de conservation en jours. |
-| `retentionReference` | — | Point de départ : `UPLOAD_DATE` (défaut) ou `EXPIRY_DATE`. |
-| `action` | — | `ARCHIVE` (défaut) ou `PURGE_FLAG`. |
+| `retentionReference` | | Point de départ : `UPLOAD_DATE` (défaut) ou `EXPIRY_DATE`. |
+| `action` | | `ARCHIVE` (défaut) ou `PURGE_FLAG`. |
 
 **Réponse** `201 Created` (ou `200` en update) → `DocumentRetentionPolicyResponse` :
 ```json

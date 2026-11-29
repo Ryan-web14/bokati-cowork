@@ -1,4 +1,4 @@
-# Module Ressource — API Frontend
+# Module Ressource, API Frontend
 
 > Base URL: `/sni/api/v1`
 > Auth: Bearer JWT requis sur tous les endpoints sauf ceux marqués **PUBLIC**.
@@ -8,19 +8,19 @@
 
 ## Table des matières
 
-### PARTIE 1 — Ressources
+### PARTIE 1, Ressources
 
 1. [Patterns communs](#1-patterns-communs)
 2. [Enums de référence](#2-enums-de-référence)
 3. [Types de ressource](#3-types-de-ressource)
 4. [Groupes de ressource](#4-groupes-de-ressource)
 5. [Politiques de réservation](#5-politiques-de-réservation)
-6. [Ressources — CRUD](#6-ressources--crud)
+6. [Ressources, CRUD](#6-ressources--crud)
 7. [Recherche de ressources](#7-recherche-de-ressources)
 8. [Classification et paramétrage](#8-classification-et-paramétrage)
 9. [Équipements (Amenities)](#9-équipements-amenities)
 
-### PARTIE 2 — Disponibilité & Planning
+### PARTIE 2, Disponibilité & Planning
 
 10. [Disponibilités](#10-disponibilités)
 11. [Fermetures exceptionnelles](#11-fermetures-exceptionnelles)
@@ -28,16 +28,16 @@
 13. [Calendrier admin (avec occupation)](#13-calendrier-admin-avec-occupation)
 14. [Créneaux occupés par ressource](#14-créneaux-occupés-par-ressource)
 
-### PARTIE 3 — Tarification
+### PARTIE 3, Tarification
 
 15. [Règles de tarification](#15-règles-de-tarification)
 16. [Devis de prix](#16-devis-de-prix)
 
-### PARTIE 4 — Galerie photos
+### PARTIE 4, Galerie photos
 
 17. [Photos de ressource](#17-photos-de-ressource)
 
-### PARTIE 5 — Intégration
+### PARTIE 5, Intégration
 
 18. [Workflows recommandés](#18-workflows-recommandés)
 19. [Écrans recommandés](#19-écrans-recommandés)
@@ -75,7 +75,7 @@ Le backend résout les codes (`typeCode`, `groupCode`, `policyCode`, `resourceCo
 
 ## 2. Enums de référence
 
-### ResourceStatus — Statut de la ressource
+### ResourceStatus, Statut de la ressource
 
 | Valeur           | Description                                |
 |------------------|--------------------------------------------|
@@ -85,7 +85,7 @@ Le backend résout les codes (`typeCode`, `groupCode`, `policyCode`, `resourceCo
 | `OUT_OF_SERVICE` | Hors service                               |
 | `ARCHIVED`       | Archivée (n'apparaît plus dans les listes) |
 
-### ResourceBookingUnit — Unité de réservation
+### ResourceBookingUnit, Unité de réservation
 
 | Valeur     | Description       |
 |------------|-------------------|
@@ -95,7 +95,7 @@ Le backend résout les codes (`typeCode`, `groupCode`, `policyCode`, `resourceCo
 | `WEEK`     | À la semaine       |
 | `MONTH`    | Au mois            |
 
-### ResourcePriceAdjustmentType — Type d'ajustement de prix
+### ResourcePriceAdjustmentType, Type d'ajustement de prix
 
 | Valeur          | Description                                        |
 |-----------------|----------------------------------------------------|
@@ -103,7 +103,7 @@ Le backend résout les codes (`typeCode`, `groupCode`, `policyCode`, `resourceCo
 | `AMOUNT_DELTA`  | Ajustement en montant (ex: +5000 ou -2000 FCFA)   |
 | `PERCENT_DELTA` | Ajustement en pourcentage (ex: -10%, +20%)         |
 
-### OccupancyLevel — Niveau d'occupation
+### OccupancyLevel, Niveau d'occupation
 
 | Valeur               | Seuil               | Description                         | Couleur suggérée |
 |----------------------|----------------------|-------------------------------------|------------------|
@@ -114,7 +114,7 @@ Le backend résout les codes (`typeCode`, `groupCode`, `policyCode`, `resourceCo
 
 ---
 
-# PARTIE 1 — Ressources
+# PARTIE 1, Ressources
 
 ---
 
@@ -200,7 +200,7 @@ GET /api/v1/resource-types/search/basic?query=bur
 PUT /api/v1/resource-types/{code}
 ```
 
-**Body** — Champs optionnels
+**Body** : Champs optionnels
 
 ```json
 {
@@ -298,7 +298,7 @@ GET /api/v1/resource-groups/search/basic?query=éta
 PUT /api/v1/resource-groups/{code}
 ```
 
-**Body** — Champs optionnels
+**Body** : Champs optionnels
 
 ```json
 {
@@ -407,7 +407,7 @@ GET /api/v1/resource-policies/search/basic?query=sta
 PUT /api/v1/resource-policies/{code}
 ```
 
-**Body** — Champs optionnels
+**Body** : Champs optionnels
 
 ```json
 {
@@ -452,7 +452,7 @@ DELETE /api/v1/resource-policies/{code}
 
 ---
 
-## 6. Ressources — CRUD
+## 6. Ressources, CRUD
 
 ### 6.1 Créer une ressource
 
@@ -558,7 +558,7 @@ GET /api/v1/resources
 PUT /api/v1/resources/{code}
 ```
 
-**Body** — Champs optionnels
+**Body** : Champs optionnels
 
 ```json
 {
@@ -618,7 +618,7 @@ GET /api/v1/resources/search/basic?query=bureau
 POST /api/v1/resources/search
 ```
 
-**Body** (optionnel) — `ResourceSearchCriteria`
+**Body** (optionnel), `ResourceSearchCriteria`
 
 ```json
 {
@@ -823,7 +823,7 @@ GET /api/v1/resource-amenities/search/basic?query=vid
 PUT /api/v1/resource-amenities/{code}
 ```
 
-**Body** — Champs optionnels
+**Body** : Champs optionnels
 
 ```json
 {
@@ -902,7 +902,7 @@ GET /api/v1/resources/{code}/amenities
 
 ---
 
-# PARTIE 2 — Disponibilité & Planning
+# PARTIE 2, Disponibilité & Planning
 
 ---
 
@@ -1177,7 +1177,7 @@ DELETE /api/v1/resource-closures/{id}
 GET /api/v1/public/resources/{resourceCode}/calendar
 ```
 
-> **PUBLIC** — Aucune authentification requise.
+> **PUBLIC** : Aucune authentification requise.
 
 | Param          | Type      | Requis | In    | Description                          |
 |----------------|-----------|--------|-------|--------------------------------------|
@@ -1432,7 +1432,7 @@ GET /api/v1/resource-availabilities/occupied/{resourceCode}
 
 ---
 
-# PARTIE 3 — Tarification
+# PARTIE 3, Tarification
 
 ---
 
@@ -1532,7 +1532,7 @@ GET /api/v1/resource-pricing-rules
 PUT /api/v1/resource-pricing-rules/{id}
 ```
 
-**Body** — Champs optionnels
+**Body** : Champs optionnels
 
 ```json
 {
@@ -1609,7 +1609,7 @@ GET /api/v1/resource-pricing-rules/quote
 
 ---
 
-# PARTIE 4 — Galerie photos
+# PARTIE 4, Galerie photos
 
 ---
 
@@ -1694,13 +1694,13 @@ DELETE /api/v1/resources/{resourceCode}/photos/{id}
 
 ---
 
-# PARTIE 5 — Intégration
+# PARTIE 5, Intégration
 
 ---
 
 ## 18. Workflows recommandés
 
-### Workflow 1 — Configurer une nouvelle ressource complète
+### Workflow 1, Configurer une nouvelle ressource complète
 
 ```
 1. POST /resource-types                        → Créer le type (si nécessaire)
@@ -1714,7 +1714,7 @@ DELETE /api/v1/resources/{resourceCode}/photos/{id}
 9. POST /resources/{code}/photos               → Ajouter des photos
 ```
 
-### Workflow 2 — Réserver une ressource
+### Workflow 2, Réserver une ressource
 
 ```
 1. GET  /resources/search/basic?query=...      → Rechercher une ressource
@@ -1725,13 +1725,13 @@ DELETE /api/v1/resources/{resourceCode}/photos/{id}
 5. PATCH /resource-availabilities/release       → Libérer le créneau
 ```
 
-### Workflow 3 — Consulter la disponibilité (portail client)
+### Workflow 3, Consulter la disponibilité (portail client)
 
 ```
 1. GET /public/resources/{code}/calendar        → [PUBLIC] Voir le calendrier
 ```
 
-### Workflow 4 — Gestion des fermetures
+### Workflow 4, Gestion des fermetures
 
 ```
 1. POST  /resource-closures                    → Créer une fermeture
@@ -1740,7 +1740,7 @@ DELETE /api/v1/resources/{resourceCode}/photos/{id}
 4. DELETE /resource-closures/{id}              → Supprimer
 ```
 
-### Workflow 5 — Configurer la tarification
+### Workflow 5, Configurer la tarification
 
 ```
 1. POST /resource-pricing-rules                → Créer une règle standard
@@ -1749,7 +1749,7 @@ DELETE /api/v1/resources/{resourceCode}/photos/{id}
 4. GET  /resource-pricing-rules/quote           → Tester le calcul de prix
 ```
 
-### Workflow 6 — Modifier la classification
+### Workflow 6, Modifier la classification
 
 ```
 1. PATCH /resources/{code}/classification      → Changer type/groupe/politique
@@ -1758,7 +1758,7 @@ DELETE /api/v1/resources/{resourceCode}/photos/{id}
 4. PATCH /resources/{code}/portal-visible      → Activer/désactiver la visibilité
 ```
 
-### Workflow 7 — Consulter l'occupation admin
+### Workflow 7, Consulter l'occupation admin
 
 ```
 1. GET /resource-availabilities/calendar/{code}                     → Calendrier mensuel avec niveaux d'occupation
@@ -1766,7 +1766,7 @@ DELETE /api/v1/resources/{resourceCode}/photos/{id}
 2. → Les windows du jour sélectionné sont déjà dans la réponse     → Afficher chaque créneau avec son occupancyLevel
 ```
 
-### Workflow 8 — Analyser les créneaux occupés
+### Workflow 8, Analyser les créneaux occupés
 
 ```
 1. GET /resource-availabilities/occupied/{code}?fromDate=...&toDate=... → Voir tous les créneaux occupés

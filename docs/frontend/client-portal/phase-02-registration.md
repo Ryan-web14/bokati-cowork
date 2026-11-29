@@ -1,4 +1,4 @@
-# Portail Client — Phase 2 : Guide Frontend
+# Portail Client, Phase 2 : Guide Frontend
 
 ## Vue d'ensemble
 
@@ -33,7 +33,7 @@ Inscrit un nouveau membre depuis le portail.
 - `phone` : requis, max 30 caractères, format `^\+?[0-9]{8,15}$`
 - `whatsappPhone`, `customerType`, `companyName` : optionnels
 
-**Réponse succès — `201 Created` :**
+**Réponse succès, `201 Created` :**
 ```json
 {
   "verificationToken": "<JWT de vérification>",
@@ -44,7 +44,7 @@ Inscrit un nouveau membre depuis le portail.
 **Flux après inscription :**
 1. Sauvegarder `verificationToken` (JWT valable 15 min) en mémoire.
 2. Afficher un champ de saisie à 6 chiffres.
-3. Le code a été envoyé par email — inviter le membre à vérifier sa boîte.
+3. Le code a été envoyé par email, inviter le membre à vérifier sa boîte.
 4. Soumettre le code à `POST /auth/ott/validate` pour compléter la vérification et recevoir `accessToken` + `refreshToken`.
 
 **Erreurs :**
@@ -67,7 +67,7 @@ Valide le code OTT à 6 chiffres. Utilisé pour la vérification email à l'insc
 }
 ```
 
-**Réponse succès — `200 OK` :**
+**Réponse succès, `200 OK` :**
 ```json
 {
   "accessToken": "...",
@@ -88,7 +88,7 @@ Demande un code de déverrouillage pour un compte bloqué (ex. : trop d'échecs 
 { "email": "jean@example.com" }
 ```
 
-**Réponse succès — `200 OK` :**
+**Réponse succès, `200 OK` :**
 ```json
 {
   "verificationToken": "<JWT de vérification>",
@@ -96,7 +96,7 @@ Demande un code de déverrouillage pour un compte bloqué (ex. : trop d'échecs 
 }
 ```
 
-> La réponse est identique qu'un compte existe ou non — cela évite l'énumération d'emails.
+> La réponse est identique qu'un compte existe ou non, cela évite l'énumération d'emails.
 
 ---
 
@@ -112,7 +112,7 @@ Confirme le déverrouillage avec le code OTT.
 }
 ```
 
-**Succès — `204 No Content`**
+**Succès, `204 No Content`**
 
 Après cela, le membre peut se reconnecter normalement via `/auth/login`.
 
@@ -132,7 +132,7 @@ Renvoie un code de vérification email. À utiliser si le code d'origine a expir
 { "email": "jean@example.com" }
 ```
 
-**Réponse succès — `200 OK` :**
+**Réponse succès, `200 OK` :**
 ```json
 {
   "verificationToken": "<nouveau JWT>",
@@ -140,7 +140,7 @@ Renvoie un code de vérification email. À utiliser si le code d'origine a expir
 }
 ```
 
-L'ancien `verificationToken` est désormais invalide — le remplacer en mémoire par le nouveau.
+L'ancien `verificationToken` est désormais invalide, le remplacer en mémoire par le nouveau.
 
 ---
 
@@ -148,11 +148,11 @@ L'ancien `verificationToken` est désormais invalide — le remplacer en mémoir
 
 ### GET `/sni/api/v1/client/me/onboarding-status`
 
-Retourne la progression d'onboarding du membre. Cet endpoint est **exempté du garde KYC** — toujours accessible.
+Retourne la progression d'onboarding du membre. Cet endpoint est **exempté du garde KYC** : toujours accessible.
 
 **En-têtes :** `Authorization: Bearer <accessToken>`
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "emailVerified": true,
@@ -176,17 +176,17 @@ Retourne la progression d'onboarding du membre. Cet endpoint est **exempté du g
 | `SUBMIT_KYC` | Bannière : "Complétez votre KYC pour déverrouiller l'accès complet" |
 | `COMPLETE_KYC` | Bannière : "Finalisez la soumission de votre dossier KYC" |
 | `AWAIT_KYC_REVIEW` | Message : "Vos documents sont en cours d'examen" |
-| `COMPLETED` | Aucune bannière — accès complet |
+| `COMPLETED` | Aucune bannière, accès complet |
 | `SUBMIT_KYC_BEFORE_GRACE_EXPIRES` | Bannière urgente avec le nombre de jours restants |
-| `CONTACT_SUPPORT` | KYC refusé, période de grâce expirée — contacter le support |
+| `CONTACT_SUPPORT` | KYC refusé, période de grâce expirée, contacter le support |
 
 ### Valeurs de `restrictedActions`
 
 Quand ce tableau n'est pas vide, désactiver les actions correspondantes dans l'interface :
-- `BOOKING` — masquer/désactiver les boutons de réservation
-- `PAYMENT` — désactiver les flux de paiement
-- `CONTRACT` — désactiver la signature de contrat
-- `SUBSCRIPTION` — désactiver la souscription à un abonnement
+- `BOOKING` : masquer/désactiver les boutons de réservation
+- `PAYMENT` : désactiver les flux de paiement
+- `CONTRACT` : désactiver la signature de contrat
+- `SUBSCRIPTION` : désactiver la souscription à un abonnement
 
 ---
 
@@ -254,7 +254,7 @@ Réservé aux admins. Définit une période de grâce personnalisée pour un mem
 
 **Contraintes :** `gracePeriodDays` doit être entre 1 et 365.
 
-**Succès — `204 No Content`**
+**Succès, `204 No Content`**
 
 La période de grâce est calculée à partir de `portalActivatedAt + N jours`. Si le membre n'a pas encore activé son accès, le timestamp courant est utilisé comme base.
 
@@ -280,7 +280,7 @@ La période de grâce est calculée à partir de `portalActivatedAt + N jours`. 
     → gracePeriodActive: true, gracePeriodDaysRemaining: 7
     → restrictedActions: [] (réservation possible pendant la période de grâce)
 
-  [Le membre soumet ses documents KYC — Phase 4]
+  [Le membre soumet ses documents KYC, Phase 4]
 
   [L'admin approuve le KYC]
 
@@ -322,4 +322,4 @@ POST /auth/login
 | `refreshToken` | Cookie `httpOnly` ou `localStorage` | 7 jours |
 | `verificationToken` (JWT OTT) | Mémoire uniquement | 15 minutes |
 
-Ne jamais persister le `verificationToken` en localStorage — il est court-lived et à usage unique.
+Ne jamais persister le `verificationToken` en localStorage, il est court-lived et à usage unique.

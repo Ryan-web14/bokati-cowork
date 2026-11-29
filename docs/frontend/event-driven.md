@@ -1,4 +1,4 @@
-# Notifications Temps Réel — Guide Frontend
+# Notifications Temps Réel, Guide Frontend
 
 Guide complet pour l'intégration des notifications temps réel via WebSocket STOMP dans les
 applications front-end (back-office admin et portail client).
@@ -83,7 +83,7 @@ stompClient.deactivate();
 | `/user/queue/notifications` | Notification IN_APP personnelle | Member connecté **ou** admin connecté |
 | `/user/queue/notifications/unread-count` | Signal d'incrément du compteur | Member connecté **ou** admin connecté |
 
-> **Important :** Le préfixe `/user` est géré par Spring — chaque utilisateur ne reçoit que **ses**
+> **Important :** Le préfixe `/user` est géré par Spring, chaque utilisateur ne reçoit que **ses**
 > notifications. Deux utilisateurs connectés simultanément ne voient jamais les données de l'autre.
 
 ### Topics broadcast (tous les abonnés reçoivent)
@@ -122,7 +122,7 @@ stompClient.onConnect = () => {
 };
 ```
 
-### Payload reçu — `ClientNotificationPayload`
+### Payload reçu, `ClientNotificationPayload`
 
 ```json
 {
@@ -192,7 +192,7 @@ Payload : `{ "action": "INCREMENT" }`
 ## 4. Alertes admin broadcast
 
 Les alertes broadcast sont envoyées à **tous les admins connectés** via `/topic/admin/alerts`.
-Elles ne sont **pas persistées en DB** — elles servent au dashboard temps réel.
+Elles ne sont **pas persistées en DB** : elles servent au dashboard temps réel.
 
 ### Souscription (back-office uniquement)
 
@@ -218,7 +218,7 @@ stompClient.subscribe('/topic/admin/alerts', (message) => {
 });
 ```
 
-### Payload reçu — `AdminAlertEvent`
+### Payload reçu, `AdminAlertEvent`
 
 ```json
 {
@@ -277,7 +277,7 @@ stompClient.subscribe('/topic/inventory/alerts', (message) => {
 });
 ```
 
-### Payload reçu — `InventoryAlertEvent`
+### Payload reçu, `InventoryAlertEvent`
 
 ```json
 {
@@ -286,7 +286,7 @@ stompClient.subscribe('/topic/inventory/alerts', (message) => {
   "itemCode": "ITM-00045",
   "locationCode": "LOC-01",
   "assetCode": null,
-  "message": "Stock bas pour Café Premium — 5 unités restantes (seuil: 10)",
+  "message": "Stock bas pour Café Premium, 5 unités restantes (seuil: 10)",
   "createdAt": "2026-06-21T06:00:00Z"
 }
 ```
@@ -337,7 +337,7 @@ stompClient.subscribe(`/topic/support/tickets/${ticketNumber}`, (message) => {
 });
 ```
 
-### Payload — `TicketMessageResponse`
+### Payload, `TicketMessageResponse`
 
 ```json
 {
@@ -360,7 +360,7 @@ stompClient.subscribe(`/topic/support/tickets/${ticketNumber}`, (message) => {
 
 Les endpoints REST restent disponibles comme fallback et pour la gestion du statut lu/non-lu.
 
-### Portail client — `/client/notifications`
+### Portail client, `/client/notifications`
 
 | Méthode | Chemin | Description |
 |---------|--------|-------------|
@@ -369,7 +369,7 @@ Les endpoints REST restent disponibles comme fallback et pour la gestion du stat
 | PATCH | `/sni/api/v1/client/notifications/{notificationNumber}/read` | Marquer comme lue |
 | PATCH | `/sni/api/v1/client/notifications/read-all` | Tout marquer comme lu |
 
-### Back-office admin — `/admin/notifications`
+### Back-office admin, `/admin/notifications`
 
 | Méthode | Chemin | Description |
 |---------|--------|-------------|
@@ -399,7 +399,7 @@ interface ClientNotificationPayload {
   eventType: string;
   aggregateType: string;
   aggregateId: string;
-  payloadJson: string;    // JSON stringifié — parser avec JSON.parse()
+  payloadJson: string;    // JSON stringifié, parser avec JSON.parse()
   createdAt: string;      // ISO 8601
   read: boolean;          // toujours false à la réception
 }
@@ -474,7 +474,7 @@ stompClient.onConnect = () => {
 
 ## 10. Intégration recommandée par écran
 
-### Portail client — Layout principal
+### Portail client, Layout principal
 
 ```javascript
 // Au login / montage du layout
@@ -493,7 +493,7 @@ stompClient.onConnect = () => {
 stompClient.deactivate();
 ```
 
-### Back-office — Layout principal
+### Back-office, Layout principal
 
 ```javascript
 stompClient.onConnect = () => {
@@ -509,7 +509,7 @@ stompClient.onConnect = () => {
 };
 ```
 
-### Back-office — Dashboard inventaire
+### Back-office, Dashboard inventaire
 
 ```javascript
 stompClient.onConnect = () => {
@@ -522,7 +522,7 @@ stompClient.onConnect = () => {
 };
 ```
 
-### Back-office — Détail ticket support
+### Back-office, Détail ticket support
 
 ```javascript
 // À l'ouverture du ticket
@@ -535,7 +535,7 @@ const ticketSub = stompClient.subscribe(
 ticketSub.unsubscribe();
 ```
 
-### Portail client — Détail ticket support
+### Portail client, Détail ticket support
 
 ```javascript
 // Même souscription que l'admin, mais filtrer les messages internes

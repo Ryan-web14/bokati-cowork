@@ -49,10 +49,10 @@ com.sni.bokaticowork
 
 The infrastructure every feature relies on:
 
-- **Outbox** — transactional outbox pattern so domain events and external calls survive a rollback. Processed every 10 seconds in batches of 25.
-- **Idempotency** — request deduplication, so a retried call does not double-charge or double-book.
-- **Audit** — AOP-based audit logging with its own storage and query API.
-- **Generator** — custom sequence engine for human-readable public identifiers, so database primary keys are never exposed.
+- **Outbox** : transactional outbox pattern so domain events and external calls survive a rollback. Processed every 10 seconds in batches of 25.
+- **Idempotency** : request deduplication, so a retried call does not double-charge or double-book.
+- **Audit** : AOP-based audit logging with its own storage and query API.
+- **Generator** : custom sequence engine for human-readable public identifiers, so database primary keys are never exposed.
 - **Retry**, **async**, **settings**, **validation**, **rich text**, **templating**, **maintenance**
 
 ### Feature structure

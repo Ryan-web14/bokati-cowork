@@ -1,4 +1,4 @@
-# Bokati Cowork — Changelog Avril 2026
+# Bokati Cowork, Changelog Avril 2026
 
 > Document de référence pour les changements d'API, nouvelles fonctionnalités et corrections de bugs  
 > implémentés sur la branche `feature/payment-facturation`.  
@@ -89,7 +89,7 @@ Chaque réponse `GET /kyc/cases/{code}` inclut désormais un champ `requirements
 
 ---
 
-### 1.3 Endpoint — Documents manquants d'un dossier KYC
+### 1.3 Endpoint, Documents manquants d'un dossier KYC
 
 **Nouveau endpoint :** `GET /kyc/cases/{code}/missing-requirements`
 
@@ -119,7 +119,7 @@ Si le dossier est complet, retourne `[]`.
 
 ---
 
-### 1.4 Soumission KYC — Message d'erreur enrichi
+### 1.4 Soumission KYC, Message d'erreur enrichi
 
 **Fichier modifié :** `KycServiceImpl.submit()`  
 **Endpoint :** `POST /kyc/cases/{code}/submit`
@@ -171,7 +171,7 @@ PATCH /sni/api/v1/inventory/procurement/purchase-requests/DA-2026-000001/approve
      &supplierCode=SUP-2026-000003
 ```
 
-#### Réponse `200 OK` — avec auto-création
+#### Réponse `200 OK` : avec auto-création
 
 ```json
 {
@@ -183,7 +183,7 @@ PATCH /sni/api/v1/inventory/procurement/purchase-requests/DA-2026-000001/approve
 }
 ```
 
-#### Réponse `200 OK` — sans fournisseur (comportement antérieur)
+#### Réponse `200 OK` : sans fournisseur (comportement antérieur)
 
 ```json
 {
@@ -203,7 +203,7 @@ PATCH /sni/api/v1/inventory/procurement/purchase-requests/DA-2026-000001/approve
 
 ---
 
-### 2.2 Workers d'alertes — Fréquence augmentée
+### 2.2 Workers d'alertes, Fréquence augmentée
 
 **Fichier modifié :** `InventoryDailyWorker.java`
 
@@ -229,7 +229,7 @@ inventory:
 
 ---
 
-### 2.3 Suggestions de réapprovisionnement — Champs enrichis
+### 2.3 Suggestions de réapprovisionnement, Champs enrichis
 
 **DTO modifié :** `ReorderSuggestionResponse`  
 **Endpoint :** `GET /inventory/intelligence/reorder-rules/suggestions`
@@ -306,7 +306,7 @@ Stock bas récurrent (4e occurrence) pour ITEM-PAP-001 : 3 <= seuil 10
 
 ---
 
-### 2.5 Rapport de mouvements — Reformatage
+### 2.5 Rapport de mouvements, Reformatage
 
 **Fichiers modifiés :** `InventoryMovementReportResponse.java`, `InventoryAdminServiceImpl.java`
 
@@ -314,7 +314,7 @@ Stock bas récurrent (4e occurrence) pour ITEM-PAP-001 : 3 <= seuil 10
 
 ```json
 {
-  "reportTitle": "Rapport de mouvements de stock — Article ITEM-PAP-001 | Du 01/04/2026 au 28/04/2026",
+  "reportTitle": "Rapport de mouvements de stock, Article ITEM-PAP-001 | Du 01/04/2026 au 28/04/2026",
   "generatedAt": "28/04/2026 14:35",
   "fromDate": "01/04/2026 00:00",
   "toDate": "28/04/2026 23:59",
@@ -329,12 +329,12 @@ Stock bas récurrent (4e occurrence) pour ITEM-PAP-001 : 3 <= seuil 10
 
 Champs concernés : `fromDate`, `toDate`, `generatedAt`, `firstMovementAt`, `lastMovementAt`, `performedAt` dans les détails.
 
-#### Export CSV — Nouvelle structure
+#### Export CSV, Nouvelle structure
 
 Le CSV (`GET /inventory/admin/reports/movements.csv`) est maintenant structuré en **5 sections** :
 
 ```
-Rapport de mouvements de stock — Article ITEM-PAP-001
+Rapport de mouvements de stock, Article ITEM-PAP-001
 Généré le:,28/04/2026 14:35
 
 RÉSUMÉ
@@ -360,7 +360,7 @@ Code,Type,Article,Nom article,De,Vers,Quantité,...
 
 ## 3. Module Réservation & Abonnement
 
-### 3.1 Fix — Vérification de disponibilité avec mode de paiement SUBSCRIPTION/PASS
+### 3.1 Fix, Vérification de disponibilité avec mode de paiement SUBSCRIPTION/PASS
 
 **Fichier modifié :** `BookingAvailabilityServiceImpl.java`  
 **Endpoint :** `POST /bookings/availability` (ou `GET`)
@@ -374,22 +374,22 @@ Code,Type,Article,Nom article,De,Vers,Quantité,...
 #### Nouvelle logique de vérification
 
 ```
-Étape 1 — Créneau physique
+Étape 1, Créneau physique
 ├── validateBookable(resource, start, end, qty)
 └── validateNoSingleCapacityConflict(resource, start, end)
     → Si échec : available: false, message = erreur créneau
 
-Étape 2 — Fenêtres disponibles
+Étape 2, Fenêtres disponibles
 ├── findRemainingWindows(resource, start, end, duration, qty)
 └── slotFits = une fenêtre CONTIENT le créneau demandé (pas égalité stricte)
     → Si aucune fenêtre : available: false, "Créneau non disponible"
 
-Étape 3 — Contexte de paiement (si non DIRECT)
+Étape 3, Contexte de paiement (si non DIRECT)
 ├── identityResolver.resolve(identityLookup)
 └── paymentContextResolver.resolve(paymentMode, identity, resource)
     → Si échec : available: false, message = erreur paiement spécifique
 
-Étape 4 — Calcul du prix
+Étape 4, Calcul du prix
 └── pricingCalculator.calculate(resource, start, end, qty)
     → Si succès : available: true
 ```
@@ -407,7 +407,7 @@ window.getStartedAt().equals(request.startedAt()) && window.getEndedAt().equals(
 !window.getStartedAt().isAfter(request.startedAt()) && !window.getEndedAt().isBefore(request.endedAt())
 ```
 
-#### Réponse — Erreur de paiement (créneau libre)
+#### Réponse, Erreur de paiement (créneau libre)
 
 ```json
 {
@@ -422,7 +422,7 @@ window.getStartedAt().equals(request.startedAt()) && window.getEndedAt().equals(
 
 > Le frontend peut distinguer une erreur de paiement d'un conflit de créneau en lisant `message`. Un conflit de créneau aura un message différent (ex : "Resource not available for the requested time period").
 
-#### Réponse — Créneau disponible avec abonnement
+#### Réponse, Créneau disponible avec abonnement
 
 ```json
 {
@@ -438,13 +438,13 @@ window.getStartedAt().equals(request.startedAt()) && window.getEndedAt().equals(
   "unitPrice": 5000,
   "estimatedAmount": 5000,
   "currency": "XAF",
-  "message": "Disponible — couvert par abonnement"
+  "message": "Disponible, couvert par abonnement"
 }
 ```
 
 ---
 
-### 3.2 Abonnements — Activation et entitlement grants automatiques
+### 3.2 Abonnements, Activation et entitlement grants automatiques
 
 #### Problème corrigé
 
@@ -489,7 +489,7 @@ PATCH /subscriptions/{n}/activate  → status: ACTIVE + grants créés automatiq
 | `autoActivate: true` dans la requête | Auto-activé immédiatement |
 | Aucune des deux | `PENDING_ACTIVATION`, activation manuelle requise |
 
-#### Entitlement grants — Ce qui est créé à l'activation
+#### Entitlement grants, Ce qui est créé à l'activation
 
 Pour chaque `PlanEntitlement` associé à la version du plan :
 
@@ -548,7 +548,7 @@ Réponse : `SubscriptionResponse` avec `status: "ACTIVE"` et grants créés.
 
 | Type | Déclencheur | Résolution auto |
 |------|-------------|-----------------|
-| `RECURRING_LOW_STOCK` | 3e+ occurrence stock bas | Oui — stock > seuil |
-| `OVERSTOCK` | Stock > maxQuantity | Oui — stock <= maxQuantity |
-| `SLOW_MOVING` | Aucune sortie 30j | Non — worker seulement |
-| `EXPIRY_IMMINENT` | Lot expire ≤ 7j | Non — worker seulement |
+| `RECURRING_LOW_STOCK` | 3e+ occurrence stock bas | Oui, stock > seuil |
+| `OVERSTOCK` | Stock > maxQuantity | Oui, stock <= maxQuantity |
+| `SLOW_MOVING` | Aucune sortie 30j | Non, worker seulement |
+| `EXPIRY_IMMINENT` | Lot expire ≤ 7j | Non, worker seulement |

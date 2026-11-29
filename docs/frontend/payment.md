@@ -794,7 +794,7 @@ Retourne une `PaginatedResponse<CashAnomalyFlagResponse>`, triee par `detectedAt
 
 ### Detail d'une anomalie
 
-Le detail complet (incluant `description`, `score`, `reviewedBy`, `reviewedAt`, `reviewNote`) est porte par chaque element de `CashAnomalyFlagResponse` retourne par la liste — il n'y a pas d'endpoint `GET /{flagNumber}` dedie.
+Le detail complet (incluant `description`, `score`, `reviewedBy`, `reviewedAt`, `reviewNote`) est porte par chaque element de `CashAnomalyFlagResponse` retourne par la liste, il n'y a pas d'endpoint `GET /{flagNumber}` dedie.
 
 ### Examiner / cloturer une anomalie
 

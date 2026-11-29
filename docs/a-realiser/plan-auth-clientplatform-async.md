@@ -1,20 +1,20 @@
-# Plan d'implémentation — Auth, Permissions, ClientPlatform & Async
+# Plan d'implémentation, Auth, Permissions, ClientPlatform & Async
 
 ## Contexte
 
 Ce document est le plan de travail pour trois chantiers interdépendants :
 
-1. **Async** — finaliser la mise en asynchrone des méthodes restantes
-2. **Sécurité & permissions** — sécuriser proprement tous les endpoints admin avec du RBAC granulaire
-3. **ClientPlatform** — créer le portail client avec sa propre auth et ses endpoints dédiés
+1. **Async** : finaliser la mise en asynchrone des méthodes restantes
+2. **Sécurité & permissions** : sécuriser proprement tous les endpoints admin avec du RBAC granulaire
+3. **ClientPlatform** : créer le portail client avec sa propre auth et ses endpoints dédiés
 
 Ces trois chantiers doivent être faits dans cet ordre. La sécurité admin doit être stabilisée avant d'ouvrir le portail client.
 
 ---
 
-## Étape 1 — Finaliser les méthodes async restantes
+## Étape 1, Finaliser les méthodes async restantes
 
-### 1.1 Audit logging — `AuditServiceImpl.save()`
+### 1.1 Audit logging, `AuditServiceImpl.save()`
 
 **Problème actuel :**
 L'aspect `@Audited` intercepte chaque appel controller et fait une écriture DB synchrone avant de retourner la réponse.
@@ -29,11 +29,11 @@ L'audit ne doit pas rater silencieusement. Si le thread async échoue, l'`AsyncU
 
 **Fichiers :**
 - `core/audit/service/implementation/AuditServiceImpl.java`
-- `core/audit/aop/AspectAudit.java` (aucun changement — appelle déjà save())
+- `core/audit/aop/AspectAudit.java` (aucun changement, appelle déjà save())
 
 ---
 
-### 1.2 PDF factures — `BillingDocumentPdfServiceImpl.generatePdf()`
+### 1.2 PDF factures, `BillingDocumentPdfServiceImpl.generatePdf()`
 
 **Problème actuel :**
 Même bug que les contrats PDF : conversion HTML → Jsoup XHTML → OpenHTMLtoPDF inutile. La conversion Jsoup produit du XHTML invalide que le parseur rejette silencieusement → PDF vide.
@@ -48,7 +48,7 @@ Même bug que les contrats PDF : conversion HTML → Jsoup XHTML → OpenHTMLtoP
 
 ---
 
-### 1.3 Notifications — `NotificationServiceImpl.send()`
+### 1.3 Notifications, `NotificationServiceImpl.send()`
 
 **Problème actuel :**
 Appelé synchronement depuis des services métier (booking confirmé, paiement reçu, etc.).
@@ -61,7 +61,7 @@ Appelé synchronement depuis des services métier (booking confirmé, paiement r
 
 ---
 
-### 1.4 Email OTP — `OttMailServiceImpl.sendOneTimeTokenMail()`
+### 1.4 Email OTP, `OttMailServiceImpl.sendOneTimeTokenMail()`
 
 **Problème actuel :**
 Appelé pendant le flow reset password. Le token est déjà créé et sauvegardé avant l'appel mail. L'envoi lui-même peut être async.
@@ -74,12 +74,12 @@ Appelé pendant le flow reset password. Le token est déjà créé et sauvegard�
 
 ---
 
-## Étape 2 — Sécurité Admin (RBAC granulaire)
+## Étape 2, Sécurité Admin (RBAC granulaire)
 
 ### 2.1 Problème actuel
 
 ```java
-// SecurityConfig.java — configuration actuelle
+// SecurityConfig.java, configuration actuelle
 .requestMatchers(ApiPath.V1 + "/**").permitAll()   // ← tous les endpoints /v1 ouverts
 .requestMatchers(ApiPath.V1 + "/admin/**").hasRole("ADMIN")
 ```
@@ -104,10 +104,10 @@ CLIENT        → /v1/client/**              → JWT realm=CLIENT
     // Auth publique
     .requestMatchers(POST, V1 + "/auth/login", V1 + "/auth/refresh").permitAll()
     .requestMatchers(POST, V1 + "/auth/password-reset/**").permitAll()
-    // Client platform — géré par son propre filtre
+    // Client platform, géré par son propre filtre
     .requestMatchers(V1 + "/client/auth/**").permitAll()
     .requestMatchers(V1 + "/client/**").hasRole("CLIENT")
-    // Admin — tout le reste nécessite une auth
+    // Admin, tout le reste nécessite une auth
     .requestMatchers(V1 + "/**").authenticated()
     .anyRequest().authenticated()
 )
@@ -207,27 +207,27 @@ SYSTEM:AUDIT
 
 | Permission | SUPER_ADMIN | ADMIN | MANAGER | CASHIER | STAFF | AUDITOR |
 |-----------|:-----------:|:-----:|:-------:|:-------:|:-----:|:-------:|
-| BILLING:READ | ✓ | ✓ | ✓ | ✓ | — | ✓ |
-| BILLING:CREATE | ✓ | ✓ | ✓ | — | — | — |
-| BILLING:CANCEL | ✓ | ✓ | ✓ | — | — | — |
-| PAYMENT:PROCESS | ✓ | ✓ | ✓ | ✓ | — | — |
-| PAYMENT:REFUND | ✓ | ✓ | ✓ | — | — | — |
-| CASH:OPEN_SESSION | ✓ | ✓ | ✓ | ✓ | — | — |
-| CASH:CLOSE_SESSION | ✓ | ✓ | ✓ | ✓ | — | — |
-| CASH:ADJUST | ✓ | ✓ | ✓ | — | — | — |
-| BOOKING:CREATE | ✓ | ✓ | ✓ | — | ✓ | — |
-| BOOKING:CANCEL | ✓ | ✓ | ✓ | — | ✓ | — |
-| BOOKING:CHECKIN | ✓ | ✓ | ✓ | — | ✓ | — |
-| SUBSCRIPTION:ACTIVATE | ✓ | ✓ | ✓ | — | — | — |
-| CLIENT:CREATE | ✓ | ✓ | ✓ | — | ✓ | — |
-| CLIENT:DELETE | ✓ | ✓ | — | — | — | — |
-| KYC:APPROVE | ✓ | ✓ | ✓ | — | — | — |
-| INVENTORY:APPROVE | ✓ | ✓ | ✓ | — | — | — |
-| REPORT:VIEW | ✓ | ✓ | ✓ | ✓ | — | ✓ |
-| REPORT:EXPORT | ✓ | ✓ | ✓ | — | — | ✓ |
-| SYSTEM:USERS | ✓ | — | — | — | — | — |
-| SYSTEM:ROLES | ✓ | — | — | — | — | — |
-| SYSTEM:AUDIT | ✓ | ✓ | — | — | — | ✓ |
+| BILLING:READ | ✓ | ✓ | ✓ | ✓ | | ✓ |
+| BILLING:CREATE | ✓ | ✓ | ✓ | |, | |
+| BILLING:CANCEL | ✓ | ✓ | ✓ | |, | |
+| PAYMENT:PROCESS | ✓ | ✓ | ✓ | ✓ | |, |
+| PAYMENT:REFUND | ✓ | ✓ | ✓ | |, | |
+| CASH:OPEN_SESSION | ✓ | ✓ | ✓ | ✓ | |, |
+| CASH:CLOSE_SESSION | ✓ | ✓ | ✓ | ✓ | |, |
+| CASH:ADJUST | ✓ | ✓ | ✓ | |, | |
+| BOOKING:CREATE | ✓ | ✓ | ✓ | | ✓ | |
+| BOOKING:CANCEL | ✓ | ✓ | ✓ | | ✓ | |
+| BOOKING:CHECKIN | ✓ | ✓ | ✓ | | ✓ | |
+| SUBSCRIPTION:ACTIVATE | ✓ | ✓ | ✓ | |, | |
+| CLIENT:CREATE | ✓ | ✓ | ✓ | | ✓ | |
+| CLIENT:DELETE | ✓ | ✓ | |, | |, |
+| KYC:APPROVE | ✓ | ✓ | ✓ | |, | |
+| INVENTORY:APPROVE | ✓ | ✓ | ✓ | |, | |
+| REPORT:VIEW | ✓ | ✓ | ✓ | ✓ | | ✓ |
+| REPORT:EXPORT | ✓ | ✓ | ✓ | |, | ✓ |
+| SYSTEM:USERS | ✓ | |, | |, | |
+| SYSTEM:ROLES | ✓ | |, | |, | |
+| SYSTEM:AUDIT | ✓ | ✓ | |, | | ✓ |
 
 ### 2.6 Activation `@PreAuthorize` sur les controllers
 
@@ -268,11 +268,11 @@ Créer un fichier `V85__seed_roles_and_permissions.sql` avec :
 
 ---
 
-## Étape 3 — ClientPlatform
+## Étape 3, ClientPlatform
 
 ### 3.1 Architecture auth client
 
-**Nouveau type d'utilisateur** : le client n'est pas un `Users` admin — c'est un `Member`, `Customer` ou `BusinessEntity` qui s'authentifie avec son email.
+**Nouveau type d'utilisateur** : le client n'est pas un `Users` admin, c'est un `Member`, `Customer` ou `BusinessEntity` qui s'authentifie avec son email.
 
 **Nouveau token JWT client :**
 
@@ -420,7 +420,7 @@ public ResponseEntity<BookingResponse> getBooking(@PathVariable String number, A
 
 ---
 
-## Étape 4 — CORS et sécurité réseau
+## Étape 4, CORS et sécurité réseau
 
 ### 4.1 CORS actuel (trop permissif)
 
@@ -461,7 +461,7 @@ Sprint 1 (async)
 └── 1.4 OttMailServiceImpl @Async
 
 Sprint 2 (sécurité admin)
-├── 2.7 Migration V85 — rôles + permissions en DB
+├── 2.7 Migration V85, rôles + permissions en DB
 ├── 2.2 Modifier SecurityConfig (retirer permitAll sur /v1/**)
 └── 2.6 Ajouter @PreAuthorize sur tous les controllers
 
@@ -492,7 +492,7 @@ Sprint 6 (CORS + hardening)
 
 ## Notes importantes
 
-**Rétrocompatibilité admin** : Les endpoints admin existants (`/v1/bookings`, `/v1/billing`, etc.) ne changent pas d'URL. Seule la protection change (de `permitAll` à `authenticated + permission`). Le frontend admin devra envoyer le token JWT dans chaque requête — il le fait déjà si le login est implémenté.
+**Rétrocompatibilité admin** : Les endpoints admin existants (`/v1/bookings`, `/v1/billing`, etc.) ne changent pas d'URL. Seule la protection change (de `permitAll` à `authenticated + permission`). Le frontend admin devra envoyer le token JWT dans chaque requête, il le fait déjà si le login est implémenté.
 
 **Pas de rupture pour les intégrations existantes** : Les endpoints publics (auth, availability, resources) restent publics. Les webhooks PawaPay restent accessibles sans auth (ils ont leur propre signature HMAC).
 

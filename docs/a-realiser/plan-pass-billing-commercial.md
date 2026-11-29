@@ -10,14 +10,14 @@
 ## Table des matières
 
 1. [Vision & Architecture](#1-vision--architecture)
-2. [Partie 1 — Modèle Pass Plan (refonte)](#2-partie-1--modèle-pass-plan-refonte)
+2. [Partie 1, Modèle Pass Plan (refonte)](#2-partie-1--modèle-pass-plan-refonte)
    - [2.1 Comparaison avec Subscription](#21-comparaison-avec-subscription)
    - [2.2 Nouvelles entités de plan](#22-nouvelles-entités-de-plan)
    - [2.3 Entité Pass modifiée](#23-entité-pass-modifiée)
    - [2.4 Entités d'audit et renouvellement](#24-entités-daudit-et-renouvellement)
 3. [Migrations Flyway (V155 → V162)](#3-migrations-flyway-v155--v162)
-4. [Couche Service — Gestion des plans](#4-couche-service--gestion-des-plans)
-5. [Couche Service — Cycle de vie du pass](#5-couche-service--cycle-de-vie-du-pass)
+4. [Couche Service, Gestion des plans](#4-couche-service--gestion-des-plans)
+5. [Couche Service, Cycle de vie du pass](#5-couche-service--cycle-de-vie-du-pass)
    - [5.1 PassPlanResolver](#51-passplanresolver)
    - [5.2 PassPeriodCalculator](#52-passperiodcalculator)
    - [5.3 PassCodeFactory](#53-passcodefactory)
@@ -33,7 +33,7 @@
    - [8.1 PassPlanController](#81-passplancontroller)
    - [8.2 PassController (update)](#82-passcontroller-update)
    - [8.3 DTOs](#83-dtos)
-9. [Partie 2 — Module Commercial (extension CRM)](#9-partie-2--module-commercial-extension-crm)
+9. [Partie 2, Module Commercial (extension CRM)](#9-partie-2--module-commercial-extension-crm)
 10. [Ordre d'exécution](#10-ordre-dexécution)
 11. [Stratégie de test](#11-stratégie-de-test)
 
@@ -95,7 +95,7 @@ POST /api/v1/pass-plans/{planCode}/purchase
 
 ---
 
-## 2. Partie 1 — Modèle Pass Plan (refonte)
+## 2. Partie 1, Modèle Pass Plan (refonte)
 
 ### 2.1 Comparaison avec Subscription
 
@@ -317,7 +317,7 @@ public class PassPlanPrice {
 #### PassPlanEntitlement.java
 **Table :** `pass_plan_entitlement`
 
-Analogique à `subscription_plan_entitlement` — définit ce que chaque version de plan accorde.
+Analogique à `subscription_plan_entitlement` : définit ce que chaque version de plan accorde.
 
 ```java
 @Entity
@@ -382,7 +382,7 @@ Champs à **ajouter** (les champs existants restent inchangés) :
 @ManyToOne(fetch = FetchType.LAZY)
 @JoinColumn(name = "pass_plan_version_id",
             foreignKey = @ForeignKey(name = "fk_subscription_pass_plan_version_new"))
-private PassPlanVersion passVersion;   // nouveau — remplace à terme plan_version_id
+private PassPlanVersion passVersion;   // nouveau, remplace à terme plan_version_id
 
 // ── Billing ───────────────────────────────────────────────────────
 @Column(name = "currency", length = 3)
@@ -420,7 +420,7 @@ private Instant cancelledAt;
 private String cancellationReason;
 ```
 
-**PassStatus** — nouveaux statuts :
+**PassStatus** : nouveaux statuts :
 
 ```java
 public enum PassStatus {
@@ -440,7 +440,7 @@ public enum PassStatus {
 
 ### 2.4 Entités d'audit et renouvellement
 
-#### PassEvent.java — `pass_event`
+#### PassEvent.java, `pass_event`
 
 Analogique à `subscription_event` :
 
@@ -492,7 +492,7 @@ public enum PassEventType {
 
 ---
 
-#### PassStatusHistory.java — `pass_status_history`
+#### PassStatusHistory.java, `pass_status_history`
 
 ```java
 @Entity
@@ -529,7 +529,7 @@ public class PassStatusHistory {
 
 ---
 
-#### PassRenewalSchedule.java — `pass_renewal_schedule`
+#### PassRenewalSchedule.java, `pass_renewal_schedule`
 
 Analogique à `billing_schedule` mais pour les passes :
 
@@ -590,7 +590,7 @@ public class PassRenewalSchedule {
 
 ## 3. Migrations Flyway (V155 → V162)
 
-### V155 — pass_plan et pass_plan_version
+### V155, pass_plan et pass_plan_version
 
 ```sql
 -- Tables du catalogue de plans de passes
@@ -643,7 +643,7 @@ CREATE INDEX IF NOT EXISTS idx_pass_plan_version_status ON pass_plan_version(sta
 
 ---
 
-### V156 — pass_plan_price et pass_plan_entitlement
+### V156, pass_plan_price et pass_plan_entitlement
 
 ```sql
 CREATE TABLE IF NOT EXISTS pass_plan_price (
@@ -685,7 +685,7 @@ CREATE INDEX IF NOT EXISTS idx_pass_plan_ent_definition ON pass_plan_entitlement
 
 ---
 
-### V157 — Modification subscription_pass
+### V157, Modification subscription_pass
 
 ```sql
 -- Nouveaux champs sur subscription_pass
@@ -726,7 +726,7 @@ CREATE INDEX IF NOT EXISTS idx_pass_auto_renew
 
 ---
 
-### V158 — pass_status_history et pass_event
+### V158, pass_status_history et pass_event
 
 ```sql
 CREATE TABLE IF NOT EXISTS pass_status_history (
@@ -755,7 +755,7 @@ CREATE INDEX IF NOT EXISTS idx_pass_event_type ON pass_event(event_type);
 
 ---
 
-### V159 — pass_renewal_schedule
+### V159, pass_renewal_schedule
 
 ```sql
 CREATE TABLE IF NOT EXISTS pass_renewal_schedule (
@@ -779,7 +779,7 @@ CREATE INDEX IF NOT EXISTS idx_pass_renewal_status ON pass_renewal_schedule(stat
 
 ---
 
-### V160 — Séquences
+### V160, Séquences
 
 ```sql
 INSERT INTO sequence_definition
@@ -795,7 +795,7 @@ ON CONFLICT (sequence_code) DO NOTHING;
 
 ---
 
-## 4. Couche Service — Gestion des plans
+## 4. Couche Service, Gestion des plans
 
 ### PassPlanService (interface)
 
@@ -834,7 +834,7 @@ Permissions : `PASS_PLAN:WRITE`, `PASS_PLAN:READ`
 
 ---
 
-## 5. Couche Service — Cycle de vie du pass
+## 5. Couche Service, Cycle de vie du pass
 
 ### 5.1 PassPlanResolver
 
@@ -930,7 +930,7 @@ public class PassCodeFactory {
 
 **Fichier :** `features/subscription/subscription/service/support/pass/PassCreationOperator.java`
 
-Refonte complète — création depuis un plan :
+Refonte complète, création depuis un plan :
 
 ```java
 @Slf4j
@@ -1163,7 +1163,7 @@ public class PassBillingSupport {
         if (pass.getTotalAmount() == null || pass.getTotalAmount().signum() <= 0) return null;
         PassPlanVersion version = pass.getPassVersion();
         String description = "Émission du pass " + pass.getPassNumber()
-                + " — " + pass.getName()
+                + ", " + pass.getName()
                 + (version != null ? " (v" + version.getVersionNumber() + ")" : "");
 
         BillableItem item = billableItemRepository.save(BillableItem.builder()
@@ -1265,7 +1265,7 @@ public Pass markPastDue(Pass pass, String reason) {
     return pass;
 }
 
-// ── Modification cancel() — ajouter les champs ───────────────────
+// ── Modification cancel(), ajouter les champs ───────────────────
 
 public Pass cancel(Pass pass, String reason) {
     pass.setStatus(PassStatus.CANCELLED);
@@ -1358,14 +1358,14 @@ public class PassRenewalOperator {
         // 6. Événement
         eventWriter.writeEvent(pass, PassEventType.PASS_RENEWED, null);
         eventWriter.writeEvent(pass, PassEventType.BILLING_SCHEDULED, null);
-        log.info("Renewed pass {} — new period {} to {}", pass.getPassNumber(), newFrom, newUntil);
+        log.info("Renewed pass {}, new period {} to {}", pass.getPassNumber(), newFrom, newUntil);
     }
 
     public void handleRenewalPaymentSucceeded(Pass pass, String transactionNumber) {
         // Regrant les entitlements pour la nouvelle période
         // (appelé depuis PaymentTransactionWorkflowProcessor)
         eventWriter.writeEvent(pass, PassEventType.ENTITLEMENTS_GRANTED, null);
-        log.info("Renewal payment received for pass {} — transaction {}",
+        log.info("Renewal payment received for pass {}, transaction {}",
                 pass.getPassNumber(), transactionNumber);
     }
 }
@@ -1423,23 +1423,23 @@ public class PassEmailNotifier {
     private final SubscriptionOwnerResolver ownerResolver;
 
     @Async
-    public void notifyCreated(Pass pass) { send(pass, "pass-created",   "Votre pass a été créé — "); }
+    public void notifyCreated(Pass pass) { send(pass, "pass-created",   "Votre pass a été créé, "); }
 
     @Async
-    public void notifyActivated(Pass pass) { send(pass, "pass-activated", "Votre pass est actif — "); }
+    public void notifyActivated(Pass pass) { send(pass, "pass-activated", "Votre pass est actif, "); }
 
     @Async
-    public void notifyRenewed(Pass pass) { send(pass, "pass-renewed",   "Votre pass a été renouvelé — "); }
+    public void notifyRenewed(Pass pass) { send(pass, "pass-renewed",   "Votre pass a été renouvelé, "); }
 
     @Async
     public void notifyCancelled(Pass pass, String reason) {
         Map<String, Object> ctx = buildContext(pass);
         ctx.put("reason", reason);
-        sendWithContext(pass, "pass-cancelled", "Votre pass a été annulé — ", ctx);
+        sendWithContext(pass, "pass-cancelled", "Votre pass a été annulé, ", ctx);
     }
 
     @Async
-    public void notifyPastDue(Pass pass) { send(pass, "pass-past-due",  "Échec renouvellement pass — "); }
+    public void notifyPastDue(Pass pass) { send(pass, "pass-past-due",  "Échec renouvellement pass, "); }
 
     private void send(Pass pass, String template, String subjectPrefix) {
         sendWithContext(pass, template, subjectPrefix, buildContext(pass));
@@ -1746,7 +1746,7 @@ public interface PassService {
 
 ---
 
-## 9. Partie 2 — Module Commercial (extension CRM)
+## 9. Partie 2, Module Commercial (extension CRM)
 
 ### Vision
 
@@ -1754,7 +1754,7 @@ Le module CRM existant (`features/crm/`) gère déjà Lead, Opportunity, Kanban,
 
 On ajoute une **proposition commerciale structurée** (`CommercialProposal`) avec lignes de service détaillées, cycle de vie complet (DRAFT → SENT → ACCEPTED → CONVERTED), génération PDF, et conversion automatique en facture / souscription / pass.
 
-### V161 — crm_commercial_proposal
+### V161, crm_commercial_proposal
 
 ```sql
 CREATE TABLE IF NOT EXISTS crm_commercial_proposal (
@@ -1800,7 +1800,7 @@ CREATE INDEX IF NOT EXISTS idx_crm_proposal_lead        ON crm_commercial_propos
 CREATE INDEX IF NOT EXISTS idx_crm_proposal_status      ON crm_commercial_proposal(status);
 ```
 
-### V162 — crm_proposal_line + séquences
+### V162, crm_proposal_line + séquences
 
 ```sql
 CREATE TABLE IF NOT EXISTS crm_proposal_line (
@@ -1844,20 +1844,20 @@ Voir spécification détaillée de la Partie 2 dans les sections du document pr�
 
 ## 10. Ordre d'exécution
 
-### Phase A — Données (migrations)
+### Phase A, Données (migrations)
 
 ```
-① V155 — pass_plan + pass_plan_version
-② V156 — pass_plan_price + pass_plan_entitlement
-③ V157 — ALTER subscription_pass (nouveaux champs + statuts)
-④ V158 — pass_status_history + pass_event
-⑤ V159 — pass_renewal_schedule
-⑥ V160 — séquences pass
-⑦ V161 — crm_commercial_proposal
-⑧ V162 — crm_proposal_line + séquence
+① V155, pass_plan + pass_plan_version
+② V156, pass_plan_price + pass_plan_entitlement
+③ V157, ALTER subscription_pass (nouveaux champs + statuts)
+④ V158, pass_status_history + pass_event
+⑤ V159, pass_renewal_schedule
+⑥ V160, séquences pass
+⑦ V161, crm_commercial_proposal
+⑧ V162, crm_proposal_line + séquence
 ```
 
-### Phase B — Modèles Java
+### Phase B, Modèles Java
 
 ```
 ⑨  PassDurationUnit.java                    (enum)
@@ -1874,7 +1874,7 @@ Voir spécification détaillée de la Partie 2 dans les sections du document pr�
 ⑳  Tous les nouveaux repositories (x8)
 ```
 
-### Phase C — Services
+### Phase C, Services
 
 ```
 ㉑  PassEventWriter.java
@@ -1891,7 +1891,7 @@ Voir spécification détaillée de la Partie 2 dans les sections du document pr�
 ㉜  PaymentTransactionWorkflowProcessor.java (add PASS + PASS_RENEWAL cases)
 ```
 
-### Phase D — Workers & API
+### Phase D, Workers & API
 
 ```
 ㉝  PassRenewalWorker.java
@@ -1904,7 +1904,7 @@ Voir spécification détaillée de la Partie 2 dans les sections du document pr�
 ㊵  Templates email : pass-created, pass-activated, pass-renewed, pass-cancelled, pass-past-due
 ```
 
-### Phase E — CRM / Commercial
+### Phase E, CRM / Commercial
 
 ```
 ㊶  ProposalStatus.java

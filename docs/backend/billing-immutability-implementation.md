@@ -1,4 +1,4 @@
-# Billing — Immutabilité fiscale (SEFC) : Guide d'implémentation
+# Billing, Immutabilité fiscale (SEFC) : Guide d'implémentation
 
 > Module : `features/billing/`  
 > Date : 2026-06-30  
@@ -36,7 +36,7 @@ DRAFT ──────────── issue() ─────► ISSUED
                                   VALIDATED        VALIDATED
 ```
 
-**Règle fondamentale** : `cancelAndArchive()` sur un document `locked=true` émet automatiquement un avoir — la facture originale n'est jamais mutée.
+**Règle fondamentale** : `cancelAndArchive()` sur un document `locked=true` émet automatiquement un avoir, la facture originale n'est jamais mutée.
 
 ---
 
@@ -45,7 +45,7 @@ DRAFT ──────────── issue() ─────► ISSUED
 | Type | Préfixe interne | Préfixe fiscal | Usage |
 |------|-----------------|----------------|-------|
 | `INVOICE` | `INV-` | `FAC` | Facture standard |
-| `CREDIT_NOTE` | `CRN-` | `AVR` | Avoir — annule tout ou partie |
+| `CREDIT_NOTE` | `CRN-` | `AVR` | Avoir, annule tout ou partie |
 | `CORRECTIVE_INVOICE` | `REC-` | `REC` | Rectifie une erreur (TVA, article) |
 | `QUOTE` | `QUO-` | `DEV` | Devis |
 | `PROFORMA_INVOICE` | `PRF-` | `PRF` | Facture proforma |
@@ -53,7 +53,7 @@ DRAFT ──────────── issue() ─────► ISSUED
 
 ---
 
-## 4. API — Endpoints de correction
+## 4. API, Endpoints de correction
 
 ### 4.1 Créer un avoir sur une facture
 
@@ -106,7 +106,7 @@ Content-Type: application/json
     {
       "lineType": "SERVICE",
       "itemCode": "DESK-FLEX",
-      "description": "Forfait bureau — TVA corrigée",
+      "description": "Forfait bureau, TVA corrigée",
       "quantity": 1,
       "unitPrice": 50000,
       "taxable": true,
@@ -128,7 +128,7 @@ Content-Type: application/json
 ### 4.4 Annuler une facture validée
 
 ```
-// Endpoint existant — comportement modifié automatiquement
+// Endpoint existant, comportement modifié automatiquement
 DELETE /api/v1/billing/documents/{documentNumber}?reason=Annulation+client
 ```
 
@@ -138,9 +138,9 @@ Si `document.locked = false` → annulation directe (comportement précédent).
 
 ---
 
-## 5. Architecture — Composants modifiés
+## 5. Architecture, Composants modifiés
 
-### 5.1 `BillingDocument` — Nouveaux champs
+### 5.1 `BillingDocument` : Nouveaux champs
 
 ```java
 @Column(name = "original_document_number", length = 100)
@@ -153,20 +153,20 @@ private String originalDocumentType;    // "INVOICE", "PROFORMA_INVOICE"
 private String creditNoteReason;        // Motif de l'avoir/rectificative
 ```
 
-### 5.2 `BillingDocumentType` — Nouveau type
+### 5.2 `BillingDocumentType` : Nouveau type
 
 ```java
-CORRECTIVE_INVOICE  // Facture rectificative — préfixe fiscal REC
+CORRECTIVE_INVOICE  // Facture rectificative, préfixe fiscal REC
 ```
 
-### 5.3 `FiscalAuditService` — Nouvelles constantes
+### 5.3 `FiscalAuditService` : Nouvelles constantes
 
 ```java
 public static final String CREDIT_NOTE_APPLIED        = "CREDIT_NOTE_APPLIED";
 public static final String CORRECTIVE_INVOICE_CREATED = "CORRECTIVE_INVOICE_CREATED";
 ```
 
-### 5.4 `CreateCreditNoteRequest` — Nouveau champ
+### 5.4 `CreateCreditNoteRequest` : Nouveau champ
 
 ```java
 Boolean validateImmediately  // Scelle l'avoir dans la même transaction

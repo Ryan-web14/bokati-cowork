@@ -1,18 +1,18 @@
-# KYC — Revue de documents (globale) & upload admin
+# KYC, Revue de documents (globale) & upload admin
 
 > **Base URL** : `https://api.elleaose.com/sni/api/v1`
 > **Back-office** (JWT admin requis).
 
 Deux contrôleurs :
 
-- **Revue globale** (`/kyc/documents`) — traiter les documents KYC de **tous les dossiers** confondus.
-- **Upload admin** (`/kyc/documents/admin`) — un agent saisit un document reçu hors ligne (guichet, email) pour le compte d'un client.
+- **Revue globale** (`/kyc/documents`), traiter les documents KYC de **tous les dossiers** confondus.
+- **Upload admin** (`/kyc/documents/admin`), un agent saisit un document reçu hors ligne (guichet, email) pour le compte d'un client.
 
 Le modèle `KycDocumentResponse` est décrit dans [kyc-cases.md](./kyc-cases.md) §5.
 
 ---
 
-## Partie A — Revue globale · `/kyc/documents`
+## Partie A, Revue globale · `/kyc/documents`
 
 ### A.1 Approuver en masse
 
@@ -26,7 +26,7 @@ Idempotency-Key: <uuid>
 ```
 ⚠️ Ici le champ s'appelle **`documentIds`** (liste de **codes** de documents), et non `documentCodes` comme dans la version « dossier » ([kyc-cases.md](./kyc-cases.md) §5). `reviewedBy` obligatoire. Route idempotente.
 
-### A.2 Rejeter en masse — **motif par document**
+### A.2 Rejeter en masse, **motif par document**
 
 ```http
 POST /kyc/documents/bulk-reject
@@ -91,11 +91,11 @@ GET /kyc/documents/{documentCode}/ocr-result   → KycDocumentOcrResultResponse
 }
 ```
 - `confidenceScore` : score global de confiance (0–1).
-- `rawOcrJson` : payload brut du moteur OCR (JSON sérialisé en chaîne) — utile pour du debug/affichage avancé, mais préférer les champs `extracted*` structurés pour l'UI standard.
+- `rawOcrJson` : payload brut du moteur OCR (JSON sérialisé en chaîne), utile pour du debug/affichage avancé, mais préférer les champs `extracted*` structurés pour l'UI standard.
 
 ---
 
-## Partie B — Upload admin · `/kyc/documents/admin`
+## Partie B, Upload admin · `/kyc/documents/admin`
 
 Utile quand un document est reçu hors ligne et doit être saisi par le staff pour le compte d'un client.
 
@@ -112,10 +112,10 @@ Champs de formulaire (query/form params) + partie `file` :
 | `ownerType` | ✅ | `MEMBER`, `CUSTOMER` ou `BUSINESS`. |
 | `ownerCode` | ✅ | **Code public** du propriétaire (jamais l'id interne). |
 | `documentTypeCode` | ✅ | Ex : `CNI`, `PASSEPORT`, `NIU`. |
-| `side` | — | `FRONT` (défaut) ou `BACK`. |
-| `documentNumber` | — | Numéro sur la pièce (exigé selon le type). |
-| `issueDate` | — | `yyyy-MM-dd`. |
-| `expiryDate` | — | `yyyy-MM-dd`. |
+| `side` | | `FRONT` (défaut) ou `BACK`. |
+| `documentNumber` | | Numéro sur la pièce (exigé selon le type). |
+| `issueDate` | | `yyyy-MM-dd`. |
+| `expiryDate` | | `yyyy-MM-dd`. |
 | `file` | ✅ | La partie binaire. |
 
 **Réponse** `201 Created` → `KycDocumentResponse` (voir [kyc-cases.md](./kyc-cases.md) §5).
@@ -129,7 +129,7 @@ Content-Type: application/json
 ```json
 { "documentNumber": "1234567890", "issueDate": "2020-01-15", "expiryDate": "2030-01-15" }
 ```
-Tous les champs sont optionnels — utile lorsque le document a été uploadé d'abord et les détails ajoutés après. **Réponse** `200 OK` → `KycDocumentResponse`.
+Tous les champs sont optionnels, utile lorsque le document a été uploadé d'abord et les détails ajoutés après. **Réponse** `200 OK` → `KycDocumentResponse`.
 
 ⚠️ Le path prend l'**`kycDocumentId`** (id numérique, champ `id` du `KycDocumentResponse`), pas le `documentCode`.
 

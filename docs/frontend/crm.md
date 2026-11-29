@@ -1,7 +1,7 @@
-# CRM — Documentation consolidée Frontend
+# CRM, Documentation consolidée Frontend
 
 > Dernière mise à jour : 2026-06-07
-> Statut : ✅ Backend complet et production-ready — ce document consolide `crm-module-complete.md` + `crm-kanban-board.md` et ajoute les propositions d'écrans / parcours d'utilisation pour l'équipe frontend.
+> Statut : ✅ Backend complet et production-ready, ce document consolide `crm-module-complete.md` + `crm-kanban-board.md` et ajoute les propositions d'écrans / parcours d'utilisation pour l'équipe frontend.
 
 ---
 
@@ -10,7 +10,7 @@
 Le module CRM gère le cycle de vie complet d'un **prospect (lead)** : capture (formulaire public ou saisie backoffice), qualification, suivi via un pipeline commercial visuel (Kanban), gestion des **opportunités**, scoring automatique, génération de devis, notifications email automatiques et alerte sur les leads dormants.
 
 **Base URL admin :** `/sni/api/v1/crm` (authentifié, JWT)
-**Base URL publique :** `/sni/api/v1/public/crm` (sans authentification — formulaire site web)
+**Base URL publique :** `/sni/api/v1/public/crm` (sans authentification, formulaire site web)
 
 ### Permissions RBAC
 
@@ -40,7 +40,7 @@ Le module CRM gère le cycle de vie complet d'un **prospect (lead)** : capture (
 | `stage` | `LeadStage` | Étape du pipeline |
 | `estimatedAmount` | BigDecimal | Valeur estimée du deal |
 | `probability` | Integer | Probabilité **manuelle** (%), saisie par l'agent |
-| `scoredProbability` | Integer | Probabilité **calculée automatiquement** (voir §4) — présent uniquement dans `LeadResponse`, pas en base |
+| `scoredProbability` | Integer | Probabilité **calculée automatiquement** (voir §4), présent uniquement dans `LeadResponse`, pas en base |
 | `expectedCloseDate` | LocalDate | Date de clôture prévue |
 | `assignedTo` | Long | ID de l'agent (utilisateur backoffice) |
 | `convertedOwnerType` / `convertedOwnerCode` | String | Renseignés à la conversion (`MEMBER`/`CUSTOMER` + code) |
@@ -66,7 +66,7 @@ Le module CRM gère le cycle de vie complet d'un **prospect (lead)** : capture (
 |---|---|---|
 | `id` | Long | |
 | `opportunityNumber` | String | Généré, format `OPP-{epoch_millis}` |
-| `leadId` / `leadNumber` / `leadFullName` | — | Lead parent (toute opportunité est rattachée à un lead) |
+| `leadId` / `leadNumber` / `leadFullName` | | Lead parent (toute opportunité est rattachée à un lead) |
 | `title` | String | Obligatoire |
 | `estimatedAmount` | BigDecimal | |
 | `probability` | Integer | Manuelle |
@@ -87,7 +87,7 @@ LeadActivityType   : CALL, EMAIL, MEETING, VISIT, NOTE
 OpportunityStage   : OPEN, NEGOTIATION, PROPOSAL_SENT, WON, LOST
 ```
 
-> ⚠️ `LeadStage` et `OpportunityStage` sont **deux pipelines distincts** — ne pas les confondre dans l'UI. Une opportunité peut très bien être en `NEGOTIATION` alors que son lead est encore en `QUALIFIED`.
+> ⚠️ `LeadStage` et `OpportunityStage` sont **deux pipelines distincts** : ne pas les confondre dans l'UI. Une opportunité peut très bien être en `NEGOTIATION` alors que son lead est encore en `QUALIFIED`.
 
 ---
 
@@ -119,11 +119,11 @@ Calculé à la volée à chaque lecture (jamais persisté). Présent dans `LeadR
 | Inactivité (> 7 jours) | -5 |
 | Plafond final | min 1, max 95 (sauf WON/LOST) |
 
-**Usage frontend recommandé :** afficher `scoredProbability`/`score` comme une jauge ou un badge coloré (rouge < 30, orange 30-60, vert > 60) à côté de la `probability` manuelle saisie par l'agent — bien différencier les deux valeurs dans l'UI (ex. libellés "Score auto" vs "Probabilité agent").
+**Usage frontend recommandé :** afficher `scoredProbability`/`score` comme une jauge ou un badge coloré (rouge < 30, orange 30-60, vert > 60) à côté de la `probability` manuelle saisie par l'agent, bien différencier les deux valeurs dans l'UI (ex. libellés "Score auto" vs "Probabilité agent").
 
 ---
 
-## 4. Endpoints — Leads (admin)
+## 4. Endpoints, Leads (admin)
 
 Toutes les routes ci-dessous sont préfixées par `/sni/api/v1/crm`.
 
@@ -133,7 +133,7 @@ Toutes les routes ci-dessous sont préfixées par `/sni/api/v1/crm`.
 | `GET` | `/leads` | `CRM:READ` | Recherche paginée (`stage`, `assignedTo`, `source`, `searchText`, `page`, `size`, `sort`) |
 | `GET` | `/leads/{id}` | `CRM:READ` | Détail par ID (avec activités) |
 | `GET` | `/leads/number/{leadNumber}` | `CRM:READ` | Détail par numéro |
-| `PUT` | `/leads/{id}` | `CRM:WRITE` | Mise à jour (champs optionnels — patch partiel applicatif) |
+| `PUT` | `/leads/{id}` | `CRM:WRITE` | Mise à jour (champs optionnels, patch partiel applicatif) |
 | `PATCH` | `/leads/{id}/qualify` | `CRM:WRITE` | Raccourci : passe le lead en `QUALIFIED` |
 | `PATCH` | `/leads/{id}/stage` | `CRM:WRITE` | Changer le stage (drag-and-drop Kanban inclus) |
 | `PATCH` | `/leads/{id}/convert` | `CRM:CONVERT` | Convertir en client/membre (`stage → WON`) |
@@ -141,7 +141,7 @@ Toutes les routes ci-dessous sont préfixées par `/sni/api/v1/crm`.
 | `POST` | `/leads/{id}/generate-quote` | `CRM:WRITE` | Générer un devis (`QUOTE`) à partir du lead |
 | `POST` | `/leads/{id}/opportunities` | `CRM:WRITE` | Créer une opportunité rattachée au lead |
 
-### 4.1 Créer un lead — `POST /leads`
+### 4.1 Créer un lead, `POST /leads`
 
 ```json
 {
@@ -160,7 +160,7 @@ Toutes les routes ci-dessous sont préfixées par `/sni/api/v1/crm`.
 ```
 → `201 Created`, retourne un `LeadResponse` complet. Si `assignedTo` est renseigné, un email "Lead assigné" part automatiquement.
 
-### 4.2 Rechercher / lister — `GET /leads`
+### 4.2 Rechercher / lister, `GET /leads`
 
 Paramètres (tous optionnels) : `stage`, `assignedTo`, `source`, `searchText` (recherche sur nom/email/société/numéro), plus pagination Spring (`page`, `size`, `sort`).
 
@@ -176,16 +176,16 @@ Réponse = `PaginatedResponse<LeadResponse>` :
 }
 ```
 
-### 4.3 Changer le stage — `PATCH /leads/{id}/stage`
+### 4.3 Changer le stage, `PATCH /leads/{id}/stage`
 
 ```json
 { "stage": "PROPOSAL_SENT", "lostReason": null }
 ```
-- Si `stage = "LOST"`, **`lostReason` doit être renseigné** côté UI (champ requis pour la traçabilité, même si le serveur ne le rend pas strictement obligatoire — c'est une bonne pratique métier).
+- Si `stage = "LOST"`, **`lostReason` doit être renseigné** côté UI (champ requis pour la traçabilité, même si le serveur ne le rend pas strictement obligatoire, c'est une bonne pratique métier).
 - Déclenche l'email "Avancement" à l'agent assigné si le stage change réellement.
 - C'est **le même endpoint** qui sert au déplacement de carte sur le Kanban (drag-and-drop).
 
-### 4.4 Convertir un lead — `PATCH /leads/{id}/convert`
+### 4.4 Convertir un lead, `PATCH /leads/{id}/convert`
 
 ```json
 { "ownerType": "CUSTOMER", "ownerCode": "CUS-000001" }
@@ -193,7 +193,7 @@ Réponse = `PaginatedResponse<LeadResponse>` :
 - Force `stage → WON`, enregistre `convertedOwnerType` / `convertedOwnerCode`, envoie l'email de changement de stage.
 - **Important :** le backend ne crée PAS le client/membre. Le frontend doit d'abord créer (ou sélectionner) le client/membre dans le module cible (`customer`/`member`), récupérer son `code`, puis appeler `/convert` avec ce code. Prévoir un flux en deux temps dans l'écran de conversion (cf. §10.3).
 
-### 4.5 Ajouter une activité — `POST /leads/{id}/activities`
+### 4.5 Ajouter une activité, `POST /leads/{id}/activities`
 
 ```json
 {
@@ -206,7 +206,7 @@ Réponse = `PaginatedResponse<LeadResponse>` :
 ```
 → `201 Created`, retourne le `LeadResponse` mis à jour (avec la nouvelle activité en tête de liste). Réinitialise `lastActivityAt` à *maintenant* et **annule toute alerte de dormance en attente** (`dormantAlertSentAt = null`).
 
-### 4.6 Générer un devis — `POST /leads/{id}/generate-quote`
+### 4.6 Générer un devis, `POST /leads/{id}/generate-quote`
 
 ```json
 { "currency": "XAF", "performedBy": "agent@bokati.com" }
@@ -214,13 +214,13 @@ Réponse = `PaginatedResponse<LeadResponse>` :
 → `201 Created`, `{ "quoteNumber": "QTE-2026-000042" }`
 
 - Crée un document `QUOTE` via le module billing (`createManualQuote`), pré-rempli avec les infos du lead (nom, email, téléphone, intitulé = `interest`, montant = `estimatedAmount`).
-- Source tracée `sourceType = CRM_LEAD`, `sourceCode = {leadNumber}` — permet de retrouver le devis depuis le lead et inversement.
+- Source tracée `sourceType = CRM_LEAD`, `sourceCode = {leadNumber}` : permet de retrouver le devis depuis le lead et inversement.
 - Ajoute automatiquement une activité `NOTE` ("Devis généré") à l'historique du lead.
 - **Refusé** (`400`) si le lead est `LOST` ou si `currency` est manquant.
 
 ---
 
-## 5. Endpoints — Opportunités
+## 5. Endpoints, Opportunités
 
 | Méthode | Route | Permission | Description |
 |---|---|---|---|
@@ -250,7 +250,7 @@ Réponse = `PaginatedResponse<LeadResponse>` :
 
 ## 6. Vue Kanban (Board)
 
-### `GET /board` — `CRM:READ`
+### `GET /board` : `CRM:READ`
 
 Paramètres optionnels : `assignedTo`, `source`, `interest`, `searchText`.
 
@@ -291,14 +291,14 @@ Retourne un `KanbanBoardResponse` avec **toujours les 6 colonnes** (même vides)
 
 - Cartes triées par `lastActivityAt DESC` (fallback `createdAt`).
 - `totalPipelineValue` **exclut les leads `LOST`**.
-- `KanbanCardResponse` est une version **allégée** du lead (pas de `note`, pas de liste d'activités — juste `activityCount`) : pensé pour l'affichage de masse sans N+1.
-- Le déplacement d'une carte se fait via `PATCH /leads/{id}/stage` (§4.3) — ne pas créer de route dédiée.
+- `KanbanCardResponse` est une version **allégée** du lead (pas de `note`, pas de liste d'activités, juste `activityCount`) : pensé pour l'affichage de masse sans N+1.
+- Le déplacement d'une carte se fait via `PATCH /leads/{id}/stage` (§4.3), ne pas créer de route dédiée.
 
 ---
 
-## 7. Endpoint public — Capture de lead
+## 7. Endpoint public, Capture de lead
 
-**`POST /sni/api/v1/public/crm/leads`** — sans authentification, pensé pour le formulaire de contact du site vitrine.
+**`POST /sni/api/v1/public/crm/leads`** : sans authentification, pensé pour le formulaire de contact du site vitrine.
 
 Requête : identique à `CreateLeadRequest` (§4.1, seul `fullName` est obligatoire).
 
@@ -326,7 +326,7 @@ Réponse `201` :
 ```json
 { "stages": { "NEW": [ {"...": "lead complet"} ], "CONTACTED": [...], "...": [] } }
 ```
-> Charge l'historique d'activités complet pour **chaque** lead — privilégier `/board` pour un affichage Kanban en masse ; réserver `/pipeline` à des vues nécessitant le détail complet par colonne (export, vue imprimable…).
+> Charge l'historique d'activités complet pour **chaque** lead, privilégier `/board` pour un affichage Kanban en masse ; réserver `/pipeline` à des vues nécessitant le détail complet par colonne (export, vue imprimable…).
 
 ### 8.2 `/metrics`
 ```json
@@ -351,7 +351,7 @@ Si `from`/`to` omis : fenêtre par défaut = 30 derniers jours.
   "pipelineValue": 45750000.0000
 }
 ```
-> `pipelineValue` (dans `/metrics` et `/analytics`) reflète le **pipeline actif courant**, pas la valeur sur la période demandée — bien le présenter comme un indicateur "instantané" à côté des stats "période".
+> `pipelineValue` (dans `/metrics` et `/analytics`) reflète le **pipeline actif courant**, pas la valeur sur la période demandée, bien le présenter comme un indicateur "instantané" à côté des stats "période".
 
 ---
 
@@ -362,14 +362,14 @@ Template Thymeleaf unique : `email/crm-event.html` (variable `eventType` pilote 
 | Événement | `eventType` | Destinataire | Déclencheur |
 |---|---|---|---|
 | Lead assigné | `LEAD_ASSIGNED` | Agent assigné | `create()` (si `assignedTo` renseigné) ou `update()` (si l'agent change) |
-| Stage changé | `STAGE_CHANGED` | Agent assigné | `updateStage()`, `qualify()`, `convert()` — uniquement si le stage change réellement |
+| Stage changé | `STAGE_CHANGED` | Agent assigné | `updateStage()`, `qualify()`, `convert()` : uniquement si le stage change réellement |
 | Lead dormant | `LEAD_DORMANT` | Agent assigné | `LeadDormantAlertWorker` (cron) |
 
-> Ces emails sont envoyés de façon asynchrone et best-effort (échec silencieux loggé) — le frontend n'a rien à orchestrer, mais peut informer l'utilisateur que "l'agent sera notifié par email" lors des actions de changement de stage / d'assignation.
+> Ces emails sont envoyés de façon asynchrone et best-effort (échec silencieux loggé), le frontend n'a rien à orchestrer, mais peut informer l'utilisateur que "l'agent sera notifié par email" lors des actions de changement de stage / d'assignation.
 
 ---
 
-## 10. Worker — Alertes leads dormants
+## 10. Worker, Alertes leads dormants
 
 `LeadDormantAlertWorker` :
 - **Cron par défaut :** `0 0 8 * * MON-FRI` (8h, du lundi au vendredi), configurable via `bokati.crm.dormant-cron`.
@@ -377,7 +377,7 @@ Template Thymeleaf unique : `email/crm-event.html` (variable `eventType` pilote 
 - **Logique :** sélectionne les leads `stage NOT IN (WON, LOST)` avec `lastActivityAt < now - seuil` et `dormantAlertSentAt IS NULL`, envoie l'alerte, marque `dormantAlertSentAt = now`.
 - **Reset automatique :** toute nouvelle activité (§4.5) remet `dormantAlertSentAt` à `null`.
 
-> Suggestion UI : indiquer visuellement les leads "à risque" (pas d'activité depuis > seuil) directement sur les cartes Kanban / la liste — par ex. un badge "⏳ Inactif depuis Xj" basé sur `lastActivityAt`, calculable côté frontend sans appel supplémentaire.
+> Suggestion UI : indiquer visuellement les leads "à risque" (pas d'activité depuis > seuil) directement sur les cartes Kanban / la liste, par ex. un badge "⏳ Inactif depuis Xj" basé sur `lastActivityAt`, calculable côté frontend sans appel supplémentaire.
 
 ---
 
@@ -395,16 +395,16 @@ Template Thymeleaf unique : `email/crm-event.html` (variable `eventType` pilote 
 | **Formulaire de capture (site public)** | page vitrine externe | `POST /public/crm/leads` | aucune |
 | **Analytics CRM** | `/crm/analytics` | `/analytics` avec sélecteur de période | `CRM:READ` |
 
-### 11.2 `CrmDashboardPage` — Tableau de bord
+### 11.2 `CrmDashboardPage` : Tableau de bord
 
 Composants :
-- `CrmMetricsCards` : 4-6 cartes KPI — total leads, nouveaux, gagnés, perdus, taux de conversion (%), valeur du pipeline (formatée en devise).
-- `CrmPipelineFunnelChart` : graphique en entonnoir basé sur `byStage` (analytics) — visualise la déperdition entre étapes.
+- `CrmMetricsCards` : 4-6 cartes KPI, total leads, nouveaux, gagnés, perdus, taux de conversion (%), valeur du pipeline (formatée en devise).
+- `CrmPipelineFunnelChart` : graphique en entonnoir basé sur `byStage` (analytics), visualise la déperdition entre étapes.
 - `CrmSourceBreakdownChart` : camembert/barres sur `bySource`.
 - `CrmRecentActivityFeed` (optionnel) : derniers leads créés / dernières activités, à dériver de `/leads?sort=createdAt,desc&size=5`.
 - Raccourcis vers `Pipeline Kanban` et `Liste des leads`.
 
-### 11.3 `CrmPipelinePage` — Vue Kanban
+### 11.3 `CrmPipelinePage` : Vue Kanban
 
 - 6 colonnes fixes (`NEW → LOST`), chacune avec en-tête `{libellé} · {count} · {totalAmount formaté}`.
 - `KanbanCard` compacte : nom, société, badge source, badge intérêt, montant estimé, jauge de score (`score`), avatar/initiales de l'agent (`assignedTo`), badge "⏳ inactif" si pertinent.
@@ -415,14 +415,14 @@ Composants :
 - Clic sur une carte → navigation vers `LeadDetailPage`.
 - Bouton "+ Nouveau lead" → ouvre `LeadFormModal` (création rapide, stage forcé à `NEW`).
 
-### 11.4 `LeadListPage` — Liste/Table des leads
+### 11.4 `LeadListPage` : Liste/Table des leads
 
 - Table paginée (`PaginatedResponse`) avec colonnes : numéro, nom, société, stage (badge coloré), source, agent assigné, montant estimé, score, dernière activité, créé le.
 - Filtres : `stage`, `assignedTo`, `source`, `searchText` + pagination/tri serveur.
 - Actions de ligne : voir fiche, qualifier rapidement (`PATCH /qualify` si `stage = NEW`), assigner.
 - Export CSV (dérivable côté frontend depuis les pages chargées, ou à itérer sur toutes les pages).
 
-### 11.5 `LeadDetailPage` — Fiche lead
+### 11.5 `LeadDetailPage` : Fiche lead
 
 Sections :
 1. **En-tête** : `leadNumber`, `fullName`, badges stage/source/interest, score (jauge), montant estimé, agent assigné. Actions principales : `Qualifier`, `Changer de stage`, `Convertir`, `Générer un devis`, `Créer une opportunité`.
@@ -435,7 +435,7 @@ Sections :
 ### 11.6 `LeadStageModal` / `ConvertLeadModal`
 
 - **Changement de stage** : sélecteur de stage + champ `lostReason` conditionnel (affiché et requis uniquement si `LOST`).
-- **Conversion** (`CRM:CONVERT` uniquement) — flux en deux étapes recommandé :
+- **Conversion** (`CRM:CONVERT` uniquement), flux en deux étapes recommandé :
   1. Choix : "Lier à un client/membre existant" (recherche dans `customer`/`member`) ou "Créer un nouveau client/membre" (redirection/ouverture du formulaire du module cible, pré-rempli avec les coordonnées du lead).
   2. Une fois le `code` obtenu, soumission de `PATCH /leads/{id}/convert` avec `{ ownerType, ownerCode }`.
   - Afficher un avertissement clair : "Cette action marque le lead comme Gagné (`WON`) et ne peut pas être annulée depuis cet écran."
@@ -443,14 +443,14 @@ Sections :
 ### 11.7 `GenerateQuoteModal`
 
 - Sélecteur de devise (`currency`, ex. XAF/EUR/USD selon configuration), champ `performedBy` (auto-rempli avec l'utilisateur connecté).
-- Désactiver le bouton si `lead.stage === 'LOST'` (le serveur refuserait de toute façon — anticiper l'erreur `400`).
+- Désactiver le bouton si `lead.stage === 'LOST'` (le serveur refuserait de toute façon, anticiper l'erreur `400`).
 - À la confirmation, afficher le `quoteNumber` retourné et proposer un lien direct vers le devis dans le module facturation.
 
-### 11.8 `LeadCaptureForm` — Formulaire public (site vitrine)
+### 11.8 `LeadCaptureForm` : Formulaire public (site vitrine)
 
 - Champs : `fullName*`, `email`, `phone`, `company`, `interest` (liste déroulante avec libellés FR), `note`/message libre, `source` (peut être pré-rempli `WEBSITE` ou déduit de l'UTM de la page).
 - Soumission → `POST /public/crm/leads`, afficher le `message` retourné + numéro de référence.
-- Pas d'authentification, pas de permissions à vérifier — penser rate-limiting/captcha côté infra (hors périmètre backend documenté ici).
+- Pas d'authentification, pas de permissions à vérifier, penser rate-limiting/captcha côté infra (hors périmètre backend documenté ici).
 
 ### 11.9 `OpportunityListPage` / `OpportunityKanban` (optionnel)
 
@@ -462,7 +462,7 @@ Sections :
 - Sélecteur de période (`from`/`to`, presets : 7j / 30j / trimestre / année / personnalisé).
 - KPIs période : `totalCreated`, `totalWon`, `totalLost`, `conversionRate`, `avgDaysToWin`.
 - Graphiques `bySource` et `byStage` (barres ou camemberts).
-- `pipelineValue` affiché séparément avec la mention "valeur actuelle du pipeline actif" (non lié à la période sélectionnée — cf. §8.3).
+- `pipelineValue` affiché séparément avec la mention "valeur actuelle du pipeline actif" (non lié à la période sélectionnée, cf. §8.3).
 
 ---
 
@@ -470,10 +470,10 @@ Sections :
 
 ### 12.1 Cycle de vie standard d'un lead
 
-1. **Capture** — via le formulaire public (`LeadCaptureForm`) ou saisie manuelle backoffice (`+ Nouveau lead`). Stage initial toujours `NEW`.
-2. **Premier contact** — l'agent ajoute une activité `CALL`/`EMAIL`, puis utilise `Qualifier` (`PATCH /qualify`) ou déplace la carte vers `CONTACTED`/`QUALIFIED` sur le Kanban.
-3. **Suivi commercial** — ajout régulier d'activités (`MEETING`, `VISIT`, `NOTE`) ; éventuellement création d'une ou plusieurs `Opportunity` pour structurer des offres distinctes sur le même lead.
-4. **Proposition** — génération d'un devis (`Générer un devis`) qui bascule le lead à `PROPOSAL_SENT` (manuellement, via le sélecteur de stage — le devis ne change pas le stage automatiquement).
+1. **Capture** : via le formulaire public (`LeadCaptureForm`) ou saisie manuelle backoffice (`+ Nouveau lead`). Stage initial toujours `NEW`.
+2. **Premier contact** : l'agent ajoute une activité `CALL`/`EMAIL`, puis utilise `Qualifier` (`PATCH /qualify`) ou déplace la carte vers `CONTACTED`/`QUALIFIED` sur le Kanban.
+3. **Suivi commercial** : ajout régulier d'activités (`MEETING`, `VISIT`, `NOTE`) ; éventuellement création d'une ou plusieurs `Opportunity` pour structurer des offres distinctes sur le même lead.
+4. **Proposition** : génération d'un devis (`Générer un devis`) qui bascule le lead à `PROPOSAL_SENT` (manuellement, via le sélecteur de stage, le devis ne change pas le stage automatiquement).
 5. **Issue** :
    - **Gagné** → conversion en client/membre (`Convertir`), stage forcé à `WON`.
    - **Perdu** → déplacement vers `LOST` avec `lostReason` obligatoire côté UI.
@@ -495,7 +495,7 @@ Sections :
 - **Pagination** : toujours utiliser `PaginatedResponse.pageable` pour piloter une pagination serveur (ne pas recharger toutes les pages côté client).
 - **Optimistic updates** : recommandé pour le drag-and-drop Kanban et les actions de stage (UX fluide), avec rollback sur erreur HTTP.
 - **Rafraîchissement** : après toute mutation (`POST`/`PATCH`/`PUT`), invalider/recharger à la fois la ressource modifiée et les vues agrégées concernées (`/board`, `/metrics`) si elles sont affichées simultanément.
-- **Distinction probabilité manuelle vs score auto** : ne jamais fusionner `probability` (saisie agent) et `scoredProbability`/`score` (calculé) dans un seul champ d'affichage — ce sont deux signaux complémentaires à présenter côte à côte.
+- **Distinction probabilité manuelle vs score auto** : ne jamais fusionner `probability` (saisie agent) et `scoredProbability`/`score` (calculé) dans un seul champ d'affichage, ce sont deux signaux complémentaires à présenter côte à côte.
 - **`LeadStage` ≠ `OpportunityStage`** : prévoir des composants de badge/sélecteur distincts, ne pas les réutiliser tels quels.
 
 ---
@@ -504,7 +504,7 @@ Sections :
 
 | Version | Fichier | Contenu |
 |---|---|---|
-| (initiale) | — | Tables `crm_lead`, `crm_lead_activity` |
+| (initiale) | | Tables `crm_lead`, `crm_lead_activity` |
 | V99 | `crm_enhancements_opportunity.sql` | Ajout `lead_number`, `last_activity_at`, `dormant_alert_sent_at` sur `crm_lead` ; création table `crm_opportunity` ; index de recherche/dormance |
 
 ---

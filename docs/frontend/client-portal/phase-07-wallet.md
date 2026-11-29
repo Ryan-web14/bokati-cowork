@@ -1,8 +1,8 @@
-# Portail Client — Phase 7 : Guide Frontend — Portefeuille
+# Portail Client, Phase 7 : Guide Frontend, Portefeuille
 
 Tous les endpoints requièrent `Authorization: Bearer <accessToken>`.
 
-Un membre peut posséder plusieurs portefeuilles — un par devise (ex. : XAF et CDF). Les portefeuilles sont créés automatiquement lors du premier besoin (ex. : premier paiement par portefeuille). Le membre n'a jamais besoin de créer un portefeuille manuellement.
+Un membre peut posséder plusieurs portefeuilles, un par devise (ex. : XAF et CDF). Les portefeuilles sont créés automatiquement lors du premier besoin (ex. : premier paiement par portefeuille). Le membre n'a jamais besoin de créer un portefeuille manuellement.
 
 ---
 
@@ -10,7 +10,7 @@ Un membre peut posséder plusieurs portefeuilles — un par devise (ex. : XAF et
 
 Liste tous les portefeuilles du membre.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "data": [
@@ -43,7 +43,7 @@ Toujours afficher `availableBalance` à l'utilisateur. Afficher `heldBalance` un
 **Valeurs de `status` :**
 | Statut | Signification |
 |---|---|
-| `ACTIVE` | Normal — utilisable |
+| `ACTIVE` | Normal, utilisable |
 | `SUSPENDED` | Temporairement bloqué par un admin |
 | `LOCKED` | Verrouillé en attente d'examen |
 | `UNDER_REVIEW` | En examen de conformité |
@@ -57,7 +57,7 @@ Seuls les portefeuilles `ACTIVE` peuvent être utilisés pour le paiement.
 
 Retourne un portefeuille spécifique par son numéro.
 
-**Réponse — `200 OK` :** Même structure qu'un élément de la liste ci-dessus.
+**Réponse, `200 OK` :** Même structure qu'un élément de la liste ci-dessus.
 
 ---
 
@@ -67,7 +67,7 @@ Retourne l'historique des transactions d'un portefeuille, du plus récent au plu
 
 **Paramètres de requête :** `page` (défaut : 0), `size` (défaut : 30)
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "data": [
@@ -128,7 +128,7 @@ Retourne l'historique des transactions d'un portefeuille, du plus récent au plu
 **Notes UX :**
 - Afficher `balanceAfter` comme colonne de solde courant dans le relevé
 - Regrouper les entrées par date pour un affichage style relevé bancaire
-- `reference` est toujours une description lisible — l'utiliser directement comme libellé de l'entrée
+- `reference` est toujours une description lisible, l'utiliser directement comme libellé de l'entrée
 
 ---
 
@@ -153,7 +153,7 @@ Si `heldBalance > 0`, ajouter une ligne :
 
 Si `status != "ACTIVE"`, afficher une bannière :
 ```
-  ⚠ Portefeuille suspendu — contactez le support
+  ⚠ Portefeuille suspendu, contactez le support
 ```
 
 ---

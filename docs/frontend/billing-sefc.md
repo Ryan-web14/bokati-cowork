@@ -1,8 +1,8 @@
-# API Billing SEFC — Documentation Backend & Frontend Admin
+# API Billing SEFC, Documentation Backend & Frontend Admin
 
 **Module :** `billing/`  
 **Base URL :** `/sni/api/v1/billing`  
-**Auth :** JWT Bearer — rôle ADMIN ou SUPER_ADMIN requis sur toutes les routes  
+**Auth :** JWT Bearer, rôle ADMIN ou SUPER_ADMIN requis sur toutes les routes  
 **Date :** 2026-06-17
 
 ---
@@ -44,7 +44,7 @@ Créer un document (devis, facture, avoir…).
   "dueDate": "2026-07-17",
   "lines": [
     {
-      "description": "Location salle de réunion — 2h",
+      "description": "Location salle de réunion, 2h",
       "quantity": 1,
       "unitPrice": 25000,
       "taxable": true
@@ -72,7 +72,7 @@ Le document reste modifiable après cette étape.
 - Assigne le **numéro fiscal définitif** (format `FAC20260617-00001abc-BKTWK`)
 - Fixe la **date fiscale** au jour de la validation
 - Passe le statut à `VALIDATED`
-- **Verrouille** le document — toute modification ultérieure est refusée (HTTP 400)
+- **Verrouille** le document, toute modification ultérieure est refusée (HTTP 400)
 - Écrit une entrée dans le **journal d'audit fiscal**
 
 > Seuls les documents de type `INVOICE`, `CREDIT_NOTE`, `DEBIT_NOTE`, `PROFORMA_INVOICE`
@@ -111,7 +111,7 @@ Le document reste modifiable après cette étape.
 ### `PUT /billing/documents/{documentNumber}`
 Modifier un document.
 
-> **Si `locked: true`** → HTTP 400 "Document validé (SEFC) — il ne peut plus être modifié"
+> **Si `locked: true`** → HTTP 400 "Document validé (SEFC), il ne peut plus être modifié"
 
 ---
 
@@ -313,16 +313,16 @@ const canValidate =
     <Field label="Date fiscale" value={formatDate(doc.fiscalDate)} />
     <Field label="Validé le" value={formatDatetime(doc.validatedAt)} />
     <Divider />
-    <Field label="Émetteur" value={doc.sellerName ?? '—'} />
+    <Field label="Émetteur" value={doc.sellerName ?? '-'} />
     {doc.sellerNiu && <Field label="NIU émetteur" value={doc.sellerNiu} />}
     <Divider />
-    <Field label="Catégorie client" value={doc.customerCategory ?? '—'} />
+    <Field label="Catégorie client" value={doc.customerCategory ?? '-'} />
     {doc.customerNiu && <Field label="NIU client" value={doc.customerNiu} />}
   </FiscalInfoCard>
 )}
 ```
 
-### Appel API — validation SEFC
+### Appel API, validation SEFC
 
 ```typescript
 async function validateDocument(documentNumber: string): Promise<BillingDocumentResponse> {
@@ -375,7 +375,7 @@ Type : Facture
 
 ---
 
-## Phase 3 — Contrôle d'intégrité SEFC
+## Phase 3, Contrôle d'intégrité SEFC
 
 ### `GET /admin/fiscal-integrity/check`
 
@@ -383,9 +383,9 @@ Type : Facture
 **Description :** Lance un audit immédiat de la chaîne fiscale et persiste le résultat (déclenché `"MANUAL"`).
 
 Contrôles effectués :
-1. **Numérotation continue** — absence de trous dans la séquence annuelle
-2. **Chaînage SHA-256** — chaque `current_hash` est recalculé et comparé
-3. **Signatures HMAC-SHA256** — chaque signature est vérifiée avec la clé `BILLING_FISCAL_SIGNING_KEY`
+1. **Numérotation continue** : absence de trous dans la séquence annuelle
+2. **Chaînage SHA-256** : chaque `current_hash` est recalculé et comparé
+3. **Signatures HMAC-SHA256** : chaque signature est vérifiée avec la clé `BILLING_FISCAL_SIGNING_KEY`
 
 **Réponse `200`**
 ```json
@@ -406,7 +406,7 @@ Contrôles effectués :
 
 ---
 
-## Phase 4 — Audit nocturne automatique
+## Phase 4, Audit nocturne automatique
 
 ### Tâche planifiée `FiscalIntegrityWorker`
 

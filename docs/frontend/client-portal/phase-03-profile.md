@@ -1,4 +1,4 @@
-# Portail Client — Phase 3 : Guide Frontend — Profil membre
+# Portail Client, Phase 3 : Guide Frontend, Profil membre
 
 ## Vue d'ensemble
 
@@ -17,7 +17,7 @@ Authorization: Bearer <accessToken>
 
 Retourne le profil complet du membre, y compris le compte client/facturation lié.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "memberId": "MBR-202601-XXXX",
@@ -57,7 +57,7 @@ Retourne le profil complet du membre, y compris le compte client/facturation li�
 
 ### PUT `/sni/api/v1/client/me`
 
-Met à jour le nom et les coordonnées du membre. Tous les champs sont optionnels — seules les valeurs non nulles sont mises à jour.
+Met à jour le nom et les coordonnées du membre. Tous les champs sont optionnels, seules les valeurs non nulles sont mises à jour.
 
 **Corps de la requête :**
 ```json
@@ -71,7 +71,7 @@ Met à jour le nom et les coordonnées du membre. Tous les champs sont optionnel
 
 **Contraintes :** `firstname`/`lastname` max 350 caractères, `phone`/`whatsappPhone` max 30 caractères.
 
-**Réponse — `200 OK` :** `ClientProfileResponse` mis à jour (même format que le GET).
+**Réponse, `200 OK` :** `ClientProfileResponse` mis à jour (même format que le GET).
 
 > Note : L'email ne peut pas être modifié ici. Utiliser `POST /client/me/email/change` pour les changements d'email.
 
@@ -90,7 +90,7 @@ Met à jour l'avatar du membre. Le frontend est responsable de l'upload de l'ima
 
 **Contrainte :** `avatarUrl` requis, max 500 caractères.
 
-**Réponse — `204 No Content`**
+**Réponse, `204 No Content`**
 
 ---
 
@@ -98,9 +98,9 @@ Met à jour l'avatar du membre. Le frontend est responsable de l'upload de l'ima
 
 Retourne le compte client/facturation lié au membre.
 
-**Réponse — `200 OK` :** Objet `ClientCustomerResponse`.
+**Réponse, `200 OK` :** Objet `ClientCustomerResponse`.
 
-**Réponse — `204 No Content` :** Si aucun compte client n'est lié.
+**Réponse, `204 No Content` :** Si aucun compte client n'est lié.
 
 ---
 
@@ -118,7 +118,7 @@ Modifie le mot de passe du membre authentifié. Nécessite le mot de passe actue
 
 **Contraintes :** `currentPassword` requis ; `newPassword` requis, entre 8 et 45 caractères.
 
-**Réponse — `204 No Content`**
+**Réponse, `204 No Content`**
 
 **Erreurs :**
 | Statut | Signification |
@@ -132,7 +132,7 @@ Modifie le mot de passe du membre authentifié. Nécessite le mot de passe actue
 
 Retourne la progression d'onboarding du membre. Voir le guide Phase 2 pour les détails complets.
 
-Cet endpoint est **exempté du garde KYC** — toujours accessible après vérification email.
+Cet endpoint est **exempté du garde KYC** : toujours accessible après vérification email.
 
 ---
 
@@ -148,7 +148,7 @@ Initie un changement d'adresse email. Un code de vérification est envoyé à l'
 }
 ```
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "verificationToken": "<JWT>",
@@ -182,11 +182,11 @@ Confirme le changement d'email avec le code OTT à 6 chiffres.
 }
 ```
 
-**Réponse — `204 No Content`**
+**Réponse, `204 No Content`**
 
 **Effets de bord :**
 - L'email est mis à jour sur le compte utilisateur et le profil membre.
-- **Toutes les sessions actives sont révoquées** — le membre doit se reconnecter avec le nouvel email.
+- **Toutes les sessions actives sont révoquées** : le membre doit se reconnecter avec le nouvel email.
 
 **Erreurs :**
 | Statut | Signification |
@@ -200,13 +200,13 @@ Confirme le changement d'email avec le code OTT à 6 chiffres.
 
 ---
 
-## Checklist UX — Édition du profil
+## Checklist UX, Édition du profil
 
 - [ ] **Champs en lecture seule :** `memberId`, `email` (afficher sans rendre modifiable)
-- [ ] **Changement d'email** : flux dédié avec confirmation OTT — ne pas l'inclure dans le formulaire profil général
+- [ ] **Changement d'email** : flux dédié avec confirmation OTT, ne pas l'inclure dans le formulaire profil général
 - [ ] **Avatar** : afficher l'avatar actuel avec un bouton de modification, uploader sur CDN d'abord, puis PATCH l'URL
 - [ ] **Changement de mot de passe** : section/modal séparée du formulaire profil, mot de passe actuel requis
-- [ ] Après `PUT /client/me`, mettre à jour l'état local depuis le corps de la réponse — ne pas refaire un GET
+- [ ] Après `PUT /client/me`, mettre à jour l'état local depuis le corps de la réponse, ne pas refaire un GET
 - [ ] Après confirmation du changement d'email : forcer la déconnexion, effacer les tokens, rediriger vers la connexion
 - [ ] Après changement de mot de passe : envisager d'inviter à se reconnecter (optionnel)
 
@@ -222,6 +222,6 @@ Confirme le changement d'email avec le code OTT à 6 chiffres.
 
 ## Notes de sécurité (Phase 3)
 
-- **Le code OTT de changement d'email est envoyé à l'email actuel** — cela prouve la propriété du compte avant de passer à la nouvelle adresse.
-- **Révocation des tokens au changement d'email** — tous les refresh tokens sont révoqués côté serveur (`revokeAllTokenForUser`). Le membre est donc déconnecté de partout. Gérer cela proprement côté frontend (redirection vers la connexion avec explication).
-- **Vérification du mot de passe** — le changement de mot de passe et le changement d'email requièrent tous deux le mot de passe actuel, vérifié côté serveur. Il n'y a aucun moyen de contourner cette vérification.
+- **Le code OTT de changement d'email est envoyé à l'email actuel** : cela prouve la propriété du compte avant de passer à la nouvelle adresse.
+- **Révocation des tokens au changement d'email** : tous les refresh tokens sont révoqués côté serveur (`revokeAllTokenForUser`). Le membre est donc déconnecté de partout. Gérer cela proprement côté frontend (redirection vers la connexion avec explication).
+- **Vérification du mot de passe** : le changement de mot de passe et le changement d'email requièrent tous deux le mot de passe actuel, vérifié côté serveur. Il n'y a aucun moyen de contourner cette vérification.

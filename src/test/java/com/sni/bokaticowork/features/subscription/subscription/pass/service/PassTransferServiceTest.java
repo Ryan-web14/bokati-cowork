@@ -49,7 +49,7 @@ import static org.mockito.Mockito.when;
  * Le transfert de titulaire.
  *
  * <p>{@code transferable} existait comme booléen sans rien derrière. Trois règles viennent du
- * document — pass transférable, pass actif et non consommé, acceptation du destinataire vérifié —
+ * document, pass transférable, pass actif et non consommé, acceptation du destinataire vérifié -
  * et deux conséquences s'y ajoutent, que le transfert entraîne et qu'il valait mieux trancher
  * explicitement que découvrir.</p>
  */

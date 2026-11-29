@@ -1,4 +1,4 @@
-# Lots restants — chantier robustesse & fonctionnalités
+# Lots restants, chantier robustesse & fonctionnalités
 
 > État au 2026-08-27 · Fait suite à l'audit facturation / portefeuille / KYC du 2026-08-26
 > Plan initial en 5 lots. **Lot 1 livré**, lots 2 à 5 à faire.
@@ -10,18 +10,18 @@
 > ⚠️ **72 fichiers non commités** sur `feature/payment-facturation` au moment d'écrire.
 > Tout ce qui suit existe dans l'arbre de travail mais n'est ni commité ni déployé.
 
-### Lot 1 — Verrouillage et idempotence des modules monétaires ✅
+### Lot 1, Verrouillage et idempotence des modules monétaires ✅
 
 | Sujet | Livré |
 |---|---|
-| Verrou portefeuille | `WalletLedgerService` devient le **seul** propriétaire des mutations de solde. `flush` + `refresh(PESSIMISTIC_WRITE)` — le `@Lock` seul ne suffit pas, Hibernate rendrait l'instance en cache avec un solde périmé |
+| Verrou portefeuille | `WalletLedgerService` devient le **seul** propriétaire des mutations de solde. `flush` + `refresh(PESSIMISTIC_WRITE)` : le `@Lock` seul ne suffit pas, Hibernate rendrait l'instance en cache avec un solde périmé |
 | Blocages de fonds | `placeHold` / `captureHold` / `releaseHold` centralisés ; les trois chemins de `WalletHoldServiceImpl` ne muraient plus les soldes en direct |
 | Idempotence | Clé **explicite** passée par l'appelant, jamais dérivée automatiquement. `null` = pas de déduplication, indispensable pour les remboursements partiels successifs |
-| Verrou facturation | `applyPayment` / `reversePayment` sous `lockByDocumentNumber` (JPQL — Spring Data ignore `@Lock` sur les requêtes natives) |
+| Verrou facturation | `applyPayment` / `reversePayment` sous `lockByDocumentNumber` (JPQL, Spring Data ignore `@Lock` sur les requêtes natives) |
 | Rattrapage PawaPay | L'échec d'imputation devient un événement outbox `PAYMENT_ALLOCATION_RETRY` rejoué avec backoff, au lieu d'être journalisé et perdu |
 | Réconciliation | `WalletReconciliationWorker` (3h15 quotidien) : contrôle `ledger = disponible + bloqué` et `ledger = somme des écritures`. Ne corrige rien volontairement |
 
-### Hors-lot — demandes arrivées en cours de route ✅
+### Hors-lot, demandes arrivées en cours de route ✅
 
 - Remise **par ligne** affichée sur le PDF (devis et facture), plus seulement dans le récapitulatif
 - **Unité** affichée à côté de la quantité
@@ -46,13 +46,13 @@
 |---|---|---|
 | V206 | V202 | Garde-fous de concurrence monétaire : `wallet_account.version`, `wallet_ledger_entry.idempotency_key` + index unique partiel, CHECK de solde en `NOT VALID`, unicité `(owner, devise)` et `(transaction, facture)` |
 | V207 | V203 | `billing_document_line.category` |
-| V208 | V204 | Réalignement des droits SUPER_ADMIN / ADMIN — réactive les rattachements désactivés, trou laissé par V148/V150 |
+| V208 | V204 | Réalignement des droits SUPER_ADMIN / ADMIN, réactive les rattachements désactivés, trou laissé par V148/V150 |
 
 **Appliquées en dev uniquement.** La prod les recevra au prochain déploiement.
 
 ---
 
-## 2. Lot 2 — Promotion applicable à une réservation
+## 2. Lot 2, Promotion applicable à une réservation
 
 **Pourquoi** : `Promotion` est structurellement incapable de sortir de l'abonnement.
 `grep -r "Promotion" features/booking features/billing` → **0 résultat**.
@@ -62,7 +62,7 @@
 
 ```
 applies_to                      ENUM(SUBSCRIPTION, BOOKING, INVOICE, ANY)
-eligibility_json                jsonb — resourceTypeCodes, subscriberTypes, montant min, 1re résa
+eligibility_json                jsonb, resourceTypeCodes, subscriberTypes, montant min, 1re résa
 max_discount_amount             plafond pour DiscountType.PERCENTAGE (aujourd'hui non plafonné)
 max_redemptions_per_subscriber
 stackable / priority            cumul avec les remises d'abonnement
@@ -90,7 +90,7 @@ UPDATE promotion SET redemption_count = redemption_count + 1
 WHERE id = ? AND (max_redemptions IS NULL OR redemption_count < max_redemptions)
 ```
 
-et tester le nombre de lignes affectées, **plus** un index unique `(promotion_id, subscriber_type, subscriber_code)` — le `existsRedemption` de la ligne 85 ne protège rien sans lui.
+et tester le nombre de lignes affectées, **plus** un index unique `(promotion_id, subscriber_type, subscriber_code)` : le `existsRedemption` de la ligne 85 ne protège rien sans lui.
 
 ### d. Côté réservation
 
@@ -103,13 +103,13 @@ et tester le nombre de lignes affectées, **plus** un index unique `(promotion_i
 
 ---
 
-## 3. Lot 3 — Politique de ressource ajustable par abonné
+## 3. Lot 3, Politique de ressource ajustable par abonné
 
 **Ce qui existe déjà** :
 
 | Brique | Portée |
 |---|---|
-| `ressource/model/ResourcePolicy` | **Globale** — 1 FK `Resource.policy_id` |
+| `ressource/model/ResourcePolicy` | **Globale** : 1 FK `Resource.policy_id` |
 | `booking/model/BookingAudiencePolicy` | Par `SubscriberType` × type/groupe de ressource |
 | `booking/model/BookingQuotaOverride` | Par abonné mais **quotas seulement** (`extra_bookings_per_*`) |
 
@@ -140,41 +140,41 @@ ResourcePolicy (base)
 
 ### Trois points qui font la différence
 
-- **Snapshot obligatoire** — `policy_snapshot_json` sur `Booking`, figé à la création. Sinon annuler une réservation faite il y a 3 mois applique les règles d'aujourd'hui. C'est la raison exacte pour laquelle `sellerName` / `sellerNiu` sont déjà figés sur `BillingDocument`.
-- **Endpoint de politique effective** — `GET /bookings/policies/effective?resourceCode=&ownerType=&ownerCode=`, pour que le front grise les créneaux impossibles au lieu d'échouer au POST.
-- **Garde-fou** — une dérogation ne devrait pas pouvoir *assouplir* certaines règles sans approbation. Flag `requires_approval` sur l'override, cohérent avec le `approvedBy` déjà présent.
+- **Snapshot obligatoire** : `policy_snapshot_json` sur `Booking`, figé à la création. Sinon annuler une réservation faite il y a 3 mois applique les règles d'aujourd'hui. C'est la raison exacte pour laquelle `sellerName` / `sellerNiu` sont déjà figés sur `BillingDocument`.
+- **Endpoint de politique effective** : `GET /bookings/policies/effective?resourceCode=&ownerType=&ownerCode=`, pour que le front grise les créneaux impossibles au lieu d'échouer au POST.
+- **Garde-fou** : une dérogation ne devrait pas pouvoir *assouplir* certaines règles sans approbation. Flag `requires_approval` sur l'override, cohérent avec le `approvedBy` déjà présent.
 
 **Estimation** : ~3 j
 
 ---
 
-## 4. Lot 4 — `kycLevel` réellement exploité
+## 4. Lot 4, `kycLevel` réellement exploité
 
 > La réconciliation portefeuille initialement prévue dans ce lot **a été livrée avec le Lot 1**.
 
-**Le problème** : `kycLevel` est un champ mort. Écrit en dur à `1` (`KycServiceImpl:152`, `KycAutomationServiceImpl:197`) et **aucun code ne l'élève jamais** — or `SubscriptionCreationOperator:209` et `SubscriptionLifecycleOperator:355` s'en servent pour autoriser des abonnements. Le gating lit une constante.
+**Le problème** : `kycLevel` est un champ mort. Écrit en dur à `1` (`KycServiceImpl:152`, `KycAutomationServiceImpl:197`) et **aucun code ne l'élève jamais** : or `SubscriptionCreationOperator:209` et `SubscriptionLifecycleOperator:355` s'en servent pour autoriser des abonnements. Le gating lit une constante.
 
 Deux options, à trancher :
 
-1. **Matrice « documents vérifiés → niveau »** — le niveau monte quand les pièces requises passent `VERIFIED`, et redescend à l'expiration.
+1. **Matrice « documents vérifiés → niveau »** : le niveau monte quand les pièces requises passent `VERIFIED`, et redescend à l'expiration.
 2. **Retirer le champ** et le gating qui en dépend, si le besoin métier n'existe pas.
 
 À traiter dans le même lot, deux manques KYC réels :
 
-- **Pas de revue périodique** — `riskLevel` existe mais pas de `next_review_date` : un dossier `VERY_HIGH` validé une fois n'est jamais réexaminé. Le worker actuel ne réagit qu'à l'expiration d'un document.
-- **Motifs de rejet non structurés** — `decisionComment` est du texte libre, donc ni statistiques de rejet, ni message client automatisable, ni piste d'appel.
+- **Pas de revue périodique** : `riskLevel` existe mais pas de `next_review_date` : un dossier `VERY_HIGH` validé une fois n'est jamais réexaminé. Le worker actuel ne réagit qu'à l'expiration d'un document.
+- **Motifs de rejet non structurés** : `decisionComment` est du texte libre, donc ni statistiques de rejet, ni message client automatisable, ni piste d'appel.
 
-**Non retenu pour l'instant** : criblage sanctions/PEP et liveness/selfie-match — dépendances externes, à arbitrer séparément.
+**Non retenu pour l'instant** : criblage sanctions/PEP et liveness/selfie-match, dépendances externes, à arbitrer séparément.
 
 **Estimation** : ~2 j
 
 ---
 
-## 5. Lot 5 — Compléments facturation
+## 5. Lot 5, Compléments facturation
 
 - **Retenue à la source** (contexte OHADA / Congo) : pas de champ ni de règle, alors que `TaxRule` existe déjà pour la TVA.
 - **Multi-devise réelle** : `exchangeRate` est un champ libre sur le document, rien ne l'alimente ni ne le valide. Il faut une table de taux datés + le figement du taux à l'émission.
-- **Export comptable SYSCOHADA** (journal de ventes / FEC) — aucune sortie comptable structurée aujourd'hui.
+- **Export comptable SYSCOHADA** (journal de ventes / FEC), aucune sortie comptable structurée aujourd'hui.
 - **Avoir → remboursement portefeuille** : le lien avoir ↔ crédit wallet n'existe pas, c'est pourtant le cas d'usage naturel avec un portefeuille.
 
 **Estimation** : ~5 j
@@ -185,7 +185,7 @@ Deux options, à trancher :
 
 | # | Sujet | Pourquoi ça remonte |
 |---|---|---|
-| D1 | **Factures sous-facturées par le bug des lignes exonérées** | Toute facture avec une ligne `taxable=false` a un `total_amount` trop bas en base. Les documents scellés sont immuables. Corriger de l'historique facturé est une décision métier — requête de détection ci-dessous |
+| D1 | **Factures sous-facturées par le bug des lignes exonérées** | Toute facture avec une ligne `taxable=false` a un `total_amount` trop bas en base. Les documents scellés sont immuables. Corriger de l'historique facturé est une décision métier, requête de détection ci-dessous |
 | D2 | **Diagnostic RBAC prod** | Confirmer laquelle des 3 causes explique le 403 sur l'émission. V204 répare la cause la plus probable (rattachement désactivé) mais pas une permission désactivée dans le catalogue |
 | D3 | **Déploiement** | V202 / V203 / V204 ne s'appliqueront qu'au prochain déploiement Heroku. Surveiller le `WARNING V202` sur les allocations en double |
 | D4 | **`spring-boot-starter-security` dans `pom.xml`** | Avait été retiré dans l'arbre de travail ; restauré pour que ça compile. À confirmer que le retrait n'était pas volontaire |
@@ -222,9 +222,9 @@ Le module **facturation** passe devant à la demande du 2026-08-27. Reprise ensu
 
 | Rang | Lot | Effort | Pourquoi ce rang |
 |---|---|---|---|
-| 1 | Lot 2 — Promotion sur réservation | ~3 j | Demande métier, et le correctif de sur-consommation est du même chantier |
-| 2 | Lot 3 — Politique par abonné | ~3 j | Demande métier, sans risque de régression |
-| 3 | Lot 4 — `kycLevel` | ~2 j | Ferme un gating qui lit aujourd'hui une constante |
-| 4 | Lot 5 — Compléments facturation | ~5 j | Valeur métier, pas de risque technique |
+| 1 | Lot 2, Promotion sur réservation | ~3 j | Demande métier, et le correctif de sur-consommation est du même chantier |
+| 2 | Lot 3, Politique par abonné | ~3 j | Demande métier, sans risque de régression |
+| 3 | Lot 4, `kycLevel` | ~2 j | Ferme un gating qui lit aujourd'hui une constante |
+| 4 | Lot 5, Compléments facturation | ~5 j | Valeur métier, pas de risque technique |
 
 Les décisions **D1 à D3** sont à traiter en parallèle : elles ne dépendent d'aucun lot et D1 touche des données de production.

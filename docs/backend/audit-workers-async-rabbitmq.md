@@ -1,4 +1,4 @@
-# Audit — Workers, Async & RabbitMQ
+# Audit, Workers, Async & RabbitMQ
 
 > Date : 2026-06-30  
 > Périmètre : tous les traitements différés, planifiés ou asynchrones  
@@ -10,23 +10,23 @@
 
 | # | Problème | Sévérité |
 |---|----------|----------|
-| C1 | Scheduler Spring à **thread unique** — un worker bloquant retarde tout le reste | Critique |
-| C2 | `email.dlq`, `notification.dlq`, `notification.admin` **sans consommateur** — messages perdus silencieusement | Critique |
-| C3 | `PaymentTransactionWorkflowListener` : `@Async + @TransactionalEventListener` sans retry — souscriptions bloquées en PENDING_ACTIVATION | Critique |
+| C1 | Scheduler Spring à **thread unique** : un worker bloquant retarde tout le reste | Critique |
+| C2 | `email.dlq`, `notification.dlq`, `notification.admin` **sans consommateur** : messages perdus silencieusement | Critique |
+| C3 | `PaymentTransactionWorkflowListener` : `@Async + @TransactionalEventListener` sans retry, souscriptions bloquées en PENDING_ACTIVATION | Critique |
 | W1 | `BillingPaymentReminderWorker` : une exception sur un item abandonne tout le batch restant | Élevée |
-| W2 | `contractGenerationExecutor` déclaré mais jamais utilisé — `@Async("contractGenerationExecutor")` absent de tout service | Élevée |
+| W2 | `contractGenerationExecutor` déclaré mais jamais utilisé, `@Async("contractGenerationExecutor")` absent de tout service | Élevée |
 | W3 | `PaymentIntentExpiryAlertWorker` envoie des emails **directement** (hors RabbitMQ), contournant le pipeline de tracking | Moyenne |
-| W4 | 19 workers sans `try/catch` — une exception non rattrapée tue l'exécution et n'est jamais retryée | Moyenne |
-| W5 | `SubscriptionContractGenerationRepairWorker` se ré-invente en outbox item-par-item — doublon partiel avec l'outbox | Faible |
+| W4 | 19 workers sans `try/catch` : une exception non rattrapée tue l'exécution et n'est jamais retryée | Moyenne |
+| W5 | `SubscriptionContractGenerationRepairWorker` se ré-invente en outbox item-par-item, doublon partiel avec l'outbox | Faible |
 
 ---
 
-## 1. Vue d'ensemble — Cartographie complète
+## 1. Vue d'ensemble, Cartographie complète
 
 ### 1.1 Threads disponibles
 
 ```
-Spring Default Scheduler    → 1 thread  (CRITIQUE — tous les @Scheduled partagent ce thread)
+Spring Default Scheduler    → 1 thread  (CRITIQUE, tous les @Scheduled partagent ce thread)
 taskExecutor (pool @Async)  → 4 core / 12 max / 200 queue
 contractGenerationExecutor  → 2 core / 4 max / 100 queue  ← déclaré, jamais utilisé
 RabbitMQ consumers          → voir §2
@@ -58,13 +58,13 @@ RabbitMQ consumers          → voir §2
 
 | Worker | Delay / Cron | Batch | try/catch par item | Risque |
 |---|---|---|---|---|
-| `BillingPeriodClosureWorker.runDailyClosure` | `0 30 23 * * *` | — | non | — |
-| `BillingPeriodClosureWorker.runMonthlyClosure` | `0 15 0 1 * *` | — | non | — |
-| `BillingPeriodClosureWorker.runAnnualClosure` | `0 0 1 1 1 *` | — | non | — |
-| `BillingOverdueWorker` | `1 h` | — | non | — |
-| `FiscalIntegrityWorker` | `0 0 2 * * *` | — | non | — |
-| `BillingPaymentReminderWorker` | `0 0 8 * * *` | **100 hardcodé** | **NON — batch abandonné sur erreur** | **W1** |
-| `PaymentScheduleOverdueWorker` | `1 h` | — | non | — |
+| `BillingPeriodClosureWorker.runDailyClosure` | `0 30 23 * * *` | | non | |
+| `BillingPeriodClosureWorker.runMonthlyClosure` | `0 15 0 1 * *` | | non | |
+| `BillingPeriodClosureWorker.runAnnualClosure` | `0 0 1 1 1 *` | | non | |
+| `BillingOverdueWorker` | `1 h` | | non | |
+| `FiscalIntegrityWorker` | `0 0 2 * * *` | | non | |
+| `BillingPaymentReminderWorker` | `0 0 8 * * *` | **100 hardcodé** | **NON, batch abandonné sur erreur** | **W1** |
+| `PaymentScheduleOverdueWorker` | `1 h` | | non | |
 
 ### 2.3 Payment
 
@@ -72,10 +72,10 @@ RabbitMQ consumers          → voir §2
 |---|---|---|---|---|
 | `DunningWorker` | `1 min` | tout le due | **OUI** | Candidat RabbitMQ |
 | `MobileMoneyStatusPollingWorker` | `5 min` (si pawaypay enabled) | tout le processing | **OUI** | Candidat RabbitMQ |
-| `PaymentReconciliationWorker` | `0 30 2 * * *` | batch unique | non | — |
-| `PaymentIntentExpiryWorker` | `5 min` | bulk UPDATE direct | non | — |
-| `PaymentIntentExpiryAlertWorker` | `30 min` | par item | **OUI** | **W3 — email hors RabbitMQ** |
-| `WalletHoldExpiryWorker` | `5 min` | bulk | non | — |
+| `PaymentReconciliationWorker` | `0 30 2 * * *` | batch unique | non | |
+| `PaymentIntentExpiryWorker` | `5 min` | bulk UPDATE direct | non | |
+| `PaymentIntentExpiryAlertWorker` | `30 min` | par item | **OUI** | **W3, email hors RabbitMQ** |
+| `WalletHoldExpiryWorker` | `5 min` | bulk | non | |
 
 ### 2.4 Subscription & Pass
 
@@ -83,51 +83,51 @@ RabbitMQ consumers          → voir §2
 |---|---|---|---|---|
 | `SubscriptionRenewalWorker` | `15 min` | via service | non | Candidat RabbitMQ |
 | `SubscriptionCancellationWorker` | `15 min` | via service | non | Candidat RabbitMQ |
-| `SubscriptionIntegrityWorker` | `30 min` | via service | non | — |
+| `SubscriptionIntegrityWorker` | `30 min` | via service | non | |
 | `PassRenewalWorker` | `15 min` | via service | non | Candidat RabbitMQ |
-| `PassExpiryWorker` | `10 min` | via service | non | — |
-| `EntitlementExpiryWorker` | `10 min` | via service | non | — |
-| `EntitlementReservationExpiryWorker` | `5 min` | via service | non | — |
-| `SubscriptionContractGenerationRepairWorker` | `1 min` | 20 / type | **OUI** | Doublon partiel outbox — **W5** |
+| `PassExpiryWorker` | `10 min` | via service | non | |
+| `EntitlementExpiryWorker` | `10 min` | via service | non | |
+| `EntitlementReservationExpiryWorker` | `5 min` | via service | non | |
+| `SubscriptionContractGenerationRepairWorker` | `1 min` | 20 / type | **OUI** | Doublon partiel outbox, **W5** |
 | `SubscriptionRolloverWorker` | `15 min` | via service | non | Candidat RabbitMQ |
-| `SubscriptionNotificationDispatchWorker` | `1 min` | 100 | non | — |
-| `SubscriptionAddonExpiryWorker` | `15 min` | via service | non | — |
-| `PromotionExpiryWorker` | `15 min` | via service | non | — |
+| `SubscriptionNotificationDispatchWorker` | `1 min` | 100 | non | |
+| `SubscriptionAddonExpiryWorker` | `15 min` | via service | non | |
+| `PromotionExpiryWorker` | `15 min` | via service | non | |
 | `SubscriptionChangeWorker` | `15 min` | via service | non | Candidat RabbitMQ |
 
 ### 2.5 Document / KYC / Contract
 
 | Worker | Delay / Cron | Batch | try/catch par item | Risque |
 |---|---|---|---|---|
-| `KycAutomationWorker.checkExpiringKycDocuments` | `0 0 8 * * MON` | via service | non (forEach sans catch) | — |
-| `KycAutomationWorker.remindIncompleteKycCases` | `0 0 9 * * *` | via service | non | — |
-| `KycAutomationWorker.autoApproveEligibleDocuments` | `0 0 8 * * *` | via service | **OUI** | — |
-| `DocumentLifecycleWorker` | `1 h` | via service | non | — |
-| `DocumentRetentionWorker` | `0 30 2 * * *` | via service | non | — |
-| `ContractLifecycleWorker` | `1 h` | via service | non | — |
+| `KycAutomationWorker.checkExpiringKycDocuments` | `0 0 8 * * MON` | via service | non (forEach sans catch) | |
+| `KycAutomationWorker.remindIncompleteKycCases` | `0 0 9 * * *` | via service | non | |
+| `KycAutomationWorker.autoApproveEligibleDocuments` | `0 0 8 * * *` | via service | **OUI** | |
+| `DocumentLifecycleWorker` | `1 h` | via service | non | |
+| `DocumentRetentionWorker` | `0 30 2 * * *` | via service | non | |
+| `ContractLifecycleWorker` | `1 h` | via service | non | |
 
 ### 2.6 Support
 
 | Worker | Delay / Cron | Batch | try/catch par item | Risque |
 |---|---|---|---|---|
-| `SupportAutoCloseWorker` | `1 h` | via repo | **OUI** | — |
-| `SupportSlaEscalationWorker` | `1 h` | via repo | **OUI** | — |
+| `SupportAutoCloseWorker` | `1 h` | via repo | **OUI** | |
+| `SupportSlaEscalationWorker` | `1 h` | via repo | **OUI** | |
 | `SupportInboundEmailWorker` | `1 min` | 25 | **OUI (double niveau)** | Candidat Graph Webhook |
-| `SupportCsatRequestWorker` | `1 h` | via repo | **OUI** | — |
+| `SupportCsatRequestWorker` | `1 h` | via repo | **OUI** | |
 
 ### 2.7 Booking & Autres
 
 | Worker | Delay / Cron | Batch | try/catch par item | Risque |
 |---|---|---|---|---|
-| `BookingNoShowWorker` | `1 min` | 200 x 2 | non | — |
-| `BookingWaitlistWorker` | `5 min` | 100 | non | — |
-| `VisitorPassExpiryWorker` | `0 0 * * * *` (cron non configurable) | via repo | non | — |
-| `TaskReminderWorker` | `0 0 * * * *` | via repo | **OUI** | — |
-| `LeadDormantAlertWorker` | `0 0 8 * * MON-FRI` | via repo | **OUI** | — |
-| `InventoryDailyWorker.runReservationExpiryChecks` | `0 */30 * * * *` | via service | non | — |
-| `InventoryDailyWorker.runExpirySoonChecks` | `0 0 */2 * * *` | via service | non (WebSocket try/catch) | — |
-| `InventoryDailyWorker.runSlowMovingChecks` | `0 0 */6 * * *` | via service | non | — |
-| `InventoryDailyWorker.runAssetAlertChecks` | `0 0 */3 * * *` | via service | non | — |
+| `BookingNoShowWorker` | `1 min` | 200 x 2 | non | |
+| `BookingWaitlistWorker` | `5 min` | 100 | non | |
+| `VisitorPassExpiryWorker` | `0 0 * * * *` (cron non configurable) | via repo | non | |
+| `TaskReminderWorker` | `0 0 * * * *` | via repo | **OUI** | |
+| `LeadDormantAlertWorker` | `0 0 8 * * MON-FRI` | via repo | **OUI** | |
+| `InventoryDailyWorker.runReservationExpiryChecks` | `0 */30 * * * *` | via service | non | |
+| `InventoryDailyWorker.runExpirySoonChecks` | `0 0 */2 * * *` | via service | non (WebSocket try/catch) | |
+| `InventoryDailyWorker.runSlowMovingChecks` | `0 0 */6 * * *` | via service | non | |
+| `InventoryDailyWorker.runAssetAlertChecks` | `0 0 */3 * * *` | via service | non | |
 
 ---
 
@@ -142,7 +142,7 @@ RabbitMQ consumers          → voir §2
 **Cause** : aucune `@Bean ThreadPoolTaskScheduler` n'est déclarée. Spring utilise son scheduler par défaut : **1 thread unique** partagé par tous les `@Scheduled`.
 
 **Impact potentiel** :
-- `OutboxWorker` (500 ms) bloqué par `SupportInboundEmailWorker` (poll Graph API — réseau lent) → outbox en retard → emails, contrats, notifications en retard
+- `OutboxWorker` (500 ms) bloqué par `SupportInboundEmailWorker` (poll Graph API, réseau lent) → outbox en retard → emails, contrats, notifications en retard
 - `DunningWorker` (1 min) bloqué par `BillingPeriodClosureWorker` (lourde agrégation) → relances de paiement retardées
 - `BookingNoShowWorker` (1 min, batch 400 rows) consomme le thread et bloque tous les workers sous charge
 
@@ -175,19 +175,19 @@ public class SchedulingConfig implements SchedulingConfigurer {
 
 ---
 
-### [C2] DLQ sans consommateurs — messages silencieusement perdus
+### [C2] DLQ sans consommateurs, messages silencieusement perdus
 
 **Queues orphelines** :
 
 | Queue | Alimentée par | Consommateur | Impact |
 |---|---|---|---|
-| `email.dlq` | Tous les `EmailConsumer` en échec | **AUCUN** | Emails OTP, contrats, relances — perdus définitivement |
+| `email.dlq` | Tous les `EmailConsumer` en échec | **AUCUN** | Emails OTP, contrats, relances, perdus définitivement |
 | `notification.dlq` | `NotificationWebhookConsumer`, `NotificationInAppConsumer` en échec | **AUCUN** | Webhooks et notifications perdus |
 | `notification.admin` | `EmailRabbitPublisher.publishNotification(ADMIN)` | **AUCUN** | Alertes administrateur jamais reçues |
 
 Comportement actuel : `setDefaultRequeueRejected(false)` sur toutes les factories → en cas d'exception dans un consumer, le message est transféré en DLQ **sans retry**. Il y stagne indéfiniment, invisible, sans alerte.
 
-**Correction minimale — `EmailDlqConsumer`** :
+**Correction minimale, `EmailDlqConsumer`** :
 
 ```java
 @Component
@@ -205,11 +205,11 @@ public class EmailDlqConsumer {
         deliveryLogRepository.findByEmailNumber(message.emailNumber())
                 .ifPresent(log -> log.setLastError("Message définitivement en DLQ après échec RabbitMQ"));
         adminNotifier.broadcastAlert(
-            "Email DLQ — livraison échouée",
+            "Email DLQ, livraison échouée",
             "email:" + message.emailNumber() + " vers " + message.to(),
             AlertLevel.HIGH
         );
-        // ACK manuel — ne pas relancer, enregistrement en base suffit
+        // ACK manuel, ne pas relancer, enregistrement en base suffit
     }
 }
 ```
@@ -230,15 +230,15 @@ public SimpleRabbitListenerContainerFactory dlqListenerContainerFactory(Connecti
 
 ---
 
-### [C3] `PaymentTransactionWorkflowListener` — pas de retry
+### [C3] `PaymentTransactionWorkflowListener` : pas de retry
 
-Détaillé dans `audit-outbox-email-pipeline.md §P1`. En résumé : `@Async + @TransactionalEventListener(AFTER_COMMIT)` — si le thread async échoue, la souscription reste `PENDING_ACTIVATION` sans aucun mécanisme de reprise.
+Détaillé dans `audit-outbox-email-pipeline.md §P1`. En résumé : `@Async + @TransactionalEventListener(AFTER_COMMIT)` : si le thread async échoue, la souscription reste `PENDING_ACTIVATION` sans aucun mécanisme de reprise.
 
 **Correction** : publier un event outbox `SUBSCRIPTION_ACTIVATION_REQUESTED` dans `handleSucceededTransaction()` au lieu d'appeler `activate()` directement. Voir le document précédent pour le code complet.
 
 ---
 
-### [W1] `BillingPaymentReminderWorker` — batch abandonné sur erreur
+### [W1] `BillingPaymentReminderWorker` : batch abandonné sur erreur
 
 ```java
 // BillingPaymentReminderWorker.java
@@ -265,7 +265,7 @@ for (BillingDocument doc : candidates) {
 
 ---
 
-### [W2] `contractGenerationExecutor` — pool déclaré mais inutilisé
+### [W2] `contractGenerationExecutor` : pool déclaré mais inutilisé
 
 ```java
 // AsyncConfig.java
@@ -288,7 +288,7 @@ Aucune méthode dans le projet n'utilise `@Async("contractGenerationExecutor")`.
 
 ---
 
-### [W3] `PaymentIntentExpiryAlertWorker` — email direct hors pipeline
+### [W3] `PaymentIntentExpiryAlertWorker` : email direct hors pipeline
 
 ```java
 // PaymentIntentExpiryAlertWorker.java
@@ -319,9 +319,9 @@ Les workers suivants n'ont aucun `try/catch` dans leur méthode `@Scheduled`. Si
 **Risque réel** : faible pour des exceptions ponctuelles (DB timeout, etc.), mais en cas d'exception systématique (bug de service, migration manquante), le worker silences sa défaillance dans les logs sans alerte visible.
 
 **Workers concernés** (sélection des plus critiques) :
-- `OutboxWorker` — si `outboxService.processPending()` lève une exception unchecked, tout le pipeline s'arrête pour ce cycle
-- `SubscriptionRenewalWorker`, `PassRenewalWorker` — renouvellements silencieusement manqués
-- `BookingNoShowWorker` — no-show non marqués
+- `OutboxWorker` : si `outboxService.processPending()` lève une exception unchecked, tout le pipeline s'arrête pour ce cycle
+- `SubscriptionRenewalWorker`, `PassRenewalWorker` : renouvellements silencieusement manqués
+- `BookingNoShowWorker` : no-show non marqués
 
 **Correction générique recommandée** :
 ```java
@@ -338,7 +338,7 @@ public void process() {
 
 ---
 
-### [W5] `SubscriptionContractGenerationRepairWorker` — doublon partiel avec l'outbox
+### [W5] `SubscriptionContractGenerationRepairWorker` : doublon partiel avec l'outbox
 
 Ce worker re-scanne la base toutes les minutes pour trouver les souscriptions/pass/addons sans contrat depuis plus de 2 minutes. Depuis l'introduction de `ContractGenerationOutboxEventProcessor`, cette génération est déjà gérée par l'outbox avec retry automatique.
 
@@ -348,9 +348,9 @@ Le worker reste utile comme filet de sécurité (cas où l'outbox event n'aurait
 
 ---
 
-## 4. Consumers RabbitMQ — Détail
+## 4. Consumers RabbitMQ, Détail
 
-### 4.1 `EmailConsumer` — Flux complet
+### 4.1 `EmailConsumer` : Flux complet
 
 ```
 @RabbitListener(queues="email.critical", containerFactory="criticalEmailListenerFactory")
@@ -401,17 +401,17 @@ consume(NotificationRabbitMessage msg):
 
 ---
 
-## 5. Méthodes `@Async` — Catalogue et risques
+## 5. Méthodes `@Async` : Catalogue et risques
 
 ### 5.1 Pool `taskExecutor` (4 core / 12 max / 200 queue)
 
 | Classe | Méthode | Return | Gestion erreurs |
 |---|---|---|---|
-| `PaymentTransactionWorkflowListener` | `onPaymentTransactionWorkflow` | `void` | try/catch + log.error — **AUCUN RETRY** |
-| `AuditServiceImpl` | `save(AuditLog)` | `void` | `@Transactional(REQUIRES_NEW)` — isolé |
-| `BillingEmailServiceImpl` | `sendDocumentAsync` | `void` | try/catch interne — log warn |
-| `BillingEmailServiceImpl` | `sendPaymentConfirmation` | `void` | try/catch interne — log warn |
-| `NotificationServiceImpl` | `send(request)` | `CompletableFuture<?>` | Exception dans Future — `AsyncUncaughtExceptionHandler` |
+| `PaymentTransactionWorkflowListener` | `onPaymentTransactionWorkflow` | `void` | try/catch + log.error, **AUCUN RETRY** |
+| `AuditServiceImpl` | `save(AuditLog)` | `void` | `@Transactional(REQUIRES_NEW)` : isolé |
+| `BillingEmailServiceImpl` | `sendDocumentAsync` | `void` | try/catch interne, log warn |
+| `BillingEmailServiceImpl` | `sendPaymentConfirmation` | `void` | try/catch interne, log warn |
+| `NotificationServiceImpl` | `send(request)` | `CompletableFuture<?>` | Exception dans Future, `AsyncUncaughtExceptionHandler` |
 | `KycAutomationServiceImpl` | `syncFromDocumentUpload` | `void` | `@Transactional(REQUIRES_NEW)` |
 | `KycAutomationServiceImpl` | `syncFromDocumentReview` | `void` | `@Transactional(REQUIRES_NEW)` |
 | `OttMailServiceImpl` | `sendOneTimeTokenMail` | `CompletableFuture<Boolean>` | retourne `false` sur exception |
@@ -439,7 +439,7 @@ consume(NotificationRabbitMessage msg):
 
 ## 6. Candidats à la délégation RabbitMQ
 
-### Priorité 1 — Impact direct sur la robustesse
+### Priorité 1, Impact direct sur la robustesse
 
 #### `SubscriptionRenewalWorker` + `PassRenewalWorker`
 
@@ -468,7 +468,7 @@ Queue: dunning.execute
 Consumer: DunningConsumer → dunningService.executeAttempt(attemptId)
 ```
 
-### Priorité 2 — Amélioration de la latence
+### Priorité 2, Amélioration de la latence
 
 #### `SupportInboundEmailWorker` → Microsoft Graph Webhook
 
@@ -494,17 +494,17 @@ Consumer: BillingReminderConsumer → billingEmailService.sendDocument(docNumber
 EXCEPTION → billing.reminder.dlq → replay admin
 ```
 
-### Priorité 3 — Non prioritaire (traitements bulk non décomposables)
+### Priorité 3, Non prioritaire (traitements bulk non décomposables)
 
 | Worker | Raison de non-migration |
 |---|---|
-| `BillingPeriodClosureWorker` | Agrégation globale par période — indivisible |
-| `FiscalIntegrityWorker` | Vérification de la chaîne SEFC en une passe — indivisible |
+| `BillingPeriodClosureWorker` | Agrégation globale par période, indivisible |
+| `FiscalIntegrityWorker` | Vérification de la chaîne SEFC en une passe, indivisible |
 | `PaymentReconciliationWorker` | Batch quotidien unique par design |
-| `PaymentIntentExpiryWorker` | Requête bulk UPDATE — plus efficace en SQL direct |
+| `PaymentIntentExpiryWorker` | Requête bulk UPDATE, plus efficace en SQL direct |
 | `WalletHoldExpiryWorker` | Requête bulk UPDATE |
 | `EntitlementExpiryWorker` | Requête bulk UPDATE |
-| `VisitorPassExpiryWorker` | `saveAll(expired)` — bulk UPDATE |
+| `VisitorPassExpiryWorker` | `saveAll(expired)` : bulk UPDATE |
 | `InventoryDailyWorker` | Détection avec déduplication intégrée, volume faible |
 
 ---
@@ -513,30 +513,30 @@ EXCEPTION → billing.reminder.dlq → replay admin
 
 ```
 CRITIQUE
-[ ] C1  — Déclarer ThreadPoolTaskScheduler (poolSize=8 minimum)
-[ ] C2  — Ajouter @RabbitListener sur email.dlq, notification.dlq, notification.admin
-[ ] C3  — Migrer activation post-paiement vers outbox (SUBSCRIPTION_ACTIVATION_REQUESTED)
+[ ] C1 , Déclarer ThreadPoolTaskScheduler (poolSize=8 minimum)
+[ ] C2 , Ajouter @RabbitListener sur email.dlq, notification.dlq, notification.admin
+[ ] C3 , Migrer activation post-paiement vers outbox (SUBSCRIPTION_ACTIVATION_REQUESTED)
 
 ÉLEVÉ
-[ ] W1  — Ajouter try/catch par item dans BillingPaymentReminderWorker
-[ ] W2  — Supprimer contractGenerationExecutor ou le câbler dans @Async("contractGenerationExecutor")
-[ ] W4  — Ajouter try/catch global dans les 19 workers sans protection
+[ ] W1 , Ajouter try/catch par item dans BillingPaymentReminderWorker
+[ ] W2 , Supprimer contractGenerationExecutor ou le câbler dans @Async("contractGenerationExecutor")
+[ ] W4 , Ajouter try/catch global dans les 19 workers sans protection
           Priorité : OutboxWorker, SubscriptionRenewalWorker, BookingNoShowWorker
 
 MOYEN
-[ ] W3  — Extraire le template email de PaymentIntentExpiryAlertWorker en Thymeleaf
-[ ] W5  — Augmenter minAgeSeconds de SubscriptionContractGenerationRepairWorker à 300s
+[ ] W3 , Extraire le template email de PaymentIntentExpiryAlertWorker en Thymeleaf
+[ ] W5 , Augmenter minAgeSeconds de SubscriptionContractGenerationRepairWorker à 300s
 
 AMÉLIORATIONS
-[ ] R1  — Migrer DunningWorker vers queue rabbitmq-delayed-message-exchange
-[ ] R2  — Migrer SubscriptionRenewalWorker vers queue subscription.renewal
-[ ] R3  — Migrer SupportInboundEmailWorker vers Graph Change Notifications webhook
-[ ] R4  — Migrer BillingPaymentReminderWorker vers queue billing.reminder
+[ ] R1 , Migrer DunningWorker vers queue rabbitmq-delayed-message-exchange
+[ ] R2 , Migrer SubscriptionRenewalWorker vers queue subscription.renewal
+[ ] R3 , Migrer SupportInboundEmailWorker vers Graph Change Notifications webhook
+[ ] R4 , Migrer BillingPaymentReminderWorker vers queue billing.reminder
 ```
 
 ---
 
-## 8. Configuration de référence — `application.yml` workers
+## 8. Configuration de référence, `application.yml` workers
 
 ```yaml
 # Outbox

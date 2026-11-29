@@ -364,8 +364,8 @@ Ces manques concernent tout logiciel d'inventaire sérieux, indépendamment du B
   bien déclaré dans `compose.yaml` et tourne sur le port 9200, mais **aucun code Java ne s'y
   connecte** : pas de dépendance dans `pom.xml`, pas de configuration dans `application.yml`, aucune
   référence dans les sources. Le module `ressource` fonctionne lui aussi en JPA Specification. Passer
-  la recherche sur Elasticsearch est donc un chantier complet, pas un simple branchement, et la
-  mention d'Elasticsearch dans `CLAUDE.md` décrit une intention et non l'état du code.
+  la recherche sur Elasticsearch est donc un chantier complet, pas un simple branchement : la
+  déclaration dans `compose.yaml` décrit une intention et non l'état du code.
 - Indicateurs absents : rotation du stock, couverture en jours, taux de service, ancienneté du stock
   (`stock aging`), valeur immobilisée par famille, taux de disponibilité des équipements.
 - Pas d'export analytique vers le module `analytics` / `reporting`.

@@ -1,4 +1,4 @@
-# Guide Frontend — Module Reporting Complet
+# Guide Frontend, Module Reporting Complet
 
 ## Objectif
 
@@ -195,8 +195,8 @@ Chaque section inclut un objet `variation` :
 
 ### Exports
 
-- **PDF** : `rapport-activite.pdf` — A4, KPI cards + tableaux par section + variation
-- **CSV** : `rapport-activite.csv` — Sections separees par lignes vides
+- **PDF** : `rapport-activite.pdf` : A4, KPI cards + tableaux par section + variation
+- **CSV** : `rapport-activite.csv` : Sections separees par lignes vides
 
 ---
 
@@ -349,7 +349,7 @@ GET /sni/api/v1/reports/member-profile/{memberId}/pdf
 
 ### Export PDF
 
-`fiche-membre-{memberId}.pdf` — Document multi-page A4 avec toutes les sections.
+`fiche-membre-{memberId}.pdf` : Document multi-page A4 avec toutes les sections.
 
 ---
 
@@ -743,7 +743,7 @@ GET /sni/api/v1/reports/subscriptions/pdf
 | Taux de churn | `churnTrend` | Barres avec couleur conditionnelle |
 | Revenu par plan | `revenueByPlan` | Barres horizontales |
 
-### Churn rate — interpretation
+### Churn rate, interpretation
 
 | Churn mensuel | Interpretation | Couleur |
 |---------------|----------------|---------|
@@ -758,7 +758,7 @@ GET /sni/api/v1/reports/subscriptions/pdf
 
 ---
 
-## 7. Rappel — Rapports financiers existants
+## 7. Rappel, Rapports financiers existants
 
 Les rapports financiers et d'occupation existants sont documentes en detail dans `reporting-frontend-integration.md`. Resume rapide :
 

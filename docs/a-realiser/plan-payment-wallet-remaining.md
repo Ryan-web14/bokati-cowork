@@ -1,4 +1,4 @@
-# Plan d'implémentation — Améliorations Payment / Billing / Wallet
+# Plan d'implémentation, Améliorations Payment / Billing / Wallet
 
 ## Contexte
 
@@ -20,7 +20,7 @@ Prochaine migration Flyway : **V127** (dernière existante : `V126__task_parent_
 
 ---
 
-## Phase 1 — Wallet : transfert pair-à-pair (P2P) + relevé exportable
+## Phase 1, Wallet : transfert pair-à-pair (P2P) + relevé exportable
 
 ### 1.1 Transfert entre wallets
 
@@ -34,7 +34,7 @@ Prochaine migration Flyway : **V127** (dernière existante : `V126__task_parent_
 - Validations : wallets distincts, même `currency`, statut `ACTIVE`, `availableBalance`
   source suffisant
 - Migration `V127__wallet_entry_type_transfer.sql` (si `WalletEntryType` est persisté en
-  colonne `CHECK`/enum côté DB — à vérifier sur la table `wallet_ledger_entry`)
+  colonne `CHECK`/enum côté DB, à vérifier sur la table `wallet_ledger_entry`)
 
 ### 1.2 Export du relevé (PDF / CSV)
 
@@ -45,12 +45,12 @@ Prochaine migration Flyway : **V127** (dernière existante : `V126__task_parent_
 
 ---
 
-## Phase 2 — Payment : alerte de dépassement de caisse
+## Phase 2, Payment : alerte de dépassement de caisse
 
 ### 2.1 Notification du manager au franchissement de `maxCashAmount`
 
 - `CashAnomalyDetectionServiceImpl` détecte déjà `NEAR_MAX_CASH_RECURRENCE` et crée des
-  `CashAnomalyFlag` — il manque la notification proactive
+  `CashAnomalyFlag` : il manque la notification proactive
 - Ajouter, à la création d'un flag de sévérité élevée (ou dépassement effectif de
   `maxCashAmount`), l'envoi d'un email au manager du point de vente
 - Nouveau `CashAlertEmailService` / `CashAlertEmailServiceImpl` (mirroring
@@ -61,7 +61,7 @@ Prochaine migration Flyway : **V127** (dernière existante : `V126__task_parent_
 
 ---
 
-## Phase 3 — Billing : avoir automatique sur annulation
+## Phase 3, Billing : avoir automatique sur annulation
 
 ### 3.1 Politique d'annulation configurable
 
@@ -90,29 +90,29 @@ Prochaine migration Flyway : **V127** (dernière existante : `V126__task_parent_
 
 ---
 
-## Phase 4 — Billing : acompte / caution sur abonnement
+## Phase 4, Billing : acompte / caution sur abonnement
 
 ### 4.1 Configuration du dépôt sur le plan
 
 - Champ `depositAmount` (nullable) sur le plan d'abonnement (`PlanPrice` ou entité plan
-  associée — à confirmer lors de l'implémentation)
+  associée, à confirmer lors de l'implémentation)
 - Migration `V129__subscription_plan_deposit.sql`
 
 ### 4.2 Blocage et restitution du dépôt via `WalletHold`
 
 - À la création de l'abonnement : si `depositAmount > 0`, créer un `WalletHold` sur le
-  wallet du membre (réutilise le mécanisme déjà en place pour les réservations — pas de
+  wallet du membre (réutilise le mécanisme déjà en place pour les réservations, pas de
   nouveau concept à introduire)
 - À la fin du contrat : si aucun impayé, `release` le hold (restitution) ; sinon,
   `capture` partiel/total pour compenser l'impayé puis avoir/facture de régularisation
 
 ---
 
-## Phase 5 — Payment : historique des remboursements partiels
+## Phase 5, Payment : historique des remboursements partiels
 
 ### 5.1 Plafonner et tracer les remboursements cumulés
 
-- `RefundPaymentRequest` accepte déjà un `amount` arbitraire — rien n'empêche
+- `RefundPaymentRequest` accepte déjà un `amount` arbitraire, rien n'empêche
   aujourd'hui de dépasser le montant remboursable
 - Calculer le **montant restant remboursable** = montant de la transaction − somme des
   remboursements déjà effectués (agrégation sur `PaymentTransaction`/allocations liées,
@@ -123,7 +123,7 @@ Prochaine migration Flyway : **V127** (dernière existante : `V126__task_parent_
 
 ---
 
-## Phase 6 — Wallet : recharge automatique (auto-reload)
+## Phase 6, Wallet : recharge automatique (auto-reload)
 
 ### 6.1 Configuration du seuil et du montant de recharge
 
@@ -158,12 +158,12 @@ Prochaine migration Flyway : **V127** (dernière existante : `V126__task_parent_
 
 | Ordre | Phase | Valeur | Effort | Dépendances |
 |---|---|---|---|---|
-| 1 | Phase 1 — Transfert P2P + relevé wallet | Élevée (demande fréquente côté membres) | Moyen | Aucune — s'appuie sur `credit`/`debit` existants |
-| 2 | Phase 2 — Alerte dépassement caisse | Élevée (risque opérationnel) | Faible | `CashAnomalyDetectionServiceImpl` déjà en place |
-| 3 | Phase 5 — Historique remboursements partiels | Moyenne (fiabilisation) | Faible | Aucune |
-| 4 | Phase 3 — Avoir automatique sur annulation | Élevée (réduit la charge manuelle) | Moyen-élevé | Flux d'annulation booking + `createCreditNote` |
-| 5 | Phase 4 — Acompte/caution abonnement | Moyenne (dépend du besoin business) | Moyen | `WalletHold` |
-| 6 | Phase 6 — Recharge automatique wallet | Moyenne (confort client) | Moyen-élevé | PawaPay + nouveau worker |
+| 1 | Phase 1, Transfert P2P + relevé wallet | Élevée (demande fréquente côté membres) | Moyen | Aucune, s'appuie sur `credit`/`debit` existants |
+| 2 | Phase 2, Alerte dépassement caisse | Élevée (risque opérationnel) | Faible | `CashAnomalyDetectionServiceImpl` déjà en place |
+| 3 | Phase 5, Historique remboursements partiels | Moyenne (fiabilisation) | Faible | Aucune |
+| 4 | Phase 3, Avoir automatique sur annulation | Élevée (réduit la charge manuelle) | Moyen-élevé | Flux d'annulation booking + `createCreditNote` |
+| 5 | Phase 4, Acompte/caution abonnement | Moyenne (dépend du besoin business) | Moyen | `WalletHold` |
+| 6 | Phase 6, Recharge automatique wallet | Moyenne (confort client) | Moyen-élevé | PawaPay + nouveau worker |
 
 ---
 

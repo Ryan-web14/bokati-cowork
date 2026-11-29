@@ -1,8 +1,8 @@
-# Billing — Immutabilité fiscale : Guide Frontend
+# Billing, Immutabilité fiscale : Guide Frontend
 
 **Module :** `billing/`  
 **Base URL :** `/sni/api/v1/billing`  
-**Auth :** JWT Bearer — rôle ADMIN ou SUPER_ADMIN requis  
+**Auth :** JWT Bearer, rôle ADMIN ou SUPER_ADMIN requis  
 **Date :** 2026-06-30
 
 ---
@@ -57,7 +57,7 @@ POST /sni/api/v1/billing/invoices/{invoiceNumber}/credit-note
 | `applyImmediately` | `boolean \| null` | `false` | Appliquer l'avoir sur la facture source |
 | `lines` | `array \| null` | `null` | Lignes manuelles (null = ligne auto) |
 
-**Réponse** : `200 BillingDocumentResponse` — le document créé est l'**avoir** (`documentType: CREDIT_NOTE`).
+**Réponse** : `200 BillingDocumentResponse` : le document créé est l'**avoir** (`documentType: CREDIT_NOTE`).
 
 **Cas d'usage typique** (annulation totale d'une facture) :
 ```json
@@ -80,15 +80,15 @@ PATCH /sni/api/v1/billing/credit-notes/{creditNoteNumber}/apply-to/{targetInvoic
 ```
 
 **Paramètres URL :**
-- `creditNoteNumber` — numéro de l'avoir (`CRN-...`)
-- `targetInvoiceNumber` — numéro de la facture cible (`INV-...` ou `PRF-...`)
+- `creditNoteNumber` : numéro de l'avoir (`CRN-...`)
+- `targetInvoiceNumber` : numéro de la facture cible (`INV-...` ou `PRF-...`)
 
 **Prérequis backend (la requête échoue si non respectés) :**
 - L'avoir doit être `VALIDATED` (locked=true)
 - L'avoir ne doit pas encore être `ISSUED` (statut = déjà appliqué)
 - Le client de l'avoir et de la facture cible doit être le même
 
-**Réponse** : `200 BillingDocumentResponse` — l'avoir (statut passe à `ISSUED`).
+**Réponse** : `200 BillingDocumentResponse` : l'avoir (statut passe à `ISSUED`).
 
 ---
 
@@ -111,7 +111,7 @@ POST /sni/api/v1/billing/invoices/{originalInvoiceNumber}/corrective
     {
       "lineType": "SERVICE",
       "itemCode": "DESK-FLEX",
-      "description": "Bureau flexible — TVA corrigée 19.25%",
+      "description": "Bureau flexible, TVA corrigée 19.25%",
       "quantity": 1,
       "unitPrice": 50000,
       "taxable": true,
@@ -138,10 +138,10 @@ DELETE /sni/api/v1/billing/documents/{documentNumber}?reason=Annulation+client
 
 | État du document | Comportement |
 |-----------------|-------------|
-| `locked = false` | Annulation directe (`status → CANCELLED`) — comportement inchangé |
+| `locked = false` | Annulation directe (`status → CANCELLED`), comportement inchangé |
 | `locked = true` | Crée un avoir pour le `balanceDue`, le valide, et l'applique automatiquement. La facture originale reste `VALIDATED` et passe en `PAID`. |
 
-**Depuis le frontend**, il est désormais inutile de vérifier `locked` avant d'appeler ce endpoint — la logique est gérée côté backend.
+**Depuis le frontend**, il est désormais inutile de vérifier `locked` avant d'appeler ce endpoint, la logique est gérée côté backend.
 
 ---
 
@@ -188,7 +188,7 @@ if (doc.originalDocumentNumber) {
 
 ## Clôtures périodiques (lecture seule)
 
-Les clôtures sont calculées automatiquement (daily/monthly/annual) — aucune action frontend requise. Si un futur endpoint de consultation est exposé, les champs disponibles seront :
+Les clôtures sont calculées automatiquement (daily/monthly/annual), aucune action frontend requise. Si un futur endpoint de consultation est exposé, les champs disponibles seront :
 
 | Champ | Description |
 |-------|-------------|
@@ -204,7 +204,7 @@ Les clôtures sont calculées automatiquement (daily/monthly/annual) — aucune 
 
 ---
 
-## Flux complet — Annulation d'une facture validée
+## Flux complet, Annulation d'une facture validée
 
 ```
 Frontend                          Backend
@@ -225,11 +225,11 @@ Afficher le message : "La facture a été annulée via avoir **{creditNoteNumber
 
 ---
 
-## Flux complet — Rectification d'une erreur
+## Flux complet, Rectification d'une erreur
 
 ```
 1. POST /invoices/INV-xxx/corrective  →  REC-xxx (DRAFT)
 2. Afficher REC-xxx pour revue admin
 3. PATCH /documents/REC-xxx/validate  →  REC-xxx (VALIDATED, locked=true)
-4. Afficher "Facture rectificative validée — INV-xxx conservée à titre d'historique"
+4. Afficher "Facture rectificative validée, INV-xxx conservée à titre d'historique"
 ```

@@ -1,4 +1,4 @@
-# Workflow KYC & GED — Documentation technique complète
+# Workflow KYC & GED, Documentation technique complète
 
 > Dernière mise à jour : 2026-06-18
 > Couverture : module `features/document/` + `features/portal/document/` + `features/portal/profile/`
@@ -21,7 +21,7 @@
 
 ## 1. Module GED
 
-### 1.1 Documents — CRUD & stockage
+### 1.1 Documents, CRUD & stockage
 
 Base path : `/sni/api/v1/documents`
 
@@ -43,12 +43,12 @@ Base path : `/sni/api/v1/documents`
 **Comportement de l'upload :**
 
 1. Validation des métadonnées (titre, expiryDate obligatoire selon le type)
-2. Contrôle `multipleAllowed` — refuse un 2e document du même type si interdit (exclut les statuts `REJECTED`, `ARCHIVED`, `SUPERSEDED`, `EXPIRED` du comptage)
+2. Contrôle `multipleAllowed` : refuse un 2e document du même type si interdit (exclut les statuts `REJECTED`, `ARCHIVED`, `SUPERSEDED`, `EXPIRED` du comptage)
 3. Inspection de sécurité synchrone (MIME par magic bytes, checksum SHA-256, scan MZ/ELF)
-4. Stockage (filesystem ou MinIO selon config) — path : `{ownerFolder}/{documentCode}/v{N}/{uuid}.{ext}`
+4. Stockage (filesystem ou MinIO selon config), path : `{ownerFolder}/{documentCode}/v{N}/{uuid}.{ext}`
 5. Création `DocumentVersion` (version courante marquée `current=true`, ancienne version marquée `current=false`)
 6. Si catégorie `KYC` → création automatique d'un `KycDocument` lié au `KycCase` du propriétaire
-7. Synchronisation KYC (`syncFromDocumentUpload`) — recompute automatique du statut du dossier
+7. Synchronisation KYC (`syncFromDocumentUpload`), recompute automatique du statut du dossier
 8. Publication événement outbox `DOCUMENT_UPLOADED`
 
 **Comportement de l'approbation :**
@@ -141,12 +141,12 @@ Base path : `/sni/api/v1/document-requirements`
 **Filtrage contextuel :**
 
 - Par `ownerType` (MEMBER, CUSTOMER, BUSINESS)
-- Par `customerType` (si CUSTOMER) — les exigences avec `customerType=null` s'appliquent à tous les types de clients
-- Par `businessLegalForm` (si BUSINESS) — les exigences avec `businessLegalForm=null` s'appliquent à toutes les formes juridiques
+- Par `customerType` (si CUSTOMER), les exigences avec `customerType=null` s'appliquent à tous les types de clients
+- Par `businessLegalForm` (si BUSINESS), les exigences avec `businessLegalForm=null` s'appliquent à toutes les formes juridiques
 
 Ce filtrage est appliqué dans :
-- `KycAutomationServiceImpl.recomputeCaseState()` — recalcul automatique du statut
-- `KycServiceImpl.assess()`, `toResponse()`, `getMissingRequirements()` — évaluation et affichage
+- `KycAutomationServiceImpl.recomputeCaseState()` : recalcul automatique du statut
+- `KycServiceImpl.assess()`, `toResponse()`, `getMissingRequirements()` : évaluation et affichage
 
 ### 1.4 Signatures
 
@@ -236,7 +236,7 @@ Toutes les opérations requièrent `DOCUMENT:REVIEW`.
 
 ### 1.10 Automatisation du cycle de vie documentaire
 
-**`DocumentLifecycleWorker`** — exécuté toutes les heures :
+**`DocumentLifecycleWorker`** : exécuté toutes les heures :
 - `expireDocuments()` : expire les documents dont `expiryDate < today` (statuts `APPROVED`, `SIGNED`, `PENDING_REVIEW`) → `EXPIRED`
 - `notifyPreExpiry()` : publie `DOCUMENT_EXPIRY_REMINDER` pour les documents expirant dans 30 et 7 jours
 
@@ -244,7 +244,7 @@ Toutes les opérations requièrent `DOCUMENT:REVIEW`.
 
 ## 2. Module KYC
 
-### 2.1 API Admin — Gestion des dossiers
+### 2.1 API Admin, Gestion des dossiers
 
 Base path : `/sni/api/v1/kyc/cases`
 
@@ -272,7 +272,7 @@ Base path : `/sni/api/v1/kyc/cases`
 
 **Dashboard** : totalCases, par statut, SLA (revus sous 24h / dépassant 48h / délai moyen), expirations (7j / 30j / 60j), par ownerType, activité récente.
 
-**SLA** : calculé à la soumission — `+24h` (MEMBER), `+48h` (CUSTOMER), `+72h` (BUSINESS).
+**SLA** : calculé à la soumission, `+24h` (MEMBER), `+48h` (CUSTOMER), `+72h` (BUSINESS).
 
 **KYC Level** : calculé automatiquement (1-4) basé sur les types de documents et le niveau de risque. Niveau 4 si documents SELFIE/LIVENESS/AML ou risque HIGH/VERY_HIGH.
 
@@ -290,7 +290,7 @@ Base path : `/sni/api/v1/kyc/documents`
 | `GET` | `/rejected` | Raccourci : documents rejetés (aliases : `/disapproved`, `/desapproved`) |
 | `GET` | `/{documentCode}/ocr-result` | Résultat OCR d'un document |
 
-Les opérations bulk utilisent `Propagation.NOT_SUPPORTED` pour isoler chaque item — un échec n'annule pas les autres.
+Les opérations bulk utilisent `Propagation.NOT_SUPPORTED` pour isoler chaque item, un échec n'annule pas les autres.
 
 ### 2.3 Règles de cross-validation
 
@@ -310,7 +310,7 @@ Base path : `/sni/api/v1/kyc/cross-validation-rules`
 
 **Comportement** : à l'approbation d'un dossier KYC, `validateCrossDocumentRules()` compare les valeurs OCR extraites entre les deux types de documents. Si `blocking=true` et les valeurs divergent → `BadRequestException`, l'approbation est refusée.
 
-### 2.4 OCR — Extraction automatique
+### 2.4 OCR, Extraction automatique
 
 **Service** : `TesseractKycOcrService` (Tess4J, langues `fra+eng`)
 
@@ -343,18 +343,18 @@ Base path : `/sni/api/v1/client/documents/kyc`
 
 | Méthode | Endpoint | Content-Type | Description |
 |---------|----------|-------------|-------------|
-| `GET` | `/` | — | Mon dossier KYC (statut, documents, requirements, completion) |
-| `GET` | `/requirements` | — | Exigences documentaires pour mon profil |
-| `GET` | `/completion` | — | Taux de complétion détaillé |
-| `GET` | `/documents` | — | Mes documents KYC |
+| `GET` | `/` | | Mon dossier KYC (statut, documents, requirements, completion) |
+| `GET` | `/requirements` | | Exigences documentaires pour mon profil |
+| `GET` | `/completion` | | Taux de complétion détaillé |
+| `GET` | `/documents` | | Mes documents KYC |
 | `POST` | `/documents` | `multipart/form-data` | Uploader un document |
 | `POST` | `/documents` | `application/json` | → 400 avec message explicite |
-| `GET` | `/documents/{id}` | — | Détail d'un document |
-| `GET` | `/documents/{id}/download` | — | Télécharger |
+| `GET` | `/documents/{id}` | | Détail d'un document |
+| `GET` | `/documents/{id}/download` | | Télécharger |
 | `PUT` | `/documents/{id}` | `multipart/form-data` | Re-soumettre un document rejeté |
 | `PUT` | `/documents/{id}` | `application/json` | → 400 avec message explicite |
-| `DELETE` | `/documents/{id}` | — | Supprimer un document PENDING |
-| `POST` | `/submit` | — | Soumettre le dossier pour revue |
+| `DELETE` | `/documents/{id}` | | Supprimer un document PENDING |
+| `POST` | `/submit` | | Soumettre le dossier pour revue |
 
 **Validations côté portail :**
 
@@ -401,16 +401,16 @@ Retourne l'état de progression du compte pour piloter l'affichage frontend (auc
 
 ### 3.3 Guard d'onboarding
 
-`ClientOnboardingGuard` (HandlerInterceptor) — intercepte toutes les requêtes du portail client :
+`ClientOnboardingGuard` (HandlerInterceptor), intercepte toutes les requêtes du portail client :
 
 | Condition | Réponse | Code |
 |-----------|---------|------|
 | Email non vérifié (`isAccountLocked=true`) | 403 | `EMAIL_NOT_VERIFIED` |
 | KYC non approuvé ET hors période de grâce | 403 | `KYC_REQUIRED` |
 | Endpoint `/me/onboarding-status` | Toujours autorisé | Whitelisté |
-| Sinon | Laisse passer | — |
+| Sinon | Laisse passer | |
 
-**Période de grâce** : `member.kycGracePeriodEndAt` — durée configurable (défaut 7 jours), permet l'accès au portail pendant le processus KYC.
+**Période de grâce** : `member.kycGracePeriodEndAt` : durée configurable (défaut 7 jours), permet l'accès au portail pendant le processus KYC.
 
 ---
 
@@ -487,7 +487,7 @@ PENDING ──→ SIGNED    (signé avec données)
 
 ## 5. Automatisation & workers
 
-### 5.1 Workers KYC — `KycAutomationWorker`
+### 5.1 Workers KYC, `KycAutomationWorker`
 
 | Job | Schedule | Description |
 |-----|----------|-------------|
@@ -495,7 +495,7 @@ PENDING ──→ SIGNED    (signé avec données)
 | `remindIncompleteKycCases` | Quotidien 9h | Relance les dossiers `IN_PROGRESS` / `PENDING_CORRECTION`. Max 3 relances à J+3, J+7, J+14 (configurable). |
 | `autoApproveEligibleDocuments` | Quotidien 8h | Approuve automatiquement les documents dont le type a `autoApproveAfterDays` défini et le délai écoulé. |
 
-### 5.2 Synchronisation bidirectionnelle — `KycAutomationServiceImpl`
+### 5.2 Synchronisation bidirectionnelle, `KycAutomationServiceImpl`
 
 | Méthode | Déclencheur | Effet |
 |---------|-------------|-------|
@@ -505,7 +505,7 @@ PENDING ──→ SIGNED    (signé avec données)
 | `syncFromDocumentReview(document)` | Chaque revue de document | Attache au case, recompute le statut |
 | `recomputeCaseState(kycCase)` | Automatique | Recalcule le statut, synchronise le propriétaire |
 
-Le filtrage des exigences documentaires tient compte du `customerType` (CUSTOMER) et du `businessLegalForm` (BUSINESS) — résolu dynamiquement via `BusinessService`.
+Le filtrage des exigences documentaires tient compte du `customerType` (CUSTOMER) et du `businessLegalForm` (BUSINESS), résolu dynamiquement via `BusinessService`.
 
 ### 5.3 Workers documentaires
 
@@ -514,17 +514,17 @@ Le filtrage des exigences documentaires tient compte du `customerType` (CUSTOMER
 | `DocumentLifecycleWorker` | Toutes les heures | Expire les documents périmés, envoie des rappels pré-expiration (30j, 7j) |
 | `DocumentRetentionWorker` | Quotidien 02:30 UTC | Applique les politiques de rétention (`ARCHIVE` ou `PURGE_FLAG`) |
 
-### 5.4 Notifications — pattern Outbox
+### 5.4 Notifications, pattern Outbox
 
-**Processeur** : `KycOutboxEventProcessor` — traite les événements et envoie des emails via Thymeleaf.
+**Processeur** : `KycOutboxEventProcessor` : traite les événements et envoie des emails via Thymeleaf.
 
 **Templates email** :
-- `kyc-event.html` — notification générique (création, soumission, approbation, rejet, assignation)
-- `kyc-expiry-reminder.html` — avertissement d'expiration
+- `kyc-event.html` : notification générique (création, soumission, approbation, rejet, assignation)
+- `kyc-expiry-reminder.html` : avertissement d'expiration
 
 **Événements publiés** : `KYC_CASE_CREATED`, `KYC_CASE_SUBMITTED`, `KYC_CASE_APPROVED`, `KYC_CASE_REJECTED`, `KYC_CASE_ASSIGNED`, `KYC_CASE_NOTE_ADDED`, `KYC_CASE_AUTO_CREATED`, `KYC_CASE_AUTO_STATUS_SYNC`, `KYC_RISK_LEVEL_UPDATED`, `KYC_RENEWAL_REQUIRED`, `KYC_INCOMPLETE_REMINDER`, `KYC_DOCUMENT_EXPIRY_REMINDER`, `KYC_DOCUMENT_EXPIRED`.
 
-### 5.5 Configuration — `KycAutomationProperties`
+### 5.5 Configuration, `KycAutomationProperties`
 
 ```yaml
 app.kyc:
@@ -565,10 +565,10 @@ Un utilisateur avec `DOCUMENT_REVIEW` (global) peut agir sur **toutes** les spac
 
 | Contrôle | Détail |
 |----------|--------|
-| **Détection MIME** | Par magic bytes (PDF: `%PDF`, JPEG: `0xFF 0xD8 0xFF`, PNG: `0x89PNG`, WEBP: `RIFF...WEBP`) — ne fait pas confiance au header client |
-| **Checksum SHA-256** | Calculé et stocké pour chaque version — détection de doublons et de falsification |
+| **Détection MIME** | Par magic bytes (PDF: `%PDF`, JPEG: `0xFF 0xD8 0xFF`, PNG: `0x89PNG`, WEBP: `RIFF...WEBP`), ne fait pas confiance au header client |
+| **Checksum SHA-256** | Calculé et stocké pour chaque version, détection de doublons et de falsification |
 | **Scan antivirus** | Détection des headers `MZ` (exécutables Windows) et `ELF` (exécutables Linux) |
-| **Stockage** | Filesystem local (dev) ou MinIO/S3 (prod) — configurable via `app.document.storage.provider` |
+| **Stockage** | Filesystem local (dev) ou MinIO/S3 (prod), configurable via `app.document.storage.provider` |
 
 ### 6.3 Gestion des erreurs Content-Type
 
@@ -611,7 +611,7 @@ Les endpoints d'upload du portail client ont des fallbacks explicites pour `appl
 
 ## 8. Workflows détaillés
 
-### 8.1 Onboarding Member — KYC complet
+### 8.1 Onboarding Member, KYC complet
 
 ```
  1. Création du member → statut PENDING
@@ -688,14 +688,14 @@ Les endpoints d'upload du portail client ont des fallbacks explicites pour `appl
 
 ## 9. Recommandations
 
-### 9.1 Priorité haute — Correctifs fonctionnels
+### 9.1 Priorité haute, Correctifs fonctionnels
 
 | # | Problème | Impact | Effort |
 |---|----------|--------|--------|
-| 1 | **Antivirus basique** : seule la détection de signatures `MZ`/`ELF` est en place. Pas de scan ClamAV ni de pipeline de quarantaine malgré les statuts prévus (`PENDING_SCAN`, `QUARANTINED`). | Ne résisterait pas à un audit de sécurité. | Moyen — intégrer ClamAV via socket ou REST, activer le pipeline asynchrone. |
-| 2 | ~~**OCR incomplet**~~ | ~~Résolu — les 6 champs sont maintenant extraits avec un score de confiance réel.~~ | ~~Fait.~~ |
+| 1 | **Antivirus basique** : seule la détection de signatures `MZ`/`ELF` est en place. Pas de scan ClamAV ni de pipeline de quarantaine malgré les statuts prévus (`PENDING_SCAN`, `QUARANTINED`). | Ne résisterait pas à un audit de sécurité. | Moyen, intégrer ClamAV via socket ou REST, activer le pipeline asynchrone. |
+| 2 | ~~**OCR incomplet**~~ | ~~Résolu, les 6 champs sont maintenant extraits avec un score de confiance réel.~~ | ~~Fait.~~ |
 
-### 9.2 Priorité moyenne — Améliorations de workflow
+### 9.2 Priorité moyenne, Améliorations de workflow
 
 | # | Amélioration | Bénéfice |
 |---|-------------|----------|
@@ -704,14 +704,14 @@ Les endpoints d'upload du portail client ont des fallbacks explicites pour `appl
 | 5 | **Événement `KYC_CASE_REOPENED`** distinct de `AUTO_STATUS_SYNC` : quand un dossier `APPROVED` repasse en `IN_PROGRESS` (nouveau document uploadé après approbation), l'événement générique ne permet pas de distinguer une réouverture. | Alerte compliance spécifique. |
 | 6 | **Motifs de rejet détaillés côté portail** : le frontend reçoit `decisionComment` au niveau du dossier mais pas les motifs de rejet par document (`rejectionReasonCode`, `rejectionReasonDetail`). | L'utilisateur voit « rejeté » sans savoir quoi corriger exactement. |
 
-### 9.3 Priorité basse — Évolutions fonctionnelles
+### 9.3 Priorité basse, Évolutions fonctionnelles
 
 | # | Fonctionnalité | Description |
 |---|---------------|-------------|
 | 7 | **KYC différencié par plan d'abonnement** | `kycLevel` existe sur KycCase mais n'est pas contrôlé à l'activation. Un champ `requiredKycLevel` sur `Plan` bloquerait les souscriptions premium sans KYC suffisant. |
 | 8 | **Screening PEP/Sanctions (AML)** | Intégration d'un service tiers pour vérifier les noms contre les listes de sanctions. |
 | 9 | **Vérification RCCM/NIU Congo** | Validation automatique des identifiants d'entreprise via un service externe. |
-| 10 | **Webhooks KYC** | Publication d'événements vers un CRM/ERP externe. Le pattern Outbox est déjà en place — il suffirait d'ajouter un processeur webhook. |
+| 10 | **Webhooks KYC** | Publication d'événements vers un CRM/ERP externe. Le pattern Outbox est déjà en place, il suffirait d'ajouter un processeur webhook. |
 
 ### 9.4 Dette technique
 

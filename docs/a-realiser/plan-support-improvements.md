@@ -1,7 +1,7 @@
-# Plan d'amélioration — Module Support
+# Plan d'amélioration, Module Support
 
 > Dernière mise à jour : 2026-06-07  
-> Statut : proposition fonctionnelle et technique — à implémenter par phases
+> Statut : proposition fonctionnelle et technique, à implémenter par phases
 
 ---
 
@@ -329,7 +329,7 @@ Nouveaux indicateurs :
 
 ## 5. Plan d'implémentation par phases
 
-## Phase 1 — Complétude API et pièces jointes
+## Phase 1, Complétude API et pièces jointes
 
 **Objectif :** combler le manque fonctionnel le plus visible.
 
@@ -353,7 +353,7 @@ Priorité : haute.
 
 ---
 
-## Phase 2 — Filtres enrichis et tags
+## Phase 2, Filtres enrichis et tags
 
 **Objectif :** améliorer recherche, triage et reporting.
 
@@ -375,7 +375,7 @@ Priorité : haute.
 
 ---
 
-## Phase 3 — Routage automatique
+## Phase 3, Routage automatique
 
 **Objectif :** réduire le tri manuel.
 
@@ -396,7 +396,7 @@ Priorité : haute.
 
 ---
 
-## Phase 4 — Escalade avancée et SLA renforcé
+## Phase 4, Escalade avancée et SLA renforcé
 
 **Objectif :** mieux gérer les retards et tickets critiques.
 
@@ -417,7 +417,7 @@ Priorité : moyenne à haute.
 
 ---
 
-## Phase 5 — Timeline / audit métier
+## Phase 5, Timeline / audit métier
 
 **Objectif :** rendre chaque action traçable.
 
@@ -438,7 +438,7 @@ Priorité : moyenne.
 
 ---
 
-## Phase 6 — Intégration Support → Task
+## Phase 6, Intégration Support → Task
 
 **Objectif :** transformer certains tickets en actions opérationnelles.
 
@@ -459,7 +459,7 @@ Priorité : moyenne.
 
 ---
 
-## Phase 7 — Knowledge Base
+## Phase 7, Knowledge Base
 
 **Objectif :** réduire le volume de tickets répétitifs.
 
@@ -480,7 +480,7 @@ Priorité : moyenne.
 
 ---
 
-## Phase 8 — Client 360 et intégrations CRM/Billing/Booking
+## Phase 8, Client 360 et intégrations CRM/Billing/Booking
 
 **Objectif :** connecter le support aux autres modules métier.
 
@@ -499,7 +499,7 @@ Priorité : moyenne.
 
 ---
 
-## Phase 9 — Fusion et doublons
+## Phase 9, Fusion et doublons
 
 **Objectif :** éviter les tickets redondants.
 
@@ -520,7 +520,7 @@ Priorité : basse à moyenne.
 
 ---
 
-## Phase 10 — Analytics avancés et exports
+## Phase 10, Analytics avancés et exports
 
 **Objectif :** donner une vraie vision pilotage support.
 
@@ -573,7 +573,7 @@ Priorité : basse à moyenne.
 
 ## 8. Prochaine étape recommandée
 
-Commencer par la **Phase 1 — Pièces jointes** :
+Commencer par la **Phase 1, Pièces jointes** :
 - le modèle existe déjà ;
 - l'impact est limité au module support ;
 - le frontend gagne immédiatement une fonctionnalité attendue ;

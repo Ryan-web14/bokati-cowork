@@ -1,4 +1,4 @@
-# Client Portal Module — Spécification & Plan d'implémentation
+# Client Portal Module, Spécification & Plan d'implémentation
 
 **Date :** 2026-06-14  
 **Branche :** `feature/client-portal`  
@@ -13,8 +13,8 @@
 3. [Authentification & Onboarding](#3-authentification--onboarding)
 4. [Architecture du Module](#4-architecture-du-module)
 5. [Sécurité](#5-sécurité)
-6. [Endpoints — Portal Client](#6-endpoints--portal-client)
-7. [Endpoints — KYC Client](#7-endpoints--kyc-client)
+6. [Endpoints, Portal Client](#6-endpoints--portal-client)
+7. [Endpoints, KYC Client](#7-endpoints--kyc-client)
 8. [Espace Support](#8-espace-support)
 9. [Best Practices Backend](#9-best-practices-backend)
 10. [DTOs principaux](#10-dtos-principaux)
@@ -28,8 +28,8 @@
 
 L'ensemble du backend actuel est orienté administration : toutes les routes `/sni/api/v1/**` (sauf `/public/**`) passent par `AdminApiAuthorizationManager` et exigent un rôle admin. Seuls deux débuts de surface client existent :
 
-- `ClientBookingController` — uniquement `POST /` (création)
-- `ClientSupportController` — complet (tickets, messages, pièces jointes)
+- `ClientBookingController` : uniquement `POST /` (création)
+- `ClientSupportController` : complet (tickets, messages, pièces jointes)
 
 L'objectif est de créer un **module portal client autonome** exposant une surface cohérente et sécurisée pour les **membres** (utilisateurs finaux du coworking), sans dupliquer la logique métier des services existants.
 
@@ -75,7 +75,7 @@ L'objectif est de créer un **module portal client autonome** exposant une surfa
 
 ### 3.2 Flows d'inscription
 
-#### Flow A — Auto-inscription (Self-Registration)
+#### Flow A, Auto-inscription (Self-Registration)
 
 ```
 Client                          Backend                         Email
@@ -104,7 +104,7 @@ Client                          Backend                         Email
 ```
 
 **Endpoint :** `POST /sni/api/v1/auth/register`  
-**Statut :** À créer (actuellement `POST /members` — exposé admin)  
+**Statut :** À créer (actuellement `POST /members` : exposé admin)  
 **Body :**
 ```json
 {
@@ -121,7 +121,7 @@ Client                          Backend                         Email
 
 ---
 
-#### Flow B — Invitation par l'admin
+#### Flow B, Invitation par l'admin
 
 ```
 Admin                           Backend                         Client / Email
@@ -146,7 +146,7 @@ Admin                           Backend                         Client / Email
 
 ---
 
-#### Flow C — Onboarding progressif (Profile Completion)
+#### Flow C, Onboarding progressif (Profile Completion)
 
 Après inscription, l'accès au portal est accordé mais certaines fonctionnalités sont bloquées jusqu'à complétion du profil/KYC.
 
@@ -178,7 +178,7 @@ KYC_APPROVED    → admin approuve                    Toutes fonctionnalités
 
 ### 3.3 Méthodes de connexion
 
-#### Méthode 1 — Email / Mot de passe *(existant)*
+#### Méthode 1, Email / Mot de passe *(existant)*
 
 ```
 POST /sni/api/v1/auth/login
@@ -194,18 +194,18 @@ Comportement :
 
 ---
 
-#### Méthode 2 — OTT / Magic Code *(existant)*
+#### Méthode 2, OTT / Magic Code *(existant)*
 
 Connexion sans mot de passe via code à 6 chiffres envoyé par email.
 
 ```
-Étape 1 — Demander un code :
+Étape 1, Demander un code :
 POST /sni/api/v1/auth/ott/request
 Body: { email }
 Response: { verificationToken (JWT 15 min), message }
 → Email envoyé avec le code 6 chiffres
 
-Étape 2 — Valider le code :
+Étape 2, Valider le code :
 POST /sni/api/v1/auth/ott/validate
 Body: { ottToken: "123456", verificationToken: "jwt..." }
 Response: { accessToken, refreshToken }
@@ -218,16 +218,16 @@ Limitations :
 
 ---
 
-#### Méthode 3 — OAuth2 / Google *(à concevoir)*
+#### Méthode 3, OAuth2 / Google *(à concevoir)*
 
 Connexion via compte Google. Nécessite Spring Security OAuth2 + Google Cloud credentials.
 
 ```
-Étape 1 — Initiation :
+Étape 1, Initiation :
 GET /sni/api/v1/auth/oauth2/google
 → Redirect vers consent screen Google
 
-Étape 2 — Callback automatique :
+Étape 2, Callback automatique :
 GET /sni/api/v1/auth/oauth2/callback/google?code=xxx&state=yyy
 → Backend échange le code contre un token Google
 → Récupère email, prénom, nom, avatar depuis Google profile
@@ -265,12 +265,12 @@ spring:
 
 ---
 
-#### Méthode 4 — Refresh Token *(existant)*
+#### Méthode 4, Refresh Token *(existant)*
 
 ```
 POST /sni/api/v1/auth/refresh
 Body: { refreshToken }
-Response: { accessToken (nouveau), refreshToken (nouveau — rotation) }
+Response: { accessToken (nouveau), refreshToken (nouveau, rotation) }
 ```
 
 Le token précédent est révoqué à chaque refresh (rotation).
@@ -315,13 +315,13 @@ Body: { ottToken, verificationToken }
 #### Flow actuel (existant)
 
 ```
-Étape 1 — Demander la réinitialisation :
+Étape 1, Demander la réinitialisation :
 POST /sni/api/v1/auth/password-reset/request
 Body: { email }
 → Génère UUID token (24h d'expiration)
 → Email avec lien de réinitialisation envoyé
 
-Étape 2 — Confirmer le nouveau mot de passe :
+Étape 2, Confirmer le nouveau mot de passe :
 POST /sni/api/v1/auth/password-reset/confirm
 Body: { token: "uuid...", newPassword: "..." }
 → Valide le token (non utilisé, non expiré)
@@ -330,7 +330,7 @@ Body: { token: "uuid...", newPassword: "..." }
 → Email de confirmation envoyé
 ```
 
-#### Ajout recommandé — Unlock account via OTT
+#### Ajout recommandé, Unlock account via OTT
 
 ```
 POST /sni/api/v1/auth/unlock-account
@@ -348,7 +348,7 @@ Body: { ottToken, verificationToken }
 
 ---
 
-### 3.6 Endpoints Auth — Récapitulatif complet
+### 3.6 Endpoints Auth, Récapitulatif complet
 
 | Méthode | Endpoint | Auth | Description |
 |---------|----------|------|-------------|
@@ -460,9 +460,9 @@ security/authorization/ClientPortalAuthorizationManager.java
 Règles :
 - Route matchée : `/sni/api/v1/client/**`
 - Condition : `ROLE_MEMBER` **ET** `member.portalAccess = true`
-- Pas de permissions granulaires — enforcement dans les services via `ClientContextService`
+- Pas de permissions granulaires, enforcement dans les services via `ClientContextService`
 
-### 5.3 SecurityConfig — ajout
+### 5.3 SecurityConfig, ajout
 
 ```java
 .requestMatchers("/sni/api/v1/client/**")
@@ -493,9 +493,9 @@ public class ClientContextService {
 
 ---
 
-## 6. Endpoints — Portal Client
+## 6. Endpoints, Portal Client
 
-### 6.1 Profil — `/client/me`
+### 6.1 Profil, `/client/me`
 
 | Méthode | Endpoint | Description | Délègue à |
 |---------|----------|-------------|-----------|
@@ -510,7 +510,7 @@ public class ClientContextService {
 
 ---
 
-### 6.2 Réservations — `/client/bookings`
+### 6.2 Réservations, `/client/bookings`
 
 | Méthode | Endpoint | Description | Délègue à |
 |---------|----------|-------------|-----------|
@@ -525,7 +525,7 @@ public class ClientContextService {
 
 ---
 
-### 6.3 Espaces Réservables — `/client/resources`
+### 6.3 Espaces Réservables, `/client/resources`
 
 | Méthode | Endpoint | Description | Délègue à |
 |---------|----------|-------------|-----------|
@@ -538,7 +538,7 @@ public class ClientContextService {
 
 ---
 
-### 6.4 Espace Facture — `/client/billing`
+### 6.4 Espace Facture, `/client/billing`
 
 #### Documents
 
@@ -569,7 +569,7 @@ public class ClientContextService {
 
 ---
 
-### 6.5 Wallet — `/client/wallet`
+### 6.5 Wallet, `/client/wallet`
 
 | Méthode | Endpoint | Description | Délègue à |
 |---------|----------|-------------|-----------|
@@ -579,7 +579,7 @@ public class ClientContextService {
 
 ---
 
-### 6.6 Suivi Abonnement — `/client/subscriptions`
+### 6.6 Suivi Abonnement, `/client/subscriptions`
 
 | Méthode | Endpoint | Description | Délègue à |
 |---------|----------|-------------|-----------|
@@ -594,7 +594,7 @@ public class ClientContextService {
 
 ---
 
-### 6.7 Notifications — `/client/notifications`
+### 6.7 Notifications, `/client/notifications`
 
 | Méthode | Endpoint | Description |
 |---------|----------|-------------|
@@ -608,7 +608,7 @@ public class ClientContextService {
 
 ---
 
-### 6.8 Paramètres — `/client/settings`
+### 6.8 Paramètres, `/client/settings`
 
 | Méthode | Endpoint | Description |
 |---------|----------|-------------|
@@ -620,7 +620,7 @@ public class ClientContextService {
 
 ---
 
-### 6.9 Support — `/client/support` *(existant — `ClientSupportController`)*
+### 6.9 Support, `/client/support` *(existant, `ClientSupportController`)*
 
 #### Tickets
 
@@ -683,7 +683,7 @@ public class ClientContextService {
 - Taille max : 20 Mo par fichier, 50 Mo total par ticket
 - Max 5 pièces jointes par ticket
 
-#### Base de connaissances — `/client/support/knowledge`
+#### Base de connaissances, `/client/support/knowledge`
 
 | Méthode | Endpoint | Description | Délègue à |
 |---------|----------|-------------|-----------|
@@ -725,7 +725,7 @@ RESOLVED
 
 ---
 
-## 7. Endpoints — KYC Client
+## 7. Endpoints, KYC Client
 
 Le KYC est actuellement géré côté admin. Le client a besoin d'une surface pour soumettre et suivre ses documents.
 
@@ -800,14 +800,14 @@ Membre                          Backend                         Admin
 
 ---
 
-### 7.3 Upload de documents — Détail
+### 7.3 Upload de documents, Détail
 
 **Endpoint :** `POST /client/documents/kyc/documents`  
 **Content-Type :** `multipart/form-data`
 
 ```
 Champs form-data :
-  file           : fichier (PDF, JPG, PNG — max 10 Mo)
+  file           : fichier (PDF, JPG, PNG, max 10 Mo)
   documentType   : string (voir types ci-dessous)
   documentNumber : string (optionnel selon type)
   issueDate      : date ISO (optionnel)
@@ -906,7 +906,7 @@ Endpoints concernés :
 
 ---
 
-### 9.5 Pagination — Standard
+### 9.5 Pagination, Standard
 
 Toutes les listes suivent `PaginatedResponse<T>` existant.
 
@@ -946,7 +946,7 @@ Toutes les listes suivent `PaginatedResponse<T>` existant.
 
 ---
 
-### 9.7 Onboarding Progress — Middleware
+### 9.7 Onboarding Progress, Middleware
 
 Créer un `ClientOnboardingGuard` (AOP ou intercepteur) qui vérifie avant certaines actions si le membre peut les effectuer :
 
@@ -990,10 +990,10 @@ Validation à appliquer sur POST /client/documents/kyc/documents :
 ### 9.9 Sessions et traçabilité
 
 Enrichir le `RefreshToken` avec :
-- `userAgent` — navigateur/app
-- `ipAddress` — IP de connexion
-- `deviceName` — label optionnel
-- `lastUsedAt` — dernière utilisation
+- `userAgent` : navigateur/app
+- `ipAddress` : IP de connexion
+- `deviceName` : label optionnel
+- `lastUsedAt` : dernière utilisation
 
 Exposé via `GET /client/settings/sessions` pour que le membre voit et révoque ses sessions.
 
@@ -1202,7 +1202,7 @@ Exposé via `GET /client/settings/sessions` pour que le membre voit et révoque 
 
 ## 11. Phases d'implémentation
 
-### Phase 1 — Fondation sécurité *(débloquer tout le reste)*
+### Phase 1, Fondation sécurité *(débloquer tout le reste)*
 
 - [ ] Ajouter `ROLE_MEMBER` dans `Role.java`
 - [ ] Créer `ClientPortalAuthorizationManager`
@@ -1210,7 +1210,7 @@ Exposé via `GET /client/settings/sessions` pour que le membre voit et révoque 
 - [ ] Créer `ClientContextService`
 - [ ] Tests : accès refusé sans `ROLE_MEMBER`, accès refusé si `portalAccess = false`
 
-### Phase 2 — Auth & Onboarding
+### Phase 2, Auth & Onboarding
 
 - [ ] `POST /auth/register` (endpoint public d'auto-inscription)
 - [ ] `POST /auth/email/verify/resend`
@@ -1220,13 +1220,13 @@ Exposé via `GET /client/settings/sessions` pour que le membre voit et révoque 
 - [ ] `ClientOnboardingGuard` (intercepteur pour bloquer selon état KYC)
 - [ ] Enrichir `RefreshToken` avec `userAgent`, `ipAddress`, `lastUsedAt`
 
-### Phase 3 — Profil
+### Phase 3, Profil
 
 - [ ] `ClientProfileController`
 - [ ] `ClientProfileService`
 - [ ] DTOs : `ClientProfileResponse`, `UpdateClientProfileRequest`
 
-### Phase 4 — KYC Client
+### Phase 4, KYC Client
 
 - [ ] `ClientKycController`
 - [ ] `ClientKycService` (wraps `KycCaseService`, `KycDocumentService`)
@@ -1235,34 +1235,34 @@ Exposé via `GET /client/settings/sessions` pour que le membre voit et révoque 
 - [ ] `POST /client/documents/kyc/submit`
 - [ ] DTOs : `ClientKycStatusResponse`, `KycDocumentUploadRequest`
 
-### Phase 5 — Réservations + Espaces Réservables
+### Phase 5, Réservations + Espaces Réservables
 
 - [ ] `ClientBookingController` (remplace et étend l'existant)
 - [ ] `ClientBookingService`
 - [ ] `ClientResourceController` + `ClientResourceService`
 
-### Phase 6 — Espace Facture
+### Phase 6, Espace Facture
 
 - [ ] `ClientBillingController`
 - [ ] `ClientBillingService`
 - [ ] `ClientBillingSummaryResponse` (agrégation dépenses)
 
-### Phase 7 — Wallet
+### Phase 7, Wallet
 
 - [ ] `ClientWalletController`
 - [ ] `ClientWalletService`
 
-### Phase 8 — Contrats
+### Phase 8, Contrats
 
 - [ ] `ClientContractController`
 - [ ] `ClientContractService`
 
-### Phase 9 — Suivi Abonnement
+### Phase 9, Suivi Abonnement
 
 - [ ] `ClientSubscriptionController`
 - [ ] `ClientSubscriptionService`
 
-### Phase 10 — Support *(raffiner l'existant `ClientSupportController`)*
+### Phase 10, Support *(raffiner l'existant `ClientSupportController`)*
 
 - [ ] Vérifier et aligner `ClientSupportController` avec la spec (catégories, filtres, CSAT)
 - [ ] `ClientSupportService` (facade, scoped sur `memberCode`)
@@ -1272,13 +1272,13 @@ Exposé via `GET /client/settings/sessions` pour que le membre voit et révoque 
 - [ ] Réouverture ticket dans les 48h après résolution
 - [ ] DTOs : `ClientSupportTicketResponse`, `ClientSupportTicketSummaryResponse`, `KnowledgeArticleResponse`
 
-### Phase 11 — Notifications + Paramètres + Sessions
+### Phase 11, Notifications + Paramètres + Sessions
 
 - [ ] `ClientNotificationController` + service
 - [ ] `ClientSettingsController` + service
 - [ ] `GET /client/settings/sessions` (depuis RefreshToken enrichi)
 
-### Phase 12 — OAuth2 Google *(optionnel, phase ultérieure)*
+### Phase 12, OAuth2 Google *(optionnel, phase ultérieure)*
 
 - [ ] Ajouter dépendance `spring-boot-starter-oauth2-client`
 - [ ] `OAuth2MemberProvisioningService`
@@ -1303,13 +1303,13 @@ Exposé via `GET /client/settings/sessions` pour que le membre voit et révoque 
 ## 13. Points d'attention
 
 ### Isolation des données
-Chaque service portal commence par `clientContextService.getCustomerCode()`. Aucun endpoint client n'accepte de `customerId` en paramètre d'URL — le contexte est toujours résolu depuis le JWT.
+Chaque service portal commence par `clientContextService.getCustomerCode()`. Aucun endpoint client n'accepte de `customerId` en paramètre d'URL, le contexte est toujours résolu depuis le JWT.
 
 ### portalAccess
 Un membre peut avoir `portalAccess = false`. Le `ClientPortalAuthorizationManager` rejette avec `403 PORTAL_ACCESS_DISABLED` avant même d'atteindre le controller.
 
 ### Email non vérifié
-Après inscription, l'access token n'est pas retourné immédiatement — seulement après validation de l'OTT. Cela garantit que l'email est valide avant le premier accès.
+Après inscription, l'access token n'est pas retourné immédiatement, seulement après validation de l'OTT. Cela garantit que l'email est valide avant le premier accès.
 
 ### Compatibilité services existants
 Les services admin restent inchangés. Les services portal sont des facades légères qui appellent les mêmes services avec les bons filtres. Aucune modification des services existants.
@@ -1320,7 +1320,7 @@ Les paiements (topup wallet, billing) délèguent au flow PawaPay existant (COG 
 ### Uploads KYC et support
 Ne jamais stocker les fichiers dans le dossier `resources/` du projet. Utiliser un chemin externe configuré dans `application.yml` (`document.storage.path`). Les URLs de téléchargement doivent être signées et temporaires. La même règle s'applique aux pièces jointes de tickets support.
 
-### Support — `ClientSupportController` existant
+### Support, `ClientSupportController` existant
 Le controller existe déjà sous `/sni/api/v1/client/support/tickets`. À la Phase 10, valider qu'il est bien sécurisé par `ClientPortalAuthorizationManager` (et non par une règle admin), qu'il filtre sur le `memberCode` authentifié, et qu'il expose les bonnes catégories. Le `ClientKnowledgeArticleController` existant est à intégrer sous `/client/support/knowledge` pour homogénéiser le préfixe.
 
 ### Auto-close tickets

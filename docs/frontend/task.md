@@ -1,7 +1,7 @@
-# Task Management — Documentation consolidée Frontend
+# Task Management, Documentation consolidée Frontend
 
 > Dernière mise à jour : 2026-06-07
-> Statut : ✅ Backend complet et production-ready — document frontend unique pour le module Task. Il remplace l'ancien document séparé `task-kanban-board.md`.
+> Statut : ✅ Backend complet et production-ready, document frontend unique pour le module Task. Il remplace l'ancien document séparé `task-kanban-board.md`.
 
 ---
 
@@ -40,7 +40,7 @@ Les tâches peuvent être créées manuellement ou automatiquement :
 | `status` | `TaskStatus` | Cycle de vie (voir §3) |
 | `priority` | `TaskPriority` | Défaut `MEDIUM` si non fourni à la création |
 | `dueAt` | Instant | Date limite (échéance) |
-| `sourceType` / `sourceCode` | String | Origine de la tâche (ex. `CRM_LEAD` / `LDN-...`, `BOOKING` / `BKG-...`) — permet de naviguer vers l'entité d'origine |
+| `sourceType` / `sourceCode` | String | Origine de la tâche (ex. `CRM_LEAD` / `LDN-...`, `BOOKING` / `BKG-...`), permet de naviguer vers l'entité d'origine |
 | `recurrence` | `TaskRecurrence` | Défaut `NONE` si non fourni |
 | `parentTaskId` | Long | `null` sur une tâche originale ; renseigné sur une occurrence générée par récurrence |
 | `completedAt` | Instant | Renseigné automatiquement quand `status = COMPLETED` ; effacé dès qu'on repasse à un autre statut |
@@ -99,7 +99,7 @@ OPEN → IN_PROGRESS → COMPLETED
 - **Récurrence** : lors de la première complétion d'une tâche `DAILY`, `WEEKLY` ou `MONTHLY`, le backend crée immédiatement la prochaine occurrence en `OPEN`. La nouvelle tâche reprend titre, description, assignation, priorité, source, récurrence et checklist réinitialisée non cochée ; son `dueAt` est avancé de 1 jour / 1 semaine / 1 mois et son `parentTaskId` pointe vers la tâche complétée.
 - **Annulation** : possible depuis n'importe quel statut actif via `PATCH /{id}/status` avec `{ "status": "CANCELLED" }`.
 - **Archivage** : `PATCH /{id}/archive` force `status = ARCHIVED`. Les tâches archivées sont exclues de `/tasks` quand aucun filtre `status` n'est fourni, et exclues du Kanban. Pour les retrouver : `GET /tasks?status=ARCHIVED`.
-- Aucune validation serveur de transitions strictes (toutes les combinaisons `status` sont acceptées par `/status`) — le diagramme ci-dessus représente le flux **recommandé côté UI**.
+- Aucune validation serveur de transitions strictes (toutes les combinaisons `status` sont acceptées par `/status`), le diagramme ci-dessus représente le flux **recommandé côté UI**.
 
 > `AFTER_BOOKING` est réservé aux triggers du module Booking : la complétion manuelle d'une tâche `AFTER_BOOKING` ne génère pas d'occurrence générique. Le backend évite aussi la duplication si une tâche déjà complétée est complétée à nouveau.
 
@@ -124,10 +124,10 @@ Toutes les routes ci-dessous sont préfixées par `/sni/api/v1/tasks`.
 | `PATCH` | `/{id}/checklist/{itemId}` | `TASK:WRITE` | Modifier/cocher un item de checklist |
 | `DELETE` | `/{id}/checklist/{itemId}` | `TASK:WRITE` | Supprimer un item de checklist |
 | `GET` | `/due-today` | `TASK:READ` | Tâches dont l'échéance tombe aujourd'hui (UTC), non terminées |
-| `GET` | `/board` | `TASK:READ` | Vue Kanban — toutes les colonnes et cartes |
+| `GET` | `/board` | `TASK:READ` | Vue Kanban, toutes les colonnes et cartes |
 | `GET` | `/metrics` | `TASK:READ` | Métriques globales du module Task |
 
-### 4.1 Créer une tâche — `POST /tasks`
+### 4.1 Créer une tâche, `POST /tasks`
 
 ```json
 {
@@ -147,15 +147,15 @@ Toutes les routes ci-dessous sont préfixées par `/sni/api/v1/tasks`.
 ```
 → `201 Created`, retourne un `TaskResponse` complet (avec la checklist créée). Seul `title` est obligatoire ; `priority` et `recurrence` reçoivent une valeur par défaut côté serveur si omis.
 
-### 4.2 Lister — `GET /tasks`
+### 4.2 Lister, `GET /tasks`
 
 Paramètres : `status`, `assignedTo`, `priority`, `sourceType`, `searchText` (optionnels) + pagination Spring (`page`, `size`, `sort`).
 
-Réponse = `PaginatedResponse<TaskResponse>` (même enveloppe que les autres modules — voir `PageInfo` : `page`, `size`, `totalPages`, `totalElements`, `first`, `last`, `hasNext`, `hasPrevious`, `sort`).
+Réponse = `PaginatedResponse<TaskResponse>` (même enveloppe que les autres modules, voir `PageInfo` : `page`, `size`, `totalPages`, `totalElements`, `first`, `last`, `hasNext`, `hasPrevious`, `sort`).
 
 Quand `status` est absent, les tâches `ARCHIVED` sont exclues par défaut. Pour consulter l'archive, filtrer explicitement avec `status=ARCHIVED`.
 
-### 4.3 Modifier — `PUT /tasks/{id}`
+### 4.3 Modifier, `PUT /tasks/{id}`
 
 Tous les champs sont optionnels ; seuls les champs non `null` sont appliqués. `sourceType` et `sourceCode` envoyés en chaîne vide sont effacés.
 
@@ -171,15 +171,15 @@ Tous les champs sont optionnels ; seuls les champs non `null` sont appliqués. `
 }
 ```
 
-### 4.4 Marquer terminée — `PATCH /tasks/{id}/complete`
+### 4.4 Marquer terminée, `PATCH /tasks/{id}/complete`
 
 Aucun corps de requête. Force `status = COMPLETED` et `completedAt = now`, peu importe le statut courant. Équivalent à `PATCH /status` avec `{ "status": "COMPLETED" }`, mais en un seul appel sans body.
 
-### 4.5 Archiver — `PATCH /tasks/{id}/archive`
+### 4.5 Archiver, `PATCH /tasks/{id}/archive`
 
 Aucun corps de requête. Force `status = ARCHIVED`. Le statut peut être restauré ensuite via `PATCH /tasks/{id}/status`.
 
-### 4.6 Changer le statut — `PATCH /tasks/{id}/status`
+### 4.6 Changer le statut, `PATCH /tasks/{id}/status`
 
 ```json
 { "status": "IN_PROGRESS" }
@@ -188,7 +188,7 @@ Aucun corps de requête. Force `status = ARCHIVED`. Le statut peut être restaur
 - Gère automatiquement `completedAt` (cf. §3).
 - Si le nouveau statut est `COMPLETED` et que la tâche est récurrente (`DAILY`/`WEEKLY`/`MONTHLY`), une nouvelle occurrence peut être créée côté serveur. Après un drag-and-drop vers `COMPLETED`, recharger le board ou invalider les caches `tasks/board` et `tasks` pour afficher cette nouvelle carte.
 
-### 4.7 (Ré)assigner — `PATCH /tasks/{id}/assign`
+### 4.7 (Ré)assigner, `PATCH /tasks/{id}/assign`
 
 ```json
 { "assignedTo": 7 }
@@ -196,12 +196,12 @@ Aucun corps de requête. Force `status = ARCHIVED`. Le statut peut être restaur
 - `assignedTo: null` est accepté → désassigne la tâche.
 - **Effet de bord important :** si la tâche est `OPEN`, l'assignation la fait automatiquement passer en `IN_PROGRESS`. Le frontend doit refléter ce changement de statut dans l'UI après l'appel (recharger la tâche / mettre à jour la carte Kanban en conséquence).
 
-### 4.8 Ajouter un commentaire — `POST /tasks/{id}/comments`
+### 4.8 Ajouter un commentaire, `POST /tasks/{id}/comments`
 
 ```json
 { "authorId": "USER-004", "authorName": "Awa N.", "comment": "Contrat envoyé, en attente de signature." }
 ```
-→ `201 Created`. `authorId`/`authorName` sont **fournis par le frontend** (à pré-remplir avec l'utilisateur connecté) — le serveur ne les résout pas depuis le token.
+→ `201 Created`. `authorId`/`authorName` sont **fournis par le frontend** (à pré-remplir avec l'utilisateur connecté), le serveur ne les résout pas depuis le token.
 
 ### 4.9 Gérer la checklist
 
@@ -219,13 +219,13 @@ Modifier ou cocher un item :
 
 Tous les champs de `PATCH /checklist/{itemId}` sont optionnels, mais `label` ne peut pas être vide quand il est fourni.
 
-### 4.10 Tâches du jour — `GET /tasks/due-today`
+### 4.10 Tâches du jour, `GET /tasks/due-today`
 
 Retourne un tableau simple `TaskResponse[]` (pas paginé) : toutes les tâches dont `dueAt` tombe dans la journée UTC courante et dont le statut n'est ni `COMPLETED`, ni `CANCELLED`, ni `ARCHIVED`.
 
 > Pensé pour un widget de type `DueTodayWidget` sur le tableau de bord ou la page "Mes tâches".
 
-### 4.11 Métriques — `GET /tasks/metrics`
+### 4.11 Métriques, `GET /tasks/metrics`
 
 Retourne les compteurs globaux et agrégations utiles au pilotage :
 
@@ -251,7 +251,7 @@ Retourne les compteurs globaux et agrégations utiles au pilotage :
 
 ## 5. Vue Kanban (Board)
 
-### `GET /board` — `TASK:READ`
+### `GET /board` : `TASK:READ`
 
 Paramètres optionnels : `assignedTo`, `priority`, `sourceType` (ex. `CRM_LEAD`, `BOOKING`), `searchText` (recherche sur titre/description/code source).
 
@@ -300,8 +300,8 @@ Retourne un `TaskKanbanBoardResponse` avec **toujours les 4 colonnes actives** (
 
 - Cartes triées par **priorité décroissante** (`URGENT → HIGH → MEDIUM → LOW`) puis par **échéance croissante** (`dueAt`, fallback `createdAt`).
 - `overdue` (par carte) / `overdueTasks` (global) : `true`/compté si `dueAt` est dépassé **et** le statut est actif (ni `COMPLETED`, ni `CANCELLED`, ni `ARCHIVED`).
-- `TaskKanbanCardResponse` est une version **allégée** de la tâche (pas de `description`, pas de checklist/commentaires détaillés — juste les compteurs `checklistTotal`/`checklistDone`/`commentCount`) : pensé pour l'affichage de masse sans N+1.
-- Le déplacement d'une carte se fait via `PATCH /{id}/status` (§4.6) — ne pas créer de route dédiée.
+- `TaskKanbanCardResponse` est une version **allégée** de la tâche (pas de `description`, pas de checklist/commentaires détaillés, juste les compteurs `checklistTotal`/`checklistDone`/`commentCount`) : pensé pour l'affichage de masse sans N+1.
+- Le déplacement d'une carte se fait via `PATCH /{id}/status` (§4.6), ne pas créer de route dédiée.
 
 ### 5.1 Performance du board
 
@@ -323,7 +323,7 @@ Retourne un `TaskKanbanBoardResponse` avec **toujours les 4 colonnes actives** (
 | **Liste des tâches** | `/tasks/list` | `/tasks` (paginé, filtres riches) | `TASK:READ` |
 | **Détail tâche** (panneau latéral ou page) | `/tasks/:id` | `/tasks/{id}` + actions | `TASK:READ`, `TASK:WRITE`, `TASK:ASSIGN` |
 
-### 6.2 `TaskBoardPage` — Vue Kanban
+### 6.2 `TaskBoardPage` : Vue Kanban
 
 - 4 colonnes fixes (`OPEN → CANCELLED`), en-tête `{libellé} · {count}`.
 - `TaskKanbanCard` compacte : titre, badge priorité (couleur par niveau : gris=LOW, bleu=MEDIUM, orange=HIGH, rouge=URGENT), badge récurrence si ≠ `NONE`, avatar/initiales de l'agent (`assignedTo`), barre de progression checklist (`checklistDone / checklistTotal`), icône commentaires + `commentCount`, badge "⚠️ En retard" si `overdue = true`, badge source (`sourceType`/`sourceCode`) cliquable pour naviguer vers l'entité d'origine (ex. fiche lead CRM).
@@ -334,19 +334,19 @@ Retourne un `TaskKanbanBoardResponse` avec **toujours les 4 colonnes actives** (
 - Clic sur une carte → ouverture de `TaskDetailDrawer`.
 - Bouton "+ Nouvelle tâche" → `TaskFormModal`.
 
-### 6.3 `MyTasksPage` — Mes tâches / Tableau de bord agent
+### 6.3 `MyTasksPage` : Mes tâches / Tableau de bord agent
 
 - Filtre implicite `assignedTo = utilisateur connecté`.
 - Sections : "À faire aujourd'hui" (`DueTodayWidget`, alimenté par `/due-today`, en filtrant côté client sur `assignedTo === moi` si l'API ne le fait pas), "En retard" (cartes `overdue = true` du board filtré sur soi), "En cours", "Terminées récemment".
 - Compteurs rapides en en-tête : utiliser `/tasks/metrics` pour les totaux globaux et `/board?assignedTo=moi` pour les compteurs spécifiques à l'agent connecté.
 
-### 6.4 `TaskListPage` — Liste/Table
+### 6.4 `TaskListPage` : Liste/Table
 
 - Table paginée (`PaginatedResponse`) : titre, agent assigné, statut (badge), priorité (badge), échéance, source, créé le.
 - Filtres serveur disponibles : `status`, `assignedTo`, `priority`, `sourceType`, `searchText`.
 - Actions de ligne : ouvrir le détail, marquer terminée (`PATCH /complete`), réassigner.
 
-### 6.5 `TaskDetailDrawer` / `TaskDetailPage` — Détail
+### 6.5 `TaskDetailDrawer` / `TaskDetailPage` : Détail
 
 Sections :
 1. **En-tête** : titre, badges statut/priorité/récurrence, échéance (`dueAt`, avec mise en évidence si dépassée), lien vers l'entité source (`sourceType`/`sourceCode`) si renseignée. Actions : `Changer le statut`, `Marquer terminée`, `Réassigner`.
@@ -354,7 +354,7 @@ Sections :
 3. **Checklist** : liste d'items cochables (`checklist[]`) avec barre de progression globale (`X / Y complétés`). Les interactions utilisent `POST /checklist`, `PATCH /checklist/{itemId}` et `DELETE /checklist/{itemId}`.
 4. **Commentaires** : fil chronologique (`comments[]`, triés croissant), formulaire d'ajout (`AddTaskCommentForm`) pré-rempli avec l'auteur connecté → `POST /comments`.
 
-### 6.6 `TaskFormModal` — Création / édition rapide
+### 6.6 `TaskFormModal` : Création / édition rapide
 
 - Champs : `title*`, `description`, `assignedTo` (sélecteur d'agent), `priority` (défaut `MEDIUM`), `dueAt` (date/heure), `sourceType`/`sourceCode` (pré-remplis automatiquement quand la création est déclenchée **depuis** une autre fiche, ex. bouton "Créer une tâche de suivi" sur `LeadDetailPage`), `recurrence`, et une checklist éditable (ajout/suppression/réordonnancement de lignes avant soumission).
 - En édition, utiliser `PUT /tasks/{id}` pour les champs généraux. L'assignation reste une action séparée (`PATCH /assign`) car elle utilise la permission `TASK:ASSIGN`.
@@ -372,7 +372,7 @@ Sections :
 
 Les tâches portent `sourceType`/`sourceCode` pour tracer leur origine (ex. `CRM_LEAD` / `LDN-...`, `BOOKING` / `BKG-...`). Lorsqu'un écran d'un autre module propose "Créer une tâche de suivi" :
 1. Pré-remplir `TaskFormModal` avec `sourceType`/`sourceCode` correspondant à l'entité courante (non modifiables par l'utilisateur).
-2. Après création, afficher un lien retour ("Tâche créée — voir dans le tableau des tâches").
+2. Après création, afficher un lien retour ("Tâche créée, voir dans le tableau des tâches").
 3. Sur la fiche source (ex. `LeadDetailPage`), envisager d'afficher les tâches liées (en filtrant `/board?sourceType=CRM_LEAD&searchText={leadNumber}` ou via une future route dédiée si le volume le justifie).
 
 Les intégrations automatiques déjà câblées côté backend :
@@ -395,7 +395,7 @@ Les intégrations automatiques déjà câblées côté backend :
 
 ### 7.4 Bonnes pratiques d'intégration technique
 
-- **Deux sources de données concurrentes** : `/tasks` (paginé, filtres riches, retourne des `TaskResponse` complets) vs `/board` (non paginé par colonne, cartes allégées). Ne pas mélanger ces deux modèles dans un même composant de liste — choisir l'un ou l'autre selon l'écran.
+- **Deux sources de données concurrentes** : `/tasks` (paginé, filtres riches, retourne des `TaskResponse` complets) vs `/board` (non paginé par colonne, cartes allégées). Ne pas mélanger ces deux modèles dans un même composant de liste, choisir l'un ou l'autre selon l'écran.
 - **Effets de bord à refléter dans l'UI** : assignation d'une tâche `OPEN` → passage auto à `IN_PROGRESS` ; tout changement de statut → mise à jour/effacement de `completedAt`. Toujours utiliser la réponse serveur (`TaskResponse`/carte mise à jour) comme source de vérité après une mutation plutôt que de deviner l'état côté client.
 - **Récurrence** : après une complétion réussie, invalider aussi les requêtes de liste/board. Une tâche récurrente peut produire une nouvelle carte avec `parentTaskId` renseigné.
 - **Optimistic updates** recommandés pour le drag-and-drop Kanban et les actions rapides (`complete`, `assign`), avec rollback sur erreur HTTP.

@@ -1,4 +1,4 @@
-# Plan d'implémentation — Mise en conformité fiscale du module Billing
+# Plan d'implémentation, Mise en conformité fiscale du module Billing
 
 **Référence spec :** Spécifications Techniques – Mise en Conformité du Module Devis & Facturation  
 **Objectif :** Préparer le module billing à une certification DGID en garantissant l'inaltérabilité,
@@ -29,8 +29,8 @@ la traçabilité, la continuité des numéros, la sécurité cryptographique et 
 
 | # | Gap | Impact |
 |---|-----|--------|
-| 1 | Pas de statut `VALIDATED` ni de **verrouillage** — une facture émise reste modifiable | **Critique** |
-| 2 | Format de numéro non conforme — actuel `INV-MEM-20260617-000042`, requis `FAC-2026-000001` | **Critique** |
+| 1 | Pas de statut `VALIDATED` ni de **verrouillage** : une facture émise reste modifiable | **Critique** |
+| 2 | Format de numéro non conforme, actuel `INV-MEM-20260617-000042`, requis `FAC-2026-000001` | **Critique** |
 | 3 | Pas de **snapshot vendeur** (nom commercial, NIU, adresse, téléphone, email) | **Critique** |
 | 4 | Pas de **NIU client** stocké sur le document | **Critique** |
 | 5 | Pas de **date fiscale** (`fiscal_date`) ni d'horodatage de validation (`validated_at`) | **Critique** |
@@ -50,8 +50,8 @@ la traçabilité, la continuité des numéros, la sécurité cryptographique et 
 billing/
 ├── model/
 │   ├── BillingDocument.java          ← +12 champs fiscaux (voir §3)
-│   ├── DocumentSequence.java         ← NOUVEAU — séquence par type+année
-│   └── FiscalAuditLog.java           ← NOUVEAU — journal d'audit fiscal
+│   ├── DocumentSequence.java         ← NOUVEAU, séquence par type+année
+│   └── FiscalAuditLog.java           ← NOUVEAU, journal d'audit fiscal
 │
 ├── enums/
 │   └── BillingDocumentStatus.java    ← +VALIDATED
@@ -75,7 +75,7 @@ billing/
 
 ---
 
-## 3. Phase 1 — Fondation fiscale (Critique)
+## 3. Phase 1, Fondation fiscale (Critique)
 
 ### 3.1 Statut VALIDATED + verrouillage des factures
 
@@ -112,7 +112,7 @@ public enum BillingDocumentStatus {
 
 **Règle de cycle de vie :**
 - `QUOTE` : `DRAFT → SENT → ACCEPTED → CONVERTED` (devis non fiscal, modifiable jusqu'à conversion)
-- `INVOICE` : `DRAFT → VALIDATED` — après validation, aucun champ n'est modifiable
+- `INVOICE` : `DRAFT → VALIDATED` : après validation, aucun champ n'est modifiable
 - `CREDIT_NOTE` / `DEBIT_NOTE` : `DRAFT → VALIDATED`
 
 #### `BillingLifecycleSupport.java`
@@ -123,7 +123,7 @@ Ajouter :
 public void ensureNotLocked(BillingDocument document) {
     if (Boolean.TRUE.equals(document.getLocked())) {
         throw new BadRequestException(
-            "Facture " + document.getDocumentNumber() + " validée — document non modifiable"
+            "Facture " + document.getDocumentNumber() + " validée, document non modifiable"
         );
     }
 }
@@ -158,7 +158,7 @@ CREATE INDEX idx_billing_document_locked ON billing_document (document_type, loc
 
 ---
 
-### 3.2 Séquence fiscale compatible SEFC — numérotation continue annuelle
+### 3.2 Séquence fiscale compatible SEFC, numérotation continue annuelle
 
 **Référence SEFC :** le système d'encaissement et de facturation certifié de la DGID
 produit des numéros de la forme `FAC20260227-47qqc-CBFOS`. Notre format s'aligne
@@ -182,7 +182,7 @@ FAC  20260227  -  47  qqc  -  CBFOS
 |---------|---------|---------|-------|
 | `TYPE` | 3 | `FAC` | Préfixe type de document |
 | `YYYYMMDD` | 8 | `20260617` | Date fiscale d'émission, collée au type (pas de tiret) |
-| `NNNNN` | 5 min | `00047` | Compteur annuel par type — **ne repart jamais à 1 en cours d'année** |
+| `NNNNN` | 5 min | `00047` | Compteur annuel par type, **ne repart jamais à 1 en cours d'année** |
 | `nnn` | 3 | `qqc` | Nonce SHA-256 déterministe bas de casse (base36) |
 | `MACHINE` | 5 | `CBFOS` | Code caisse/terminal configuré (`app.company.machine-code`) |
 
@@ -327,7 +327,7 @@ public class DocumentSequenceService {
 
     /**
      * Nonce déterministe anti-contrefaçon : 3 chars base36 dérivés de SHA-256.
-     * Reproductible à partir des mêmes paramètres — vérifiable sans état externe.
+     * Reproductible à partir des mêmes paramètres, vérifiable sans état externe.
      */
     private String computeNonce(BillingDocumentType type, LocalDate date, long seq, String machine) {
         String payload = type.name() + date + seq + machine;
@@ -386,7 +386,7 @@ public interface DocumentSequenceRepository extends JpaRepository<DocumentSequen
 }
 ```
 
-#### Vérification d'intégrité — extraction de séquence et de date
+#### Vérification d'intégrité, extraction de séquence et de date
 
 Format à analyser : `FAC20260617-00001abc-BKTWK`
 
@@ -456,7 +456,7 @@ ALTER TABLE billing_document
     ADD COLUMN customer_category    VARCHAR(40);
 ```
 
-> `customer_niu` et `customer_category` sont nullable sans DEFAULT — aucune contrainte
+> `customer_niu` et `customer_category` sont nullable sans DEFAULT, aucune contrainte
 > NOT NULL, aucune valeur par défaut. Un document sans ces champs reste légalement valide.
 
 #### Configuration applicative (`application.yml`)
@@ -474,7 +474,7 @@ app:
     email: "contact@elleaose.com"
 ```
 
-#### `BillingCustomerSnapshotResolver.java` — logique de résolution
+#### `BillingCustomerSnapshotResolver.java` : logique de résolution
 
 ```java
 // Résolution du NIU client et de la catégorie
@@ -492,7 +492,7 @@ private void resolveCustomerFiscalInfo(BillingDocument doc, String customerType,
     }
 }
 
-// Résolution des infos vendeur depuis la configuration — toujours présentes
+// Résolution des infos vendeur depuis la configuration, toujours présentes
 private void resolveSellerInfo(BillingDocument doc) {
     doc.setSellerName(sellerName);                  // @Value("${app.company.legal-name:}")
     doc.setSellerNiu(sellerNiu.isBlank() ? null : sellerNiu);  // @Value("${app.company.niu:}")
@@ -637,7 +637,7 @@ ALTER TABLE billing_document
     ADD COLUMN delete_reason  TEXT;
 ```
 
-#### `BillingDocument.java` — ajouter l'annotation soft delete
+#### `BillingDocument.java` : ajouter l'annotation soft delete
 
 ```java
 @SQLRestriction("deleted_at IS NULL")
@@ -645,12 +645,12 @@ ALTER TABLE billing_document
 
 **Règles :**
 - `QUOTE` en `DRAFT` : suppression logique autorisée (pas de conséquence fiscale)
-- `INVOICE` en `VALIDATED` : suppression **interdite** — utiliser un avoir (`CREDIT_NOTE`)
+- `INVOICE` en `VALIDATED` : suppression **interdite** : utiliser un avoir (`CREDIT_NOTE`)
 - Toute suppression est tracée dans `FiscalAuditLog`
 
 ---
 
-## 4. Phase 2 — Sécurité cryptographique
+## 4. Phase 2, Sécurité cryptographique
 
 ### 4.1 Chaînage cryptographique
 
@@ -713,7 +713,7 @@ public class FiscalHashService {
 }
 ```
 
-#### `BillingDocumentRepository` — requête pour le dernier hash
+#### `BillingDocumentRepository` : requête pour le dernier hash
 
 ```java
 @Query(nativeQuery = true, value = """
@@ -736,7 +736,7 @@ pour un même type de document.
 ### 4.2 Signature numérique HMAC
 
 La signature est calculée sur le hash de la facture avec une clé secrète stockée
-**uniquement** dans les variables d'environnement — jamais en base de données.
+**uniquement** dans les variables d'environnement, jamais en base de données.
 
 #### Migration V161
 
@@ -748,10 +748,10 @@ ALTER TABLE billing_document
     ADD COLUMN signed_at            TIMESTAMPTZ;
 ```
 
-#### Variable d'environnement — ajouter immédiatement
+#### Variable d'environnement, ajouter immédiatement
 
 ```bash
-# .env (dev) et variable système (prod) — clé HMAC 256 bits
+# .env (dev) et variable système (prod), clé HMAC 256 bits
 BILLING_FISCAL_SIGNING_KEY=<générer avec : openssl rand -hex 32>
 ```
 
@@ -789,7 +789,7 @@ public class FiscalSignatureService {
 }
 ```
 
-#### `application.yml` — ajouter
+#### `application.yml` : ajouter
 
 ```yaml
 billing:
@@ -804,17 +804,17 @@ billing:
 L'ordre d'exécution lors de la validation d'une facture doit être strict et atomique :
 
 ```
-1. ensureCanValidate(doc)                     — vérif statut
-2. recalcul final des montants                — BillingCalculationService
-3. attribution fiscal_date = today            — date fiscale officielle
-4. attribution du numéro définitif            — DocumentSequenceService.nextNumber()
-5. previousHash = findLastValidatedHash()     — SELECT FOR UPDATE
-6. currentHash = FiscalHashService.compute()  — SHA-256
+1. ensureCanValidate(doc)                    , vérif statut
+2. recalcul final des montants               , BillingCalculationService
+3. attribution fiscal_date = today           , date fiscale officielle
+4. attribution du numéro définitif           , DocumentSequenceService.nextNumber()
+5. previousHash = findLastValidatedHash()    , SELECT FOR UPDATE
+6. currentHash = FiscalHashService.compute() , SHA-256
 7. fiscalSignature = FiscalSignatureService.sign(currentHash)
 8. doc.setLocked(true)
 9. doc.setStatus(VALIDATED)
 10. doc.setValidatedAt(Instant.now())
-11. billingDocumentRepository.save(doc)       — tout dans la même @Transactional
+11. billingDocumentRepository.save(doc)      , tout dans la même @Transactional
 12. FiscalAuditService.log(INVOICE_VALIDATED)
 ```
 
@@ -871,7 +871,7 @@ QR code au template HTML/JTE uniquement pour les documents `VALIDATED`.
 
 ---
 
-## 5. Phase 3 — Conformité avancée
+## 5. Phase 3, Conformité avancée
 
 ### 5.1 Service de contrôle d'intégrité
 
@@ -902,23 +902,23 @@ public class FiscalIntegrityCheckService {
         for (BillingDocument doc : invoices) {
             checked++;
 
-            // 1 — Continuité numérotation
+            // 1, Continuité numérotation
             long seq = extractSeq(doc.getDocumentNumber());
             if (seq != previousSeq + 1) numberingGaps++;
             previousSeq = seq;
 
-            // 2 — Chaînage hash
+            // 2, Chaînage hash
             String expectedHash = hashService.compute(doc, previousHash);
             if (!expectedHash.equals(doc.getCurrentHash())) brokenChains++;
             previousHash = doc.getCurrentHash();
 
-            // 3 — Signature
+            // 3, Signature
             if (doc.getFiscalSignature() == null ||
                     !signatureService.verify(doc.getCurrentHash(), doc.getFiscalSignature())) {
                 missingSignatures++;
             }
 
-            // 4 — Cohérence montants (à implémenter selon métier)
+            // 4, Cohérence montants (à implémenter selon métier)
         }
 
         return new FiscalIntegrityReport(
@@ -950,7 +950,7 @@ public class FiscalIntegrityCheckService {
 }
 ```
 
-#### `FiscalIntegrityController.java` (nouveau — accès ADMIN uniquement)
+#### `FiscalIntegrityController.java` (nouveau, accès ADMIN uniquement)
 
 ```java
 @RestController
@@ -1017,7 +1017,7 @@ Signature : [16 premiers caractères de fiscal_signature]
 |---------|---------|-------------|
 | `DocumentSequenceService` | `billing/service/fiscal/` | `DocumentSequenceRepository` |
 | `FiscalAuditService` | `billing/service/fiscal/` | `FiscalAuditLogRepository`, `HttpServletRequest` |
-| `FiscalHashService` | `billing/service/fiscal/` | — (algorithme pur) |
+| `FiscalHashService` | `billing/service/fiscal/` |, (algorithme pur) |
 | `FiscalSignatureService` | `billing/service/fiscal/` | `@Value signing-key` |
 | `FiscalQrCodeService` | `billing/service/fiscal/` | ZXing (déjà présent) |
 | `FiscalIntegrityCheckService` | `billing/service/fiscal/` | tous les services ci-dessus |
@@ -1027,21 +1027,21 @@ Signature : [16 premiers caractères de fiscal_signature]
 ## 8. Ordre de développement recommandé
 
 ```
-Sprint 1 — Phase 1 : fondation (2–3 jours)
+Sprint 1, Phase 1 : fondation (2–3 jours)
  ├── V155 + VALIDATED + ensureNotLocked()
  ├── V156 + DocumentSequenceService
  ├── V157 + snapshot vendeur dans BillingCustomerSnapshotResolver
  ├── V158 + FiscalAuditService (+ wiring dans BillingDocumentServiceImpl)
  └── V159 + soft delete
 
-Sprint 2 — Phase 2 : cryptographie (2 jours)
+Sprint 2, Phase 2 : cryptographie (2 jours)
  ├── Générer BILLING_FISCAL_SIGNING_KEY et l'ajouter aux envs
  ├── V160 + FiscalHashService
  ├── V161 + FiscalSignatureService
  ├── Câblage dans la méthode validate() (séquence §4.3)
  └── FiscalQrCodeService + intégration template PDF
 
-Sprint 3 — Phase 3 : conformité (1–2 jours)
+Sprint 3, Phase 3 : conformité (1–2 jours)
  ├── FiscalIntegrityCheckService + FiscalIntegrityController
  └── Finalisation template PDF (mentions obligatoires, QR, pied de page)
 ```
@@ -1061,7 +1061,7 @@ Seuls les documents créés après l'activation de V156 utilisent le nouveau for
 `FAC-YYYY-NNNNNN`. Le service `FiscalIntegrityCheckService` ne vérifie la
 continuité que sur les documents du nouveau format.
 
-### Chaînage — démarrage du genesis
+### Chaînage, démarrage du genesis
 La première facture validée dans le nouveau système aura `previousHash = NULL`
 (valeur sentinel `"GENESIS"` dans le calcul). Le contrôle d'intégrité doit
 accepter cette valeur de départ.

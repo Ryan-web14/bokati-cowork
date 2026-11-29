@@ -1,4 +1,4 @@
-# Facturation — plan d'implémentation
+# Facturation, plan d'implémentation
 
 Écrit le 2026-08-29. Spécification de construction, à lire après
 `plan-facturation-remises.md` qui porte l'analyse et le chiffrage.
@@ -19,10 +19,10 @@ comme telles au § 3. Elles sont réversibles par configuration, sauf mention co
 
 | Lot | Contenu | Dépend de | Coût |
 |---|---|---|---|
-| **L1** | Catalogue enrichi + API d'administration | — | 2 j |
+| **L1** | Catalogue enrichi + API d'administration | | 2 j |
 | **L2** | Plancher dérivé et garde-fous de remise | L1 | 2,5 j |
-| **L3** | Versionnage des documents | — | 2 j |
-| **L4** | Avoir vers portefeuille | — | 1 j |
+| **L3** | Versionnage des documents | | 2 j |
+| **L4** | Avoir vers portefeuille | | 1 j |
 | **L5** | Documentation frontend | L1–L4 | 0,5 j |
 
 L3 et L4 sont indépendants et peuvent être menés en parallèle de L1–L2.
@@ -33,7 +33,7 @@ les deux dossiers ayant des numérotations distinctes.
 
 ---
 
-## L1 — Catalogue enrichi
+## L1, Catalogue enrichi
 
 ### 1.1 Champs ajoutés à `service_catalog_item`
 
@@ -75,7 +75,7 @@ Tous facultatifs sauf mention. Laissés vides, le comportement reste celui d'auj
 | `external_reference` | `VARCHAR(120)` | Référence dans un système tiers. |
 | `valid_from` / `valid_until` | `date` | Fenêtre de validité tarifaire. Hors fenêtre, l'article n'est plus proposé mais reste lisible sur les documents passés. |
 
-### 1.2 API d'administration — correction
+### 1.2 API d'administration, correction
 
 **L'API existe déjà.** `ServiceCatalogController` expose la création, la liste paginée avec
 filtres, la mise à jour, l'activation, la désactivation, la suppression et un `lookup` unifié sur
@@ -91,7 +91,7 @@ Deux ajouts au passage :
   non nuls ; sans mécanisme d'effacement explicite, un plancher posé par erreur ne pourrait
   jamais être retiré par l'API.
 - **`effectiveFloorPrice` et `floorPriceOrigin`** sur la réponse. L'interface doit afficher le
-  plancher réellement appliqué — qui peut être dérivé alors que `floorPrice` est vide — et
+  plancher réellement appliqué, qui peut être dérivé alors que `floorPrice` est vide, et
   pouvoir expliquer d'où il vient plutôt qu'opposer un nombre nu.
 
 **Remarque sur le `DELETE` existant.** Il supprime physiquement l'article. Comme
@@ -107,7 +107,7 @@ aucune réécriture de lignes existantes.
 
 ---
 
-## L2 — Plancher dérivé et garde-fous
+## L2, Plancher dérivé et garde-fous
 
 ### 2.1 Résolution du plancher
 
@@ -118,7 +118,7 @@ Ordre d'application, premier servi :
 3. sinon `cost_price` seul → plancher = prix de revient. On ne vend pas à perte.
 4. sinon aucun plancher.
 
-**Définition de la marge — à confirmer.** Je retiens le **taux de marque**, c'est-à-dire la
+**Définition de la marge, à confirmer.** Je retiens le **taux de marque**, c'est-à-dire la
 marge rapportée au prix de vente :
 
 ```
@@ -131,12 +131,12 @@ réalisée à ce prix est bien de 20 % du prix de vente.
 L'autre convention, le taux de marge rapporté au coût, donnerait `8 000 × 1,20 = 9 600`, soit
 une marge de 16,7 % du prix de vente. Les deux se défendent ; c'est le premier que les
 commerciaux entendent généralement par « 20 % de marge ». **Si tu veux l'autre, c'est une ligne
-à changer** — dis-le avant que L2 ne parte.
+à changer**, dis-le avant que L2 ne parte.
 
 ### 2.2 Contrôles
 
 **Par ligne.** Prix unitaire net après remise comparé au plancher, et taux de remise comparé à
-`max_discount_rate`. **Les deux s'appliquent, le plus contraignant l'emporte** — c'est le
+`max_discount_rate`. **Les deux s'appliquent, le plus contraignant l'emporte** : c'est le
 comportement le moins surprenant, et il évite qu'un plancher soit contourné par un taux permissif.
 
 **Global.** Remise totale rapportée au sous-total, **remises de ligne comprises**. Ne compter que
@@ -157,13 +157,13 @@ bokati:
 librement ; on l'arrête avant qu'elle n'engage.
 
 Concrètement : `simulate` et `create` renvoient les violations dans la réponse sans échouer.
-`issue()` et `validate()` refusent. Cela rend la simulation du § 1 doublement utile — elle
+`issue()` et `validate()` refusent. Cela rend la simulation du § 1 doublement utile, elle
 annonce le refus avant qu'il ne survienne.
 
 ### 2.4 Contournement
 
 Permission dédiée `BILLING:DISCOUNT_OVERRIDE`, pas un rôle en dur. Un rôle codé en dur crée un
-droit invisible du référentiel — c'est exactement ce qui a produit les 403 sur `BILLING:DELETE`.
+droit invisible du référentiel, c'est exactement ce qui a produit les 403 sur `BILLING:DELETE`.
 
 Le dépassement exige un motif, écrit dans `billing_document.discount_override_reason`, tracé par
 `FiscalAuditService`, et visible dans l'historique du document. Un dépassement silencieux n'a
@@ -186,7 +186,7 @@ et son rattachement aux deux rôles d'administration.
 
 ---
 
-## L3 — Versionnage des documents
+## L3, Versionnage des documents
 
 ### 3.1 L'état réel
 
@@ -208,7 +208,7 @@ Trois colonnes sur `billing_document_edit_history` :
 | `change_summary` | Résumé lisible des champs modifiés, calculé par comparaison avec la version précédente. |
 
 Et surtout : `snapshot_json` **effectivement rempli**, avec l'état complet du document **avant**
-modification — en-tête, lignes, remises, clauses — et `changed_by` alimenté depuis le contexte de
+modification, en-tête, lignes, remises, clauses, et `changed_by` alimenté depuis le contexte de
 sécurité au lieu de la constante.
 
 ### 3.3 Comportement
@@ -236,7 +236,7 @@ toutes les versions envoyées au client. Ce sont elles qui ont une valeur proban
 
 ---
 
-## L4 — Avoir vers portefeuille
+## L4, Avoir vers portefeuille
 
 ### 4.1 Ce qui existe
 
@@ -253,7 +253,7 @@ POST /billing/credit-notes/{creditNoteNumber}/refund-to-wallet
 Conditions, dans cet ordre :
 
 1. Le document est bien un avoir.
-2. Il est validé (`locked = true`) — un avoir non scellé n'a pas de valeur.
+2. Il est validé (`locked = true`), un avoir non scellé n'a pas de valeur.
 3. Il n'a pas déjà été consommé, ni par imputation sur facture ni par reversement.
 4. Le client possède un portefeuille, ou il en est créé un dans la devise de l'avoir.
 
@@ -268,12 +268,12 @@ L'avoir passe ensuite au statut consommé, et l'opération est tracée par `Fisc
 
 Le crédit se fait dans la devise de l'avoir. Si le portefeuille du client est dans une autre
 devise, l'opération est **refusée** plutôt que convertie : il n'existe aujourd'hui aucun contrôle
-de devise sur le portefeuille — c'est un point de dette déjà relevé — et introduire une
+de devise sur le portefeuille, c'est un point de dette déjà relevé, et introduire une
 conversion implicite ici créerait un écart silencieux.
 
 ---
 
-## L5 — Documentation frontend
+## L5, Documentation frontend
 
 Livrée dans `docs/frontend/facturation-nouvelles-fonctionnalites.md`, une fois L1 à L4 en
 production. Contenu :

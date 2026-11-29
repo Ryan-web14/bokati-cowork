@@ -1,4 +1,4 @@
-# GED & KYC — API Frontend Admin
+# GED & KYC, API Frontend Admin
 
 > Base URL: `/sni/api/v1`
 > Auth: Bearer JWT requis sur tous les endpoints.
@@ -8,20 +8,20 @@
 
 ## Table des matières
 
-### PARTIE 1 — GED (Gestion Electronique de Documents)
+### PARTIE 1, GED (Gestion Electronique de Documents)
 
 1. [Patterns communs](#1-patterns-communs)
 2. [Enums de référence](#2-enums-de-référence)
 3. [Types de documents](#3-types-de-documents)
 4. [Exigences documentaires (globales)](#4-exigences-documentaires-globales)
-5. [Documents — CRUD & Lifecycle](#5-documents--crud--lifecycle)
+5. [Documents, CRUD & Lifecycle](#5-documents--crud--lifecycle)
 6. [Tags & Métadonnées](#6-tags--métadonnées)
 7. [Signatures](#7-signatures)
 8. [File de revue (Review Queue)](#8-file-de-revue-review-queue)
 9. [Dashboard, Analytics & Export](#9-dashboard-analytics--export)
 10. [Journaux d'accès](#10-journaux-daccès)
 11. [Politiques de rétention](#11-politiques-de-rétention)
-12. [Espaces documentaires — Upload & Gestion par espace](#12-espaces-documentaires--upload--gestion-par-espace)
+12. [Espaces documentaires, Upload & Gestion par espace](#12-espaces-documentaires--upload--gestion-par-espace)
 13. [Dossiers & Arborescence](#13-dossiers--arborescence)
 14. [Upload Multiple & Import ZIP](#14-upload-multiple--import-zip)
 15. [Workflow documentaire](#15-workflow-documentaire)
@@ -29,9 +29,9 @@
 17. [Permissions granulaires](#17-permissions-granulaires)
 18. [Verrouillage (Lock/Unlock)](#18-verrouillage-lockunlock)
 
-### PARTIE 2 — KYC (Know Your Customer)
+### PARTIE 2, KYC (Know Your Customer)
 
-12. [Dossiers KYC — Cycle de vie](#12-dossiers-kyc--cycle-de-vie)
+12. [Dossiers KYC, Cycle de vie](#12-dossiers-kyc--cycle-de-vie)
 13. [Requirements par dossier](#13-requirements-par-dossier)
 14. [Documents recto/verso (Front/Back)](#14-documents-rectoverso-frontback)
 15. [Revue de documents dans un dossier](#15-revue-de-documents-dans-un-dossier)
@@ -42,7 +42,7 @@
 20. [OCR & Extraction automatique](#20-ocr--extraction-automatique)
 21. [Export PDF](#21-export-pdf)
 
-### PARTIE 3 — Intégration
+### PARTIE 3, Intégration
 
 22. [Flows d'utilisation recommandés](#22-flows-dutilisation-recommandés)
 23. [Recommandations d'écrans](#23-recommandations-décrans)
@@ -51,7 +51,7 @@
 
 ---
 
-# PARTIE 1 — GED (Gestion Electronique de Documents)
+# PARTIE 1, GED (Gestion Electronique de Documents)
 
 ---
 
@@ -91,9 +91,9 @@ Le backend résout automatiquement les IDs en informations lisibles dans toutes 
 | `granteeId` (Long) | `granteeEmail` (String) | Table `users` |
 | `grantedBy` (Long) | `grantedByEmail` (String) | Table `users` |
 
-**Le frontend ne devrait jamais afficher un ID numérique brut** — utiliser les champs résolus.
+**Le frontend ne devrait jamais afficher un ID numérique brut** : utiliser les champs résolus.
 
-### Saisie assistée — NE PAS saisir les codes manuellement
+### Saisie assistée, NE PAS saisir les codes manuellement
 
 Pour tous les champs qui demandent un **code** (`ownerCode`, `documentTypeCode`, `folderCode`, `workflowCode`, etc.), le frontend doit utiliser les endpoints de lookup pour proposer un sélecteur / autocomplete :
 
@@ -240,7 +240,7 @@ GET /v1/document-types
 GET /v1/document-types/{code}
 ```
 
-### Créer un type — Audité, Idempotent
+### Créer un type, Audité, Idempotent
 
 ```
 POST /v1/document-types
@@ -268,7 +268,7 @@ POST /v1/document-types
 }
 ```
 
-### Modifier un type — Audité, Idempotent
+### Modifier un type, Audité, Idempotent
 
 ```
 PATCH /v1/document-types/{code}
@@ -276,14 +276,14 @@ PATCH /v1/document-types/{code}
 
 Body identique à la création (champs partiels acceptés).
 
-### Activer / Désactiver — Audité
+### Activer / Désactiver, Audité
 
 ```
 PATCH /v1/document-types/{code}/activate
 PATCH /v1/document-types/{code}/deactivate
 ```
 
-### Supprimer — Audité
+### Supprimer, Audité
 
 ```
 DELETE /v1/document-types/{code}
@@ -323,7 +323,7 @@ GET /v1/document-requirements
 }
 ```
 
-### Créer — Audité, Idempotent
+### Créer, Audité, Idempotent
 
 ```
 POST /v1/document-requirements
@@ -343,7 +343,7 @@ POST /v1/document-requirements
 }
 ```
 
-### Modifier — Audité, Idempotent
+### Modifier, Audité, Idempotent
 
 ```
 PATCH /v1/document-requirements/{id}
@@ -355,14 +355,14 @@ PATCH /v1/document-requirements/{id}
 GET /v1/document-requirements/{id}
 ```
 
-### Activer / Désactiver — Audité
+### Activer / Désactiver, Audité
 
 ```
 PATCH /v1/document-requirements/{id}/activate
 PATCH /v1/document-requirements/{id}/deactivate
 ```
 
-### Supprimer — Audité
+### Supprimer, Audité
 
 ```
 DELETE /v1/document-requirements/{id}
@@ -370,11 +370,11 @@ DELETE /v1/document-requirements/{id}
 
 ---
 
-## 5. Documents — CRUD & Lifecycle
+## 5. Documents, CRUD & Lifecycle
 
 > Base: `/v1/documents`
 
-### Upload — Audité, Idempotent
+### Upload, Audité, Idempotent
 
 ```
 POST /v1/documents/upload
@@ -393,7 +393,7 @@ Content-Type: multipart/form-data
   "ownerType": "MEMBER",
   "ownerCode": "MBR-202604-000012",
   "documentTypeCode": "MEMBER_ID_CARD",
-  "title": "CNI — MBR-202604-000012",
+  "title": "CNI, MBR-202604-000012",
   "description": "Carte nationale d'identité",
   "documentNumber": "AB1234567",
   "issueDate": "2023-01-15",
@@ -404,9 +404,9 @@ Content-Type: multipart/form-data
 > **Saisie assistée :**
 > - `ownerType` → dropdown (`MEMBER`, `CUSTOMER`, `BUSINESS`, ...)
 > - `ownerCode` → autocomplete via `GET /v1/members?search=` ou `/v1/customers?search=` selon ownerType sélectionné
-> - `documentTypeCode` → select via `GET /v1/document-types?ownerType=MEMBER` — afficher `name`, envoyer `code`
+> - `documentTypeCode` → select via `GET /v1/document-types?ownerType=MEMBER` : afficher `name`, envoyer `code`
 >
-> Le `title` peut être auto-généré : `{documentTypeName} — {ownerName}`
+> Le `title` peut être auto-généré : `{documentTypeName}, {ownerName}`
 
 ```
 ```
@@ -422,7 +422,7 @@ Content-Type: multipart/form-data
   "space": "KYC_SPACE",
   "documentTypeCode": "MEMBER_ID_CARD",
   "documentTypeName": "Carte d'identité membre",
-  "title": "CNI — MBR-202604-000012",
+  "title": "CNI, MBR-202604-000012",
   "fileName": "cni_recto.jpg",
   "fileSize": 2048576,
   "mimeType": "image/jpeg",
@@ -442,7 +442,7 @@ Content-Type: multipart/form-data
 }
 ```
 
-### Remplacer (nouvelle version) — Audité, Idempotent
+### Remplacer (nouvelle version), Audité, Idempotent
 
 ```
 POST /v1/documents/{code}/replace
@@ -467,8 +467,8 @@ GET /v1/documents
 
 | Param       | Type              | Requis | Défaut             |
 |-------------|-------------------|--------|--------------------|
-| `ownerType` | DocumentOwnerType | Non    | —                  |
-| `ownerCode` | String            | Non    | —                  |
+| `ownerType` | DocumentOwnerType | Non    | |
+| `ownerCode` | String            | Non    | |
 | `page`      | int               | Non    | 0                  |
 | `size`      | int               | Non    | 20                 |
 | `sort`      | String            | Non    | `uploadedAt,desc`  |
@@ -504,7 +504,7 @@ GET /v1/documents/{code}/preview     → fichier binaire (inline)
 
 Ces endpoints génèrent un log d'accès (action: `DOWNLOAD` / `PREVIEW`).
 
-### Approuver — Audité, Idempotent — Permission: `DOCUMENT:REVIEW`
+### Approuver, Audité, Idempotent, Permission: `DOCUMENT:REVIEW`
 
 ```
 POST /v1/documents/{code}/approve
@@ -519,7 +519,7 @@ POST /v1/documents/{code}/approve
 }
 ```
 
-### Rejeter — Audité, Idempotent — Permission: `DOCUMENT:REVIEW`
+### Rejeter, Audité, Idempotent, Permission: `DOCUMENT:REVIEW`
 
 ```
 POST /v1/documents/{code}/reject
@@ -534,7 +534,7 @@ POST /v1/documents/{code}/reject
 }
 ```
 
-### Demander une correction — Audité — Permission: `DOCUMENT:REVIEW`
+### Demander une correction, Audité, Permission: `DOCUMENT:REVIEW`
 
 ```
 POST /v1/documents/{code}/request-correction
@@ -551,13 +551,13 @@ POST /v1/documents/{code}/request-correction
 }
 ```
 
-### Restaurer une version — Audité — Permission: `DOCUMENT:REVIEW`
+### Restaurer une version, Audité, Permission: `DOCUMENT:REVIEW`
 
 ```
 POST /v1/documents/{code}/versions/{versionNumber}/restore
 ```
 
-### Archiver — Audité
+### Archiver, Audité
 
 ```
 POST /v1/documents/{code}/archive?reason=expiration
@@ -591,7 +591,7 @@ GET /v1/documents/search
 GET /v1/documents/folder?ownerType=MEMBER&ownerCode=MBR-202604-000012
 ```
 
-**Réponse** : `DocumentFolderResponse` — documents groupés par espace avec les requirements manquants.
+**Réponse** : `DocumentFolderResponse` : documents groupés par espace avec les requirements manquants.
 
 ---
 
@@ -745,7 +745,7 @@ GET /v1/review/{space}
 
 Ex: `GET /v1/review/KYC_SPACE`
 
-### Approbation en masse par espace — Audité
+### Approbation en masse par espace, Audité
 
 ```
 POST /v1/review/{space}/bulk-approve
@@ -773,7 +773,7 @@ POST /v1/review/{space}/bulk-approve
 }
 ```
 
-### Rejet en masse par espace — Audité
+### Rejet en masse par espace, Audité
 
 ```
 POST /v1/review/{space}/bulk-reject
@@ -789,7 +789,7 @@ POST /v1/review/{space}/bulk-reject
 }
 ```
 
-### Correction en masse par espace — Audité
+### Correction en masse par espace, Audité
 
 ```
 POST /v1/review/{space}/bulk-request-correction
@@ -831,15 +831,15 @@ GET /v1/documents/dashboard?space=KYC_SPACE
 }
 ```
 
-### Analytics — Permission: `DOCUMENT:REVIEW`
+### Analytics, Permission: `DOCUMENT:REVIEW`
 
 ```
 GET /v1/documents/analytics?space=KYC_SPACE&months=12
 ```
 
-**Réponse** : `DocumentAnalyticsResponse` — tendances mensuelles, taux de correction/rejet, temps moyen de revue.
+**Réponse** : `DocumentAnalyticsResponse` : tendances mensuelles, taux de correction/rejet, temps moyen de revue.
 
-### Export CSV — Permission: `DOCUMENT:REVIEW`
+### Export CSV, Permission: `DOCUMENT:REVIEW`
 
 ```
 GET /v1/documents/export/csv?space=KYC_SPACE&statuses=APPROVED,REJECTED
@@ -898,7 +898,7 @@ GET /v1/document-retention-policies
 GET /v1/document-retention-policies/{code}
 ```
 
-### Créer — Audité
+### Créer, Audité
 
 ```
 POST /v1/document-retention-policies
@@ -934,13 +934,13 @@ POST /v1/document-retention-policies
 }
 ```
 
-### Modifier — Audité
+### Modifier, Audité
 
 ```
 PUT /v1/document-retention-policies/{code}
 ```
 
-### Désactiver — Audité
+### Désactiver, Audité
 
 ```
 DELETE /v1/document-retention-policies/{code}
@@ -948,7 +948,7 @@ DELETE /v1/document-retention-policies/{code}
 
 ---
 
-## 12. Espaces documentaires — Upload & Gestion par espace
+## 12. Espaces documentaires, Upload & Gestion par espace
 
 > Base: `/v1/spaces/{espace}/documents`
 
@@ -957,9 +957,9 @@ Chaque espace documentaire dispose de ses propres endpoints d'upload avec des **
 ### Principe
 
 L'upload via `/v1/spaces/{espace}/documents/upload` :
-1. **Force l'espace** — le document est automatiquement classé dans l'espace cible
-2. **Valide la catégorie** — le `documentTypeCode` doit correspondre à une catégorie compatible avec l'espace
-3. **Valide le format de fichier** — chaque espace accepte des formats spécifiques
+1. **Force l'espace** : le document est automatiquement classé dans l'espace cible
+2. **Valide la catégorie** : le `documentTypeCode` doit correspondre à une catégorie compatible avec l'espace
+3. **Valide le format de fichier** : chaque espace accepte des formats spécifiques
 4. **Applique les tags et métadonnées** en une seule opération (optionnel)
 5. **Assigne un code de référence** optionnel (`referenceCode`) pour lier le document à une entité métier
 
@@ -975,7 +975,7 @@ L'upload via `/v1/spaces/{espace}/documents/upload` :
 
 > L'espace **KYC** est géré par le module KYC dédié (`/v1/kyc/cases/...`).
 
-### Request Body — `SpaceDocumentUploadRequest`
+### Request Body, `SpaceDocumentUploadRequest`
 
 ```json
 {
@@ -1002,8 +1002,8 @@ L'upload via `/v1/spaces/{espace}/documents/upload` :
 |---|---|---|---|
 | `ownerType` | DocumentOwnerType | Oui | **Dropdown** statique |
 | `ownerCode` | String | Oui | **Autocomplete** via `GET /v1/members?search=` ou `/v1/customers?search=` selon ownerType |
-| `documentTypeCode` | String | Oui | **Select** via `GET /v1/document-types?ownerType=X` — afficher `name`, envoyer `code` |
-| `title` | String | Oui | Auto-générable : `{typeName} — {ownerName}` |
+| `documentTypeCode` | String | Oui | **Select** via `GET /v1/document-types?ownerType=X` : afficher `name`, envoyer `code` |
+| `title` | String | Oui | Auto-générable : `{typeName}, {ownerName}` |
 | `description` | String | Non | Champ texte libre |
 | `documentNumber` | String | Non | Champ texte libre |
 | `issueDate` | LocalDate | Non | Date picker |
@@ -1015,7 +1015,7 @@ L'upload via `/v1/spaces/{espace}/documents/upload` :
 
 ### Endpoints par espace
 
-#### Espace Contrats — Audité, Idempotent
+#### Espace Contrats, Audité, Idempotent
 
 ```
 POST /v1/spaces/contracts/documents/upload     Upload d'un document contractuel
@@ -1042,7 +1042,7 @@ GET /v1/spaces/contracts/documents?ownerType=MEMBER&ownerCode=MBR-...&statuses=A
 | `statuses`  | List\<DocumentStatus\> | Non | Filtrer par statut |
 | `q`         | String             | Non    | Recherche texte |
 
-#### Espace Financier — Audité, Idempotent
+#### Espace Financier, Audité, Idempotent
 
 ```
 POST /v1/spaces/financial/documents/upload     Upload d'un document financier
@@ -1057,7 +1057,7 @@ L'espace financier accepte en plus les filtres par dates :
 | `uploadedAfter` | LocalDate | Documents uploadés après cette date |
 | `uploadedBefore`| LocalDate | Documents uploadés avant cette date |
 
-#### Espace Actifs — Audité, Idempotent
+#### Espace Actifs, Audité, Idempotent
 
 ```
 POST /v1/spaces/assets/documents/upload        Upload d'un document d'actif
@@ -1065,7 +1065,7 @@ GET  /v1/spaces/assets/documents               Lister les documents d'actifs
 GET  /v1/spaces/assets/dashboard               Dashboard espace actifs
 ```
 
-#### Espace Administratif — Audité, Idempotent
+#### Espace Administratif, Audité, Idempotent
 
 ```
 POST /v1/spaces/administrative/documents/upload  Upload document administratif
@@ -1073,7 +1073,7 @@ GET  /v1/spaces/administrative/documents          Lister
 GET  /v1/spaces/administrative/dashboard          Dashboard
 ```
 
-#### Espace Général — Audité, Idempotent
+#### Espace Général, Audité, Idempotent
 
 ```
 POST /v1/spaces/general/documents/upload       Upload document général
@@ -1155,7 +1155,7 @@ Tous les endpoints d'upload retournent un `DocumentResponse` complet avec l'espa
 
 Le système de dossiers permet d'organiser les documents en arborescence hiérarchique (jusqu'à 10 niveaux). Chaque dossier appartient à un espace documentaire et peut optionnellement être lié à un propriétaire.
 
-### Créer un dossier — Audité
+### Créer un dossier, Audité
 
 ```
 POST /v1/document-folders
@@ -1217,7 +1217,7 @@ POST /v1/document-folders
 GET /v1/document-folders/{code}
 ```
 
-### Modifier un dossier — Audité
+### Modifier un dossier, Audité
 
 ```
 PATCH /v1/document-folders/{code}
@@ -1231,7 +1231,7 @@ PATCH /v1/document-folders/{code}
 }
 ```
 
-### Supprimer un dossier — Audité
+### Supprimer un dossier, Audité
 
 ```
 DELETE /v1/document-folders/{code}
@@ -1239,7 +1239,7 @@ DELETE /v1/document-folders/{code}
 
 Le dossier doit être **vide** (ni sous-dossiers ni documents). Sinon erreur 400.
 
-### Déplacer un dossier — Audité
+### Déplacer un dossier, Audité
 
 ```
 POST /v1/document-folders/{code}/move
@@ -1323,7 +1323,7 @@ GET /v1/document-folders/{code}/breadcrumb
 ]
 ```
 
-### Déplacer un document dans un dossier — Audité
+### Déplacer un document dans un dossier, Audité
 
 ```
 POST /v1/document-folders/{documentCode}/move-document
@@ -1381,7 +1381,7 @@ Le `DocumentResponse` inclut maintenant le dossier :
 
 > Base: `/v1/documents`
 
-### Upload batch (plusieurs fichiers) — Audité
+### Upload batch (plusieurs fichiers), Audité
 
 ```
 POST /v1/documents/upload-batch
@@ -1434,7 +1434,7 @@ Content-Type: multipart/form-data
 
 **Limites** : 20 fichiers max par batch. Le titre de chaque document est dérivé du nom de fichier.
 
-### Import ZIP — Audité
+### Import ZIP, Audité
 
 ```
 POST /v1/documents/import-zip
@@ -1527,7 +1527,7 @@ Circuit de validation multi-étapes pour les documents. Chaque workflow définit
 | `PARALLEL` | Toutes les étapes en parallèle |
 | `HIERARCHICAL` | Validation hiérarchique par niveau |
 
-### Créer un workflow — Audité
+### Créer un workflow, Audité
 
 ```
 POST /v1/document-workflows
@@ -1550,7 +1550,7 @@ POST /v1/document-workflows
 > **Saisie assistée :**
 > - `workflowType` → **Dropdown** : SIMPLE, SEQUENTIAL, PARALLEL, HIERARCHICAL
 > - `space` → **Dropdown** DocumentSpace
-> - `documentTypeCode` → **Select** via `GET /v1/document-types` — afficher `name`, envoyer `code`
+> - `documentTypeCode` → **Select** via `GET /v1/document-types` : afficher `name`, envoyer `code`
 > - `steps[].approverType` → **Dropdown** : USER, ROLE
 > - `steps[].approverValue` → si USER : **Autocomplete email** via recherche users. Si ROLE : **Dropdown** des rôles disponibles
 
@@ -1562,7 +1562,7 @@ GET  /v1/document-workflows/{code}
 DELETE /v1/document-workflows/{code}     (désactivation)
 ```
 
-### Démarrer un workflow sur un document — Audité
+### Démarrer un workflow sur un document, Audité
 
 ```
 POST /v1/documents/{documentCode}/start-workflow?workflowCode=WFL-202606-000001
@@ -1570,7 +1570,7 @@ POST /v1/documents/{documentCode}/start-workflow?workflowCode=WFL-202606-000001
 
 > **Saisie assistée :** `workflowCode` → **Select** via `GET /v1/document-workflows?activeOnly=true`. Afficher `name`, envoyer `code`.
 
-### Approuver / Rejeter l'étape courante — Audité
+### Approuver / Rejeter l'étape courante, Audité
 
 ```
 POST /v1/documents/{documentCode}/workflow/approve
@@ -1628,7 +1628,7 @@ GET /v1/document-workflows/my-pending
 > Endpoints authentifiés: `/v1/documents/{code}/share`, `/v1/document-folders/{code}/share`
 > Endpoint public: `/v1/shares/{token}`
 
-### Créer un lien de partage — Audité
+### Créer un lien de partage, Audité
 
 ```
 POST /v1/documents/{documentCode}/share
@@ -1676,7 +1676,7 @@ POST /v1/document-folders/{folderCode}/share
 GET /v1/shares/{token}
 ```
 
-### Révoquer un lien — Audité
+### Révoquer un lien, Audité
 
 ```
 DELETE /v1/shares/{token}
@@ -1708,7 +1708,7 @@ Contrôle d'accès fin par document ou dossier, par utilisateur ou rôle.
 
 `USER` · `ROLE`
 
-### Accorder une permission — Audité
+### Accorder une permission, Audité
 
 ```
 POST /v1/document-permissions
@@ -1731,7 +1731,7 @@ POST /v1/document-permissions
 > - `granteeId` → Si USER : **Autocomplete email** via recherche users (le backend retourne l'ID dans la réponse). Si ROLE : **Dropdown** des rôles
 > - `permission` → **Dropdown** : READ, DOWNLOAD, EDIT, REVIEW, DELETE, ADMIN
 
-### Révoquer une permission — Audité
+### Révoquer une permission, Audité
 
 ```
 DELETE /v1/document-permissions?targetType=FOLDER&targetCode=FLD-202606-000001&granteeType=USER&granteeId=8&permission=READ
@@ -1765,7 +1765,7 @@ Les permissions sur un dossier s'appliquent automatiquement à tous ses document
 
 Empêche les modifications concurrentes sur un document.
 
-### Verrouiller — Audité
+### Verrouiller, Audité
 
 ```
 POST /v1/documents/{code}/lock
@@ -1773,7 +1773,7 @@ POST /v1/documents/{code}/lock
 
 Le verrou expire automatiquement après **1 heure**. Un admin peut forcer le déverrouillage d'un document verrouillé par un autre utilisateur.
 
-### Déverrouiller — Audité
+### Déverrouiller, Audité
 
 ```
 POST /v1/documents/{code}/unlock
@@ -1788,7 +1788,7 @@ POST /v1/documents/{code}/unlock
 
 ---
 
-# PARTIE 2 — KYC (Know Your Customer)
+# PARTIE 2, KYC (Know Your Customer)
 
 ---
 
@@ -1823,11 +1823,11 @@ POST /v1/documents/{code}/unlock
 
 ---
 
-## 12. Dossiers KYC — Cycle de vie
+## 12. Dossiers KYC, Cycle de vie
 
 > Base: `/v1/kyc/cases`
 
-### Créer un dossier — Audité, Idempotent
+### Créer un dossier, Audité, Idempotent
 
 ```
 POST /v1/kyc/cases
@@ -1926,7 +1926,7 @@ GET /v1/kyc/cases
 | `expiringWithinDays` | Integer           | Non    | Documents expirant dans N jours      |
 | `riskLevel`          | KycRiskLevel      | Non    | Filtrer par niveau de risque         |
 
-### Soumettre un dossier — Audité, Idempotent
+### Soumettre un dossier, Audité, Idempotent
 
 ```
 POST /v1/kyc/cases/{code}/submit
@@ -1934,7 +1934,7 @@ POST /v1/kyc/cases/{code}/submit
 
 Valide que tous les documents requis (y compris les versos) sont fournis. Calcule le niveau de risque et le SLA.
 
-### Approuver un dossier — Audité, Idempotent
+### Approuver un dossier, Audité, Idempotent
 
 ```
 POST /v1/kyc/cases/{code}/approve
@@ -1958,7 +1958,7 @@ Effets secondaires :
 - `MEMBER` → statut passe à `ACTIVE`, wallet par défaut créé
 - `CUSTOMER` → statut passe à `ACTIVE`
 
-### Rejeter (demander correction) — Audité, Idempotent
+### Rejeter (demander correction), Audité, Idempotent
 
 ```
 POST /v1/kyc/cases/{code}/reject
@@ -1973,13 +1973,13 @@ POST /v1/kyc/cases/{code}/reject
 
 Le commentaire est **obligatoire**. Le dossier passe en `PENDING_CORRECTION`.
 
-### Assigner un reviewer — Audité
+### Assigner un reviewer, Audité
 
 ```
 PATCH /v1/kyc/cases/{code}/assign
 ```
 
-**Recommandé — par email :**
+**Recommandé, par email :**
 ```json
 { "email": "reviewer@bokati.com" }
 ```
@@ -1993,7 +1993,7 @@ Alternative par ID (usage interne uniquement) :
 
 Si le dossier est en `SUBMITTED`, il passe automatiquement en `UNDER_REVIEW`.
 
-### Modifier le niveau de risque — Audité
+### Modifier le niveau de risque, Audité
 
 ```
 PATCH /v1/kyc/cases/{code}/risk-level
@@ -2027,7 +2027,7 @@ GET /v1/kyc/cases/expiring-soon?days=30
 GET /v1/kyc/cases/{code}/missing-requirements
 ```
 
-**Réponse** : `List<KycRequirementStatus>` — uniquement les exigences non satisfaites.
+**Réponse** : `List<KycRequirementStatus>` : uniquement les exigences non satisfaites.
 
 ### Statut d'expiration des documents
 
@@ -2076,7 +2076,7 @@ GET /v1/kyc/cases/{code}/requirements
 }
 ```
 
-### Ajouter un requirement — Audité
+### Ajouter un requirement, Audité
 
 ```
 POST /v1/kyc/cases/{code}/requirements
@@ -2096,7 +2096,7 @@ POST /v1/kyc/cases/{code}/requirements
 | `documentTypeName` | String | Non | **Auto-résolu** par le backend depuis DocumentType. Ne pas demander à l'utilisateur |
 | `required` | Boolean | Non | Checkbox (défaut: `true`) |
 
-### Retirer un requirement — Audité
+### Retirer un requirement, Audité
 
 ```
 DELETE /v1/kyc/cases/{code}/requirements/{documentTypeCode}
@@ -2169,9 +2169,9 @@ Ces endpoints opèrent **uniquement** sur les documents appartenant au dossier s
 GET /v1/kyc/cases/{code}/review-queue
 ```
 
-**Réponse** : `List<KycDocumentResponse>` — documents en `PENDING` dans ce dossier.
+**Réponse** : `List<KycDocumentResponse>` : documents en `PENDING` dans ce dossier.
 
-### Approbation en masse dans le dossier — Audité, Idempotent
+### Approbation en masse dans le dossier, Audité, Idempotent
 
 ```
 POST /v1/kyc/cases/{code}/documents/bulk-approve
@@ -2198,7 +2198,7 @@ POST /v1/kyc/cases/{code}/documents/bulk-approve
 }
 ```
 
-### Rejet en masse dans le dossier — Audité, Idempotent
+### Rejet en masse dans le dossier, Audité, Idempotent
 
 ```
 POST /v1/kyc/cases/{code}/documents/bulk-reject
@@ -2214,7 +2214,7 @@ POST /v1/kyc/cases/{code}/documents/bulk-reject
 }
 ```
 
-### Demande de correction immédiate — Audité
+### Demande de correction immédiate, Audité
 
 ```
 POST /v1/kyc/cases/{code}/documents/request-correction
@@ -2229,7 +2229,7 @@ POST /v1/kyc/cases/{code}/documents/request-correction
 }
 ```
 
-**Réponse** : `KycDocumentResponse` — le document mis à jour avec statut `REJECTED`.
+**Réponse** : `KycDocumentResponse` : le document mis à jour avec statut `REJECTED`.
 
 ---
 
@@ -2255,7 +2255,7 @@ GET /v1/kyc/documents/rejected
 
 Valeurs acceptées pour `status` : `APPROVED`, `VERIFIED`, `REJECTED`, `REJECT`, `DISAPPROVED`
 
-### Approbation en masse globale — Audité, Idempotent
+### Approbation en masse globale, Audité, Idempotent
 
 ```
 POST /v1/kyc/documents/bulk-approve
@@ -2268,7 +2268,7 @@ POST /v1/kyc/documents/bulk-approve
 }
 ```
 
-### Rejet en masse global — Audité, Idempotent
+### Rejet en masse global, Audité, Idempotent
 
 ```
 POST /v1/kyc/documents/bulk-reject
@@ -2303,7 +2303,7 @@ Permettent de comparer automatiquement un champ extrait par OCR entre deux types
 GET /v1/kyc/cross-validation-rules?activeOnly=true
 ```
 
-### Créer une règle — Audité
+### Créer une règle, Audité
 
 ```
 POST /v1/kyc/cross-validation-rules
@@ -2327,7 +2327,7 @@ POST /v1/kyc/cross-validation-rules
 | `blocking`         | Boolean | Non    | Si `true`, bloque l'approbation en cas de mismatch        |
 | `active`           | Boolean | Non    | Règle active                                              |
 
-### Modifier — Audité
+### Modifier, Audité
 
 ```
 PUT /v1/kyc/cross-validation-rules/{id}
@@ -2344,7 +2344,7 @@ DELETE /v1/kyc/cross-validation-rules/{id}
 
 ## 18. Notes & Timeline
 
-### Ajouter une note — Audité
+### Ajouter une note, Audité
 
 ```
 POST /v1/kyc/cases/{code}/notes
@@ -2390,7 +2390,7 @@ GET /v1/kyc/cases/{code}/notes
 GET /v1/kyc/cases/{code}/timeline
 ```
 
-**Réponse** : `List<KycTimelineEntryResponse>` — événements triés chronologiquement.
+**Réponse** : `List<KycTimelineEntryResponse>` : événements triés chronologiquement.
 
 ```json
 [
@@ -2517,7 +2517,7 @@ Retourne un PDF contenant le rapport complet du dossier KYC (timeline, documents
 
 ---
 
-# PARTIE 3 — Intégration
+# PARTIE 3, Intégration
 
 ---
 
@@ -2630,7 +2630,7 @@ Retourne un PDF contenant le rapport complet du dossier KYC (timeline, documents
 
 ## 23. Recommandations d'écrans
 
-### Module GED — Ecrans recommandés
+### Module GED, Ecrans recommandés
 
 #### 1. Dashboard Documents
 - **Widgets** : total par statut, par catégorie, taux de rejet, temps moyen de revue, top tags
@@ -2656,21 +2656,21 @@ Retourne un PDF contenant le rapport complet du dossier KYC (timeline, documents
 - **Actions** : approve, reject, request-correction (unitaire ou en masse)
 - **Indicateurs** : documents > 48h en attente
 
-#### 5. Configuration — Types de documents
+#### 5. Configuration, Types de documents
 - **Vue** : CRUD sur les types de documents
 - **Source** : `GET/POST/PATCH/DELETE /v1/document-types`
 - **Formulaire** : code, nom, catégorie, ownerType, requiresBackSide, requiresExpiryDate, requiresReview, etc.
 
-#### 6. Configuration — Exigences documentaires
+#### 6. Configuration, Exigences documentaires
 - **Vue** : CRUD sur les requirements globaux
 - **Source** : `GET/POST/PATCH/DELETE /v1/document-requirements`
 - **Groupés par** : ownerType
 
-#### 7. Configuration — Tags
+#### 7. Configuration, Tags
 - **Vue** : gestion des tags (code, label, couleur, espace)
 - **Source** : `GET/POST/PUT/DELETE /v1/document-tags`
 
-#### 8. Configuration — Politiques de rétention
+#### 8. Configuration, Politiques de rétention
 - **Vue** : gestion des politiques d'archivage
 - **Source** : `GET/POST/PUT/DELETE /v1/document-retention-policies`
 
@@ -2716,7 +2716,7 @@ Retourne un PDF contenant le rapport complet du dossier KYC (timeline, documents
 
 ---
 
-### Module KYC — Ecrans recommandés
+### Module KYC, Ecrans recommandés
 
 #### 1. Dashboard KYC
 - **Widgets** : compteurs par statut, SLA (< 24h, > 48h, avg), expirations (7j/30j/60j), activité récente
@@ -2760,7 +2760,7 @@ Retourne un PDF contenant le rapport complet du dossier KYC (timeline, documents
 - **Sources** : `GET/POST/DELETE /v1/kyc/cases/{code}/requirements`
 - **Actions** : ajouter un type, retirer un type, voir quels sont satisfaits
 
-#### 7. Configuration — Règles de validation croisée
+#### 7. Configuration, Règles de validation croisée
 - **Vue** : CRUD sur les règles de comparaison inter-documents
 - **Source** : `GET/POST/PUT/DELETE /v1/kyc/cross-validation-rules`
 - **Formulaire** : document type 1, document type 2, champ à comparer, bloquant oui/non
@@ -2769,7 +2769,7 @@ Retourne un PDF contenant le rapport complet du dossier KYC (timeline, documents
 - **Vue** : formulaire de création
 - **Étapes** :
   1. Sélection du type de propriétaire et du propriétaire
-  2. Choix des pièces requises (multi-select depuis les types disponibles) — optionnel, sinon requirements globaux
+  2. Choix des pièces requises (multi-select depuis les types disponibles), optionnel, sinon requirements globaux
   3. Confirmation et création
 - **Source** : `GET /v1/document-types?ownerType=MEMBER`, `POST /v1/kyc/cases`
 
@@ -2783,7 +2783,7 @@ Retourne un PDF contenant le rapport complet du dossier KYC (timeline, documents
 | `DOCUMENT:REVIEW`   | review queue, bulk operations, analytics, export CSV, access logs |
 | `DOCUMENT:REVIEW`   | politiques de rétention (tous les endpoints)                 |
 
-Les endpoints KYC ne sont pas protégés par des permissions spécifiques au niveau contrôleur — la sécurité est gérée par les filtres d'authentification JWT. Les rôles admin ont accès à toutes les opérations KYC.
+Les endpoints KYC ne sont pas protégés par des permissions spécifiques au niveau contrôleur, la sécurité est gérée par les filtres d'authentification JWT. Les rôles admin ont accès à toutes les opérations KYC.
 
 ---
 

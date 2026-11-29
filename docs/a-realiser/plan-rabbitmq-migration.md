@@ -69,7 +69,7 @@ Redis reste pour : sessions HTTP uniquement
 ### 2.1 Dépendance Maven
 
 ```xml
-<!-- pom.xml — ajouter dans <dependencies> -->
+<!-- pom.xml, ajouter dans <dependencies> -->
 <dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-amqp</artifactId>
@@ -99,10 +99,10 @@ Redis reste pour : sessions HTTP uniquement
 </dependency>
 ```
 
-### 2.2 Infrastructure — Dev (Docker Compose)
+### 2.2 Infrastructure, Dev (Docker Compose)
 
 ```yaml
-# compose.yaml — ajouter ce service
+# compose.yaml, ajouter ce service
   rabbitmq:
     image: rabbitmq:4-management-alpine
     container_name: bokati-rabbitmq
@@ -134,7 +134,7 @@ Redis reste pour : sessions HTTP uniquement
 [rabbitmq_management,rabbitmq_stomp,rabbitmq_web_stomp].
 ```
 
-### 2.3 Infrastructure — Production (Heroku)
+### 2.3 Infrastructure, Production (Heroku)
 
 ```bash
 # Ajouter l'addon CloudAMQP (Little Lemur = $19/mois, suffisant pour 30k users)
@@ -255,12 +255,12 @@ bokati:
 ### 3.3 application-prod.yml
 
 ```yaml
-# CloudAMQP — les valeurs sont extraites de CLOUDAMQP_URL
+# CloudAMQP, les valeurs sont extraites de CLOUDAMQP_URL
 spring:
   rabbitmq:
     addresses: ${CLOUDAMQP_URL}
 
-# STOMP relay — CloudAMQP STOMP over TLS
+# STOMP relay, CloudAMQP STOMP over TLS
 bokati:
   websocket:
     use-stomp-relay: true
@@ -277,7 +277,7 @@ bokati:
 
 ## 4. Fichiers à créer
 
-### 4.1 Configuration RabbitMQ — Topology
+### 4.1 Configuration RabbitMQ, Topology
 
 **Fichier** : `core/configuration/RabbitMQConfig.java`
 
@@ -915,7 +915,7 @@ public class GraphApiRateLimiter {
 
 ## 5. Fichiers à modifier
 
-### 5.1 WebSocketConfig.java — STOMP Relay
+### 5.1 WebSocketConfig.java, STOMP Relay
 
 **Fichier** : `core/configuration/WebSocketConfig.java`
 
@@ -1017,15 +1017,15 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 }
 ```
 
-### 5.2 OutboxServiceImpl.java — Publier dans RabbitMQ au lieu de traiter synchrone
+### 5.2 OutboxServiceImpl.java, Publier dans RabbitMQ au lieu de traiter synchrone
 
 **Fichier** : `core/outbox/service/implementation/OutboxServiceImpl.java`
 
 **Changement dans `processPending()`** : Au lieu d'appeler `processor.process(event)` synchrone, le processor publie dans RabbitMQ. Le pattern outbox reste intact (garantie transactionnelle), mais le traitement est délégué à RabbitMQ.
 
-Aucun changement structurel dans OutboxServiceImpl — le changement est dans les **processors** qui publient dans RabbitMQ au lieu d'appeler les services synchrones.
+Aucun changement structurel dans OutboxServiceImpl, le changement est dans les **processors** qui publient dans RabbitMQ au lieu d'appeler les services synchrones.
 
-### 5.3 NotificationOutboxEventProcessor.java — Publier dans RabbitMQ
+### 5.3 NotificationOutboxEventProcessor.java, Publier dans RabbitMQ
 
 **Fichier** : `core/outbox/service/implementation/NotificationOutboxEventProcessor.java`
 
@@ -1131,7 +1131,7 @@ public class NotificationOutboxEventProcessor implements OutboxEventProcessor {
 }
 ```
 
-### 5.4 NotificationDispatchSupport.java — Publier dans RabbitMQ au lieu de Redis Pub/Sub
+### 5.4 NotificationDispatchSupport.java, Publier dans RabbitMQ au lieu de Redis Pub/Sub
 
 **Fichier** : `features/notification/service/support/NotificationDispatchSupport.java`
 
@@ -1229,7 +1229,7 @@ private void publishEmailToRabbit(NotificationMessage message) {
 }
 ```
 
-### 5.5 OttMailServiceImpl.java — Email OTP via queue CRITICAL
+### 5.5 OttMailServiceImpl.java, Email OTP via queue CRITICAL
 
 **Fichier** : `core/communication/mailService/implementation/OttMailServiceImpl.java`
 
@@ -1244,11 +1244,11 @@ private void publishEmailToRabbit(NotificationMessage message) {
 //   4. Retourner CompletableFuture.completedFuture(true)
 ```
 
-### 5.6 PasswordResetMailServiceImpl.java — Email Password Reset via queue CRITICAL
+### 5.6 PasswordResetMailServiceImpl.java, Email Password Reset via queue CRITICAL
 
-Même pattern que OttMailServiceImpl — publier dans `email.critical`.
+Même pattern que OttMailServiceImpl, publier dans `email.critical`.
 
-### 5.7 RedisPubSubConfig.java — Simplifier
+### 5.7 RedisPubSubConfig.java, Simplifier
 
 **Fichier** : `core/configuration/RedisPubSubConfig.java`
 
@@ -1259,7 +1259,7 @@ Option 2 : La garder si d'autres fonctionnalités futures ont besoin de Redis Pu
 
 **Recommandation** : Supprimer `RedisPubSubConfig.java` et les 3 subscribers Redis. Migrer les alertes admin et inventory vers RabbitMQ aussi.
 
-### 5.8 AsyncConfig.java — Ajuster les pools
+### 5.8 AsyncConfig.java, Ajuster les pools
 
 **Fichier** : `core/aysnc/AsyncConfig.java`
 
@@ -1270,12 +1270,12 @@ Option 2 : La garder si d'autres fonctionnalités futures ont besoin de Redis Pu
 // Les emails sont gérés par les consumers RabbitMQ avec leurs propres thread pools
 ```
 
-### 5.9 OutboxWorker.java — Réduire le polling
+### 5.9 OutboxWorker.java, Réduire le polling
 
 **Fichier** : `core/outbox/worker/OutboxWorker.java`
 
 ```yaml
-# application.yml — changer les defaults
+# application.yml, changer les defaults
 app:
   outbox:
     worker:
@@ -1283,7 +1283,7 @@ app:
       batch-size: 100         # 100 au lieu de 25
 ```
 
-### 5.10 NotificationWorker.java — Réduire le polling
+### 5.10 NotificationWorker.java, Réduire le polling
 
 ```yaml
 bokati:
@@ -1302,7 +1302,7 @@ bokati:
 | `core/event/subscriber/InAppNotificationRedisSubscriber.java` | Remplacé par `NotificationInAppConsumer` |
 | `core/event/subscriber/AdminAlertRedisSubscriber.java` | Remplacé par publication directe via STOMP relay |
 | `core/event/subscriber/InventoryAlertRedisSubscriber.java` | Remplacé par publication directe via STOMP relay |
-| `core/event/RedisEventPublisher.java` | Plus nécessaire — RabbitMQ remplace Redis Pub/Sub |
+| `core/event/RedisEventPublisher.java` | Plus nécessaire, RabbitMQ remplace Redis Pub/Sub |
 | `core/event/RedisChannelSubscriber.java` | Interface obsolète |
 | `core/event/RedisChannels.java` | Constantes obsolètes |
 | `core/configuration/RedisPubSubConfig.java` | Config Redis Pub/Sub obsolète |
@@ -1558,7 +1558,7 @@ CREATE INDEX IF NOT EXISTS idx_email_delivery_log_priority
 # CloudAMQP (auto-provisioned par l'addon)
 # CLOUDAMQP_URL=amqp://user:pass@host/vhost
 
-# STOMP relay — extraire du dashboard CloudAMQP
+# STOMP relay, extraire du dashboard CloudAMQP
 heroku config:set CLOUDAMQP_STOMP_HOST=<stomp-host-from-cloudamqp>
 heroku config:set CLOUDAMQP_STOMP_PORT=61614
 heroku config:set CLOUDAMQP_STOMP_USER=<user>
@@ -1568,7 +1568,7 @@ heroku config:set CLOUDAMQP_STOMP_PASS=<pass>
 heroku config:set BOKATI_WEBSOCKET_USE_STOMP_RELAY=true
 ```
 
-### 10.2 CloudAMQP — Activer STOMP
+### 10.2 CloudAMQP, Activer STOMP
 
 1. Aller sur le dashboard CloudAMQP (via Heroku add-on page)
 2. Configuration → Plugins → Activer `rabbitmq_stomp`
@@ -1576,7 +1576,7 @@ heroku config:set BOKATI_WEBSOCKET_USE_STOMP_RELAY=true
 
 ### 10.3 Procfile
 
-Aucun changement — l'app Spring Boot démarre les consumers RabbitMQ automatiquement via `@RabbitListener`.
+Aucun changement, l'app Spring Boot démarre les consumers RabbitMQ automatiquement via `@RabbitListener`.
 
 ```
 web: java -Dserver.port=$PORT -jar target/bokati-cowork-*.jar --spring.profiles.active=prod
@@ -1614,7 +1614,7 @@ heroku ps:scale web=2
 Ajouter un endpoint admin pour consulter et retraiter les messages DLQ :
 
 ```java
-// AdminRabbitController.java — à créer
+// AdminRabbitController.java, à créer
 // GET  /admin/rabbitmq/dlq/email    → lister les messages en DLQ
 // POST /admin/rabbitmq/dlq/email/{id}/retry → republier un message DLQ
 ```

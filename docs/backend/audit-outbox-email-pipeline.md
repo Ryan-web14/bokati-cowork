@@ -1,7 +1,7 @@
-# Audit — Pipeline Outbox & Email Delivery
+# Audit, Pipeline Outbox & Email Delivery
 
 > Date : 2026-06-30  
-> Statut : **Critique — problèmes bloquants identifiés**
+> Statut : **Critique, problèmes bloquants identifiés**
 
 ---
 
@@ -13,14 +13,14 @@ Trois défaillances majeures expliquent les symptômes signalés :
 |---|----------|--------------|----------|
 | E1 | Emails marqués `SENT` mais jamais reçus | Graph API renvoie 2xx sans délivrance réelle (mauvaise config tenant / expéditeur non vérifié / spam) | Critique |
 | E2 | OTP en `email.dlq`, jamais réenvoyé | Graph API lève une exception → DLQ sans consommateur | Critique |
-| P1 | Souscription reste `PENDING_ACTIVATION` après paiement | `@Async + @TransactionalEventListener` — exception silencieuse, zéro retry | Critique |
+| P1 | Souscription reste `PENDING_ACTIVATION` après paiement | `@Async + @TransactionalEventListener` : exception silencieuse, zéro retry | Critique |
 | P2 | Conflit de processors outbox sur `BOOKING` | `NotificationOutboxEventProcessor` intercepte les events avant `BookingOutboxEventProcessor` | Élevée |
 | P3 | Outbox events `FAILED` retentés à l'infini | Aucune limite de `attemptCount` | Moyenne |
 | P4 | Fenêtre de 5 min si crash pendant `PROCESSING` | `claimPending` et `process` dans des transactions séparées | Moyenne |
 
 ---
 
-## 1. Architecture du pipeline — État actuel
+## 1. Architecture du pipeline, État actuel
 
 ### 1.1 Outbox (transactions durables)
 
@@ -121,11 +121,11 @@ application.yml → bokati.email.sender-email, bokati.email.azure.*
 
 ---
 
-### [E2] OTP en `email.dlq` — email jamais envoyé
+### [E2] OTP en `email.dlq` : email jamais envoyé
 
 **Symptôme** : après tentative de connexion OTP, le message arrive dans `email.dlq` mais rien n'est reçu.
 
-**Cause** : le `EmailConsumer` lève une exception en appelant `GraphServiceClient.sendMail()`. Avec `setDefaultRequeueRejected(false)`, le message part directement en DLQ. La DLQ n'a **aucun consommateur** — les messages y stagnent indéfiniment.
+**Cause** : le `EmailConsumer` lève une exception en appelant `GraphServiceClient.sendMail()`. Avec `setDefaultRequeueRejected(false)`, le message part directement en DLQ. La DLQ n'a **aucun consommateur** : les messages y stagnent indéfiniment.
 
 Flux précis :
 ```
@@ -147,7 +147,7 @@ EmailConsumer.consumeCritical()      ← @RabbitListener("email.critical")
 
 **Vérification** :
 ```yaml
-# application.yml — à vérifier
+# application.yml, à vérifier
 bokati.email:
   azure:
     client-id:     ${AZURE_CLIENT_ID}
@@ -160,7 +160,7 @@ Valider que ces variables d'environnement sont correctement injectées en dev/pr
 **Bug secondaire** : `OttMailServiceImpl.sendOneTimeTokenMail()` passe `user.getEmail()` comme `firstname` dans le contexte Thymeleaf (ligne 29). Le template `ott-login` affichera l'adresse email à la place du prénom.
 
 ```java
-// OttMailServiceImpl.java:29 — BUG
+// OttMailServiceImpl.java:29, BUG
 context.setVariable("firstname", user.getEmail());  // ← doit être user.getFirstname() ou le display name
 ```
 
@@ -188,7 +188,7 @@ public void onPaymentTransactionWorkflow(PaymentTransactionWorkflowEvent event) 
 **Si `processor.process()` échoue** :
 - Le log enregistre l'erreur
 - La souscription reste `PENDING_ACTIVATION`
-- **Aucun mécanisme de retry** — ni outbox, ni requeue, ni relance automatique
+- **Aucun mécanisme de retry** : ni outbox, ni requeue, ni relance automatique
 
 **Scénarios de défaillance** :
 - `subscriptionService.getForService()` → base de données surchargée
@@ -207,7 +207,7 @@ public void onPaymentTransactionWorkflow(PaymentTransactionWorkflowEvent event) 
 
 **Symptôme** : certains events outbox liés aux bookings ne déclenchent pas l'email attendu.
 
-**Cause** : `NotificationOutboxEventProcessor.supports()` inclut `BOOKING` dans sa liste d'aggregates. `OutboxServiceImpl.resolveProcessor()` appelle `findFirst()` — le premier processor dont `supports()` retourne `true` gagne.
+**Cause** : `NotificationOutboxEventProcessor.supports()` inclut `BOOKING` dans sa liste d'aggregates. `OutboxServiceImpl.resolveProcessor()` appelle `findFirst()` : le premier processor dont `supports()` retourne `true` gagne.
 
 ```java
 // NotificationOutboxEventProcessor.java
@@ -222,20 +222,20 @@ public boolean supports(OutboxEvent event) {
 }
 ```
 
-Si `NotificationOutboxEventProcessor` est enregistré avant `BookingOutboxEventProcessor` dans la liste injectée, les events `aggregateType=BOOKING` sans préfixe `NOTIFICATION_` sont traités par le mauvais processor — notification in-app créée, email booking jamais envoyé.
+Si `NotificationOutboxEventProcessor` est enregistré avant `BookingOutboxEventProcessor` dans la liste injectée, les events `aggregateType=BOOKING` sans préfixe `NOTIFICATION_` sont traités par le mauvais processor, notification in-app créée, email booking jamais envoyé.
 
-**Idem pour** : `SUBSCRIPTION`, `PAYMENT`, `BILLING`, `WALLET`, `INVOICE` — tous présents dans `SUPPORTED_AGGREGATES` mais certains ont leurs propres processors spécialisés.
+**Idem pour** : `SUBSCRIPTION`, `PAYMENT`, `BILLING`, `WALLET`, `INVOICE` : tous présents dans `SUPPORTED_AGGREGATES` mais certains ont leurs propres processors spécialisés.
 
 ---
 
-### [P3] Outbox events `FAILED` — retry infini
+### [P3] Outbox events `FAILED` : retry infini
 
 **Symptôme** : un event en échec permanent est retryé indéfiniment.
 
 **Cause** : `processPending` récupère les events avec `status IN (PENDING, FAILED, PROCESSING)`. Il n'y a pas de condition sur `attemptCount`. Un event qui échoue systématiquement (ex. processor bug, donnée corrompue) sera retryé toutes les 30 secondes sans jamais s'arrêter.
 
 ```java
-// OutboxServiceImpl.java — claimPending()
+// OutboxServiceImpl.java, claimPending()
 List<OutboxEventStatus> POLLABLE = List.of(PENDING, FAILED, PROCESSING);
 // → aucune condition sur attemptCount
 ```
@@ -274,7 +274,7 @@ private static final long PROCESSING_LEASE_SECONDS = 300; // 5 minutes
 
 ## 4. Recommandations par priorité
 
-### Priorité 1 — Blockers immédiats
+### Priorité 1, Blockers immédiats
 
 #### 4.1 Diagnostiquer Graph API (E1 + E2)
 
@@ -283,7 +283,7 @@ Vérifier dans ce ordre :
 2. **Test direct Graph** : appeler `POST https://graph.microsoft.com/v1.0/users/{senderEmail}/sendMail` avec un token obtenu via les mêmes credentials. Si 401 → credentials invalides. Si 403 → permissions manquantes.
 3. **Permission Azure AD** : dans App Registrations → l'application → API Permissions → vérifier `Mail.Send` (Application, non Delegated) + Admin Consent accordé.
 4. **Message Trace M365** : admin.microsoft.com → Exchange → Mail Flow → Message Trace. Si l'email n'apparaît même pas dans les traces, Graph ne l'envoie pas vraiment.
-5. **DLQ** : les messages OTP sont dans `email.dlq` — les rejouer via le plugin RabbitMQ Management (`/api/queues/%2F/email.dlq/get` puis `/api/bindings`) ou l'API admin si elle expose la DLQ.
+5. **DLQ** : les messages OTP sont dans `email.dlq` : les rejouer via le plugin RabbitMQ Management (`/api/queues/%2F/email.dlq/get` puis `/api/bindings`) ou l'API admin si elle expose la DLQ.
 
 #### 4.2 Migrer l'activation post-paiement vers l'outbox (P1)
 
@@ -323,7 +323,7 @@ Bénéfices : retry automatique toutes les 30s, durabilité, traçabilité dans 
 
 ---
 
-### Priorité 2 — Corrections structurelles
+### Priorité 2, Corrections structurelles
 
 #### 4.3 Corriger le conflit `NotificationOutboxEventProcessor` (P2)
 
@@ -336,7 +336,7 @@ private static final Set<String> SUPPORTED_AGGREGATES = Set.of(
     "INVOICE", "QUOTE", "WALLET", "CASH_REGISTER", "INVENTORY", "ADMIN"
 );
 
-// Après — retirer BOOKING (a BookingOutboxEventProcessor)
+// Après, retirer BOOKING (a BookingOutboxEventProcessor)
 private static final Set<String> SUPPORTED_AGGREGATES = Set.of(
     "NOTIFICATION", "SUBSCRIPTION", "PAYMENT", "BILLING",
     "INVOICE", "QUOTE", "WALLET", "CASH_REGISTER", "INVENTORY", "ADMIN"
@@ -371,7 +371,7 @@ public void consumeDlq(EmailRabbitMessage message) {
 Ajouter une condition dans `claimPending()` :
 
 ```java
-// OutboxEventRepository — nouvelle query
+// OutboxEventRepository, nouvelle query
 List<OutboxEvent> findByStatusInAndAvailableAtLessThanEqualAndAttemptCountLessThanOrderByCreatedAtAsc(
     Collection<OutboxEventStatus> statuses, Instant now, int maxAttempts, Pageable pageable
 );
@@ -391,7 +391,7 @@ context.setVariable("firstname", user.getFirstname() != null ? user.getFirstname
 
 ---
 
-### Priorité 3 — Améliorations de robustesse
+### Priorité 3, Améliorations de robustesse
 
 #### 4.7 Réduire la fenêtre de lease PROCESSING (P4)
 

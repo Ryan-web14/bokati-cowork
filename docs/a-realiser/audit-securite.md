@@ -119,7 +119,7 @@ refusera désormais de démarrer, ce qui est le comportement voulu.
 
 Le filtre faisait trois choses dans une seule classe : choisir le plafond, compter, et répondre.
 Chacune avait son défaut, et le premier annulait les deux autres. Les trois sont désormais
-séparées — `RateLimitRules`, `RateLimitStore`, `ClientIpResolver` — et chacune se teste seule.
+séparées, `RateLimitRules`, `RateLimitStore`, `ClientIpResolver` : et chacune se teste seule.
 
 **L'adresse du client ne se choisit plus soi-même** (R1, le plus grave des quatre).
 Le compteur était indexé sur la **première** valeur de `X-Forwarded-For`. Cet en-tête se
@@ -135,8 +135,8 @@ du pair direct, qui ne se falsifie pas.
 **Plus aucune route sans plafond** (§2.6). La règle ne reconnaissait que les chemins commençant
 par `ApiPath.V1` et rendait `null` pour tout le reste · ce `null` voulait dire « passe sans
 compter ». Étaient donc illimités `/verify/**`, qui confirme l'existence d'un document à partir de
-son numéro — et les numéros sont séquentiels, donc le volume de facturation s'énumérait sans
-contrainte —, `/images/**`, `/public/quotes/sign`, et surtout
+son numéro, et les numéros sont séquentiels, donc le volume de facturation s'énumérait sans
+contrainte -, `/images/**`, `/public/quotes/sign`, et surtout
 `POST /verify/doc/{n}/compare`, qui **accepte un fichier sans authentification** et compare des
 PDF. Désormais `ruleFor` ne rend jamais `null` : un filet de 300 requêtes par minute attrape tout
 chemin non nommé ailleurs, et le dépôt de fichier a son propre plafond, à 5 par dix minutes.
@@ -144,13 +144,13 @@ chemin non nommé ailleurs, et le dépôt de fichier a son propre plafond, à 5 
 **Les routes sensibles ont leur propre plafond** (§2.1, §2.3). `unlock-account` et
 `email/verify/resend` n'avaient que le générique de 600 par minute : le premier annulait en partie
 le verrouillage après cinq échecs, le second servait à inonder la boîte d'un tiers. Les deux
-rejoignent le seau des codes à usage unique — 3 par dix minutes, compté **par chemin** pour qu'un
+rejoignent le seau des codes à usage unique, 3 par dix minutes, compté **par chemin** pour qu'un
 plafond n'en consomme pas l'autre. Les écritures anonymes sous `/public` (opportunités CRM,
 inscriptions à un événement, enquête de satisfaction) passent à 10 par dix minutes.
 
 **Le comptage est partagé entre les instances** (§6). Il vivait dans une table en mémoire du
 processus, avec trois conséquences : le plafond était multiplié par le nombre d'instances, un
-redémarrage le remettait à zéro — il suffisait d'attendre un déploiement —, et la table ne se
+redémarrage le remettait à zéro, il suffisait d'attendre un déploiement -, et la table ne se
 purgeait **jamais**, une clé par adresse et par chemin gardée indéfiniment, ce qui faisait du
 plafond lui-même un moyen d'épuiser la mémoire. Redis compte quand il répond (`INCR` y est
 atomique, et l'expiration de la clé tient la fenêtre sans qu'on la gère). S'il ne répond pas, on
@@ -181,8 +181,8 @@ valable aussi longtemps que la clé ; et **changer la clé révoque tous les pos
 puisque plus aucune signature ne se vérifie. Trente jours par défaut, configurable.
 
 **Les attributs manquants** · `Secure` (il partait en clair si le domaine était joignable en
-HTTP), `SameSite=Strict` — c'est ce seul attribut qui lui enlève son autorité ambiante, la
-protection CSRF étant désactivée globalement — et un `path` limité aux trois routes de pointage au
+HTTP), `SameSite=Strict` : c'est ce seul attribut qui lui enlève son autorité ambiante, la
+protection CSRF étant désactivée globalement, et un `path` limité aux trois routes de pointage au
 lieu de tout le domaine. L'ancien cookie est **activement expiré** à chaque passage : il porte la
 clé et resterait un an dans le navigateur des postes déjà activés.
 
@@ -521,8 +521,8 @@ Un secret HMAC de 62 caractères, valide, dans le dépôt. La production le surc
 ### J2 · Durée de vie de 25 heures par défaut · **élevé**
 
 `access-token-expiration-ms` vaut **90 000 000 ms** dans le code, soit 25 heures · le commentaire
-juste au-dessus dit « *Remettre 900000 millisecond* ». La production surcharge à 15 minutes, et
-`CLAUDE.md` annonce 15 minutes. Partout ailleurs, un jeton volé reste exploitable une journée.
+juste au-dessus dit « *Remettre 900000 millisecond* ». La production surcharge à 15 minutes.
+Partout ailleurs, un jeton volé reste exploitable une journée.
 
 ### J3 · Le type de jeton n'est pas exigé sur l'API · **moyen**
 

@@ -1,4 +1,4 @@
-# Plan d'amélioration — Module KYC & Upload de documents
+# Plan d'amélioration, Module KYC & Upload de documents
 
 > Date : 2026-07-01  
 > Branche cible : `feature/kyc-dynamic-upload`  
@@ -10,11 +10,11 @@
 
 1. [Contexte et objectifs](#1-contexte-et-objectifs)
 2. [Audit de l'existant](#2-audit-de-lexistant)
-3. [Phase 1 — Enrichissement de DocumentType](#3-phase-1--enrichissement-de-documenttype)
-4. [Phase 2 — Validation dynamique à l'upload](#4-phase-2--validation-dynamique-à-lupload)
-5. [Phase 3 — Admin KYC upload FRONT/BACK](#5-phase-3--admin-kyc-upload-frontback)
-6. [Phase 4 — Enrichissement des détails post-upload](#6-phase-4--enrichissement-des-détails-post-upload)
-7. [Phase 5 — Activer autoApproveAfterDays](#7-phase-5--activer-autoapprovearchdays)
+3. [Phase 1, Enrichissement de DocumentType](#3-phase-1--enrichissement-de-documenttype)
+4. [Phase 2, Validation dynamique à l'upload](#4-phase-2--validation-dynamique-à-lupload)
+5. [Phase 3, Admin KYC upload FRONT/BACK](#5-phase-3--admin-kyc-upload-frontback)
+6. [Phase 4, Enrichissement des détails post-upload](#6-phase-4--enrichissement-des-détails-post-upload)
+7. [Phase 5, Activer autoApproveAfterDays](#7-phase-5--activer-autoapprovearchdays)
 8. [Récapitulatif des fichiers touchés](#8-récapitulatif-des-fichiers-touchés)
 9. [Migrations Flyway](#9-migrations-flyway)
 10. [Seeds mis à jour](#10-seeds-mis-à-jour)
@@ -25,7 +25,7 @@
 
 ### Problème
 
-Le formulaire d'upload de documents KYC est aujourd'hui statique côté client et inexistant côté admin — tous les types de documents reçoivent les mêmes champs (`documentNumber`, `issueDate`, `expiryDate`) alors que leur pertinence dépend du type :
+Le formulaire d'upload de documents KYC est aujourd'hui statique côté client et inexistant côté admin, tous les types de documents reçoivent les mêmes champs (`documentNumber`, `issueDate`, `expiryDate`) alors que leur pertinence dépend du type :
 
 - Un **justificatif de domicile** n'a pas de numéro, pas de date d'émission et pas de date d'expiration.
 - Un **passeport** exige les trois.
@@ -53,10 +53,10 @@ De plus, l'admin n'a pas de chemin dédié pour uploader un document KYC au nom 
 |---|---|
 | `DocumentType.requiresExpiryDate` | Fonctionnel, vérifié dans `validateDocumentMetadata()` |
 | `DocumentType.requiresReview` | Fonctionnel, utilisé dans `initialDocumentStatus()` |
-| `DocumentType.requiresBackSide` | Champ présent mais **jamais enforced côté admin** — uniquement géré dans `ClientKycService` |
+| `DocumentType.requiresBackSide` | Champ présent mais **jamais enforced côté admin** : uniquement géré dans `ClientKycService` |
 | `DocumentType.autoApprove` | En base + model, **absent du `DocumentTypeRequest`** → non modifiable via API |
 | `DocumentType.autoApproveAfterDays` | En base + model, **jamais consommé par aucun job** → code mort |
-| Upload admin | Endpoint générique `/documents/upload` — pas de logique FRONT/BACK |
+| Upload admin | Endpoint générique `/documents/upload` : pas de logique FRONT/BACK |
 | Upload client | `ClientKycService.uploadDocument()` gère FRONT/BACK mais valide les MIME de façon hardcodée |
 | Validation upload | `validateDocumentMetadata()` vérifie seulement `expiryDate` et la taille |
 
@@ -74,12 +74,12 @@ De plus, l'admin n'a pas de chemin dédié pour uploader un document KYC au nom 
 
 ---
 
-## 3. Phase 1 — Enrichissement de DocumentType
+## 3. Phase 1, Enrichissement de DocumentType
 
 ### 3.1 Nouveaux champs sur l'entité
 
 ```java
-// DocumentType.java — champs à ajouter
+// DocumentType.java, champs à ajouter
 @Column(name = "requires_issue_date", nullable = false)
 private Boolean requiresIssueDate = false;
 
@@ -90,7 +90,7 @@ private Boolean requiresDocumentNumber = false;
 Réparer également les champs existants omis du DTO :
 
 ```java
-// DocumentTypeRequest.java — champs à ajouter
+// DocumentTypeRequest.java, champs à ajouter
 private Boolean requiresIssueDate;
 private Boolean requiresDocumentNumber;
 private Boolean autoApprove;         // existait en base, absent du DTO
@@ -127,7 +127,7 @@ public class DocumentUploadConfigResponse {
 ```
 
 **Endpoint :** `GET /api/v1/documents/types/{code}/upload-config`  
-Autorisation : public (authentifié uniquement) — utilisé par le frontend pour construire le formulaire.
+Autorisation : public (authentifié uniquement), utilisé par le frontend pour construire le formulaire.
 
 Exemple de réponse pour `CNI` :
 ```json
@@ -163,7 +163,7 @@ Exemple pour `JUSTIFICATIF_DOMICILE` :
 
 ---
 
-## 4. Phase 2 — Validation dynamique à l'upload
+## 4. Phase 2, Validation dynamique à l'upload
 
 ### 4.1 Composant `DocumentUploadValidator`
 
@@ -204,7 +204,7 @@ public class DocumentUploadValidator {
 ### 4.2 Détection du mode dans `DocumentServiceImpl`
 
 ```java
-// Dans upload() — avant validateDocumentMetadata()
+// Dans upload(), avant validateDocumentMetadata()
 boolean isAdminUpload = securityContext.hasAuthority("DOCUMENT:ADMIN_UPLOAD");
 if (isAdminUpload) {
     uploadValidator.validateForAdmin(metadata, documentType);
@@ -217,7 +217,7 @@ if (isAdminUpload) {
 
 Dans `ClientKycService`, supprimer :
 ```java
-// AVANT — hardcodé
+// AVANT, hardcodé
 private static final Set<String> ALLOWED_MIME = Set.of("application/pdf", "image/jpeg", "image/png");
 ```
 
@@ -225,7 +225,7 @@ Remplacer par la validation déléguée au `DocumentUploadValidator` qui lit `do
 
 ---
 
-## 5. Phase 3 — Admin KYC upload FRONT/BACK
+## 5. Phase 3, Admin KYC upload FRONT/BACK
 
 ### 5.1 Nouveau service partagé `KycDocumentUploadService`
 
@@ -282,7 +282,7 @@ Paramètres multipart :
 
 ---
 
-## 6. Phase 4 — Enrichissement des détails post-upload
+## 6. Phase 4, Enrichissement des détails post-upload
 
 ### 6.1 Nouveau DTO
 
@@ -310,7 +310,7 @@ Logique :
 
 ---
 
-## 7. Phase 5 — Activer autoApproveAfterDays
+## 7. Phase 5, Activer autoApproveAfterDays
 
 ### 7.1 Ajout dans `DocumentLifecycleWorker`
 
@@ -463,4 +463,4 @@ Phase 5 (auto-approve)
 
 ---
 
-*Document technique — Bokati Cowork / Elle A Osé. Ne pas distribuer.*
+*Document technique, Bokati Cowork / Elle A Osé. Ne pas distribuer.*

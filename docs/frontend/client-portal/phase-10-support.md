@@ -1,10 +1,10 @@
-# Portail Client — Phase 10 : Guide Frontend — Support & Base de connaissances
+# Portail Client, Phase 10 : Guide Frontend, Support & Base de connaissances
 
 Tous les endpoints requièrent `Authorization: Bearer <accessToken>`.
 
 ---
 
-## Tickets de support — `/client/support/tickets`
+## Tickets de support, `/client/support/tickets`
 
 ### POST `/client/support/tickets`
 
@@ -43,7 +43,7 @@ Crée un nouveau ticket de support.
 | `KYC` | Vérification d'identité |
 | `OTHER` | Autre |
 
-**Réponse — `201 Created` :** `SupportTicketResponse`
+**Réponse, `201 Created` :** `SupportTicketResponse`
 
 ---
 
@@ -67,7 +67,7 @@ Liste les tickets du membre, les plus récents en premier.
 | `RESOLVED` | Résolu |
 | `CLOSED` | Clôturé |
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "data": [
@@ -102,7 +102,7 @@ Liste les tickets du membre, les plus récents en premier.
 
 Retourne le résumé des tickets du membre. Utiliser pour le widget tableau de bord.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "totalTickets": 5,
@@ -121,7 +121,7 @@ Retourne le résumé des tickets du membre. Utiliser pour le widget tableau de b
 
 Retourne le détail complet d'un ticket avec tous ses messages.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "ticketNumber": "TKT-2026-0001",
@@ -179,7 +179,7 @@ Ajoute un message au ticket.
 
 **Contrainte :** `content` requis, max 10 000 caractères.
 
-**Réponse — `201 Created` :** Le message créé.
+**Réponse, `201 Created` :** Le message créé.
 
 ---
 
@@ -193,7 +193,7 @@ Téléverse une pièce jointe sur le ticket. **Content-Type : `multipart/form-da
 | `file` | Fichier à uploader (image, PDF, etc.) |
 | `messageId` | ID du message associé (optionnel) |
 
-**Réponse — `201 Created` :** Métadonnées de la pièce jointe.
+**Réponse, `201 Created` :** Métadonnées de la pièce jointe.
 
 ---
 
@@ -209,7 +209,7 @@ Ferme un ticket résolu. Ne peut être effectué que si `status = RESOLVED` ou `
 
 **Corps :** Aucun.
 
-**Réponse — `200 OK` :** Ticket mis à jour avec `status: "CLOSED"`.
+**Réponse, `200 OK` :** Ticket mis à jour avec `status: "CLOSED"`.
 
 ---
 
@@ -217,11 +217,11 @@ Ferme un ticket résolu. Ne peut être effectué que si `status = RESOLVED` ou `
 
 Réouvre un ticket fermé.
 
-**Réponse — `200 OK` :** Ticket mis à jour avec `status: "OPEN"`.
+**Réponse, `200 OK` :** Ticket mis à jour avec `status: "OPEN"`.
 
 ---
 
-## Base de connaissances — `/client/support/knowledge-base`
+## Base de connaissances, `/client/support/knowledge-base`
 
 ### GET `/client/support/knowledge-base`
 
@@ -234,7 +234,7 @@ Liste les articles de la base de connaissances.
 | `search` | String | Recherche textuelle dans le titre et le contenu |
 | `page` / `size` | int | Pagination |
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "data": [
@@ -257,7 +257,7 @@ Liste les articles de la base de connaissances.
 
 Retourne le contenu complet d'un article.
 
-**Réponse — `200 OK` :**
+**Réponse, `200 OK` :**
 ```json
 {
   "articleCode": "KB-2026-0001",
@@ -277,7 +277,7 @@ Retourne le contenu complet d'un article.
 
 ---
 
-## Flux UX — Page d'aide
+## Flux UX, Page d'aide
 
 ```
 ┌─────────────────────────────────────────────────┐

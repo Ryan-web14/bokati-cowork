@@ -1,4 +1,4 @@
-# GED — Dossiers, espaces, tags & métadonnées
+# GED, Dossiers, espaces, tags & métadonnées
 
 > **Base URL** : `https://api.elleaose.com/sni/api/v1`
 > **Back-office uniquement.** Aucune permission spécifique déclarée sur ces contrôleurs.
@@ -6,13 +6,13 @@
 
 Trois façons complémentaires d'organiser les documents :
 
-- **Dossiers** (`/document-folders`) — arborescence libre créée par l'utilisateur.
-- **Espaces** (`/spaces`) — 5 raccourcis fixes (contrats, financier, actifs, administratif, général).
-- **Tags & métadonnées** — étiquettes du catalogue + paires clé/valeur libres sur un document.
+- **Dossiers** (`/document-folders`), arborescence libre créée par l'utilisateur.
+- **Espaces** (`/spaces`), 5 raccourcis fixes (contrats, financier, actifs, administratif, général).
+- **Tags & métadonnées** : étiquettes du catalogue + paires clé/valeur libres sur un document.
 
 ---
 
-## Partie A — Dossiers (arborescence) · `/document-folders`
+## Partie A, Dossiers (arborescence) · `/document-folders`
 
 ### A.1 Le modèle `FolderDetailResponse`
 
@@ -62,10 +62,10 @@ Content-Type: application/json
 | Champ | Obligatoire | Description |
 |---|---|---|
 | `name` | ✅ | Nom du dossier. |
-| `parentCode` | — | Code du dossier parent ; **nul = dossier racine**. |
-| `space` | — | `DocumentSpace` de rattachement. |
-| `ownerType` / `ownerCode` | — | Rattache le dossier à un propriétaire. |
-| `description` / `color` / `icon` | — | Métadonnées d'affichage. |
+| `parentCode` | | Code du dossier parent ; **nul = dossier racine**. |
+| `space` | | `DocumentSpace` de rattachement. |
+| `ownerType` / `ownerCode` | | Rattache le dossier à un propriétaire. |
+| `description` / `color` / `icon` | | Métadonnées d'affichage. |
 
 **Réponse** `201 Created` → `FolderDetailResponse`.
 
@@ -138,7 +138,7 @@ Content-Type: application/json
 
 ---
 
-## Partie B — Espaces · `/spaces`
+## Partie B, Espaces · `/spaces`
 
 Cinq espaces fixes, chacun avec les 3 mêmes opérations : **upload**, **liste**, **dashboard**. Pour éditer/supprimer/télécharger un document précis, passez par [ged-documents-core.md](./ged-documents-core.md) via son `code`.
 
@@ -165,13 +165,13 @@ Partie `file` + champs `SpaceDocumentUploadRequest` :
 | `ownerCode` | ✅ | Code public du propriétaire. |
 | `documentTypeCode` | ✅ | Type de document. |
 | `title` | ✅ | Titre affiché. |
-| `description` | — | Texte libre. |
-| `documentNumber` | — | Numéro sur la pièce. |
-| `issueDate` / `expiryDate` | — | `yyyy-MM-dd`. |
-| `referenceCode` | — | Référence métier libre. |
-| `folderCode` | — | Dossier de destination. |
-| `tagCodes` | — | Codes de tags. |
-| `metadata` | — | Map clé/valeur. |
+| `description` | | Texte libre. |
+| `documentNumber` | | Numéro sur la pièce. |
+| `issueDate` / `expiryDate` | | `yyyy-MM-dd`. |
+| `referenceCode` | | Référence métier libre. |
+| `folderCode` | | Dossier de destination. |
+| `tagCodes` | | Codes de tags. |
+| `metadata` | | Map clé/valeur. |
 
 **Réponse** `201 Created` → `DocumentResponse` (avec `space` renseigné). Ces uploads portent `@Idempotent`.
 
@@ -190,11 +190,11 @@ GET /spaces/{space}/dashboard
 ```
 Aucun paramètre. **Réponse** → `DocumentDashboardResponse` (voir [ged-documents-core.md](./ged-documents-core.md) §10).
 
-> ⚠️ `KYC_SPACE` (6ᵉ valeur de l'enum `DocumentSpace`) n'a **pas** de wrapper ici — les documents KYC passent par le [module KYC dédié](./kyc-cases.md), pas par `/spaces`.
+> ⚠️ `KYC_SPACE` (6ᵉ valeur de l'enum `DocumentSpace`) n'a **pas** de wrapper ici, les documents KYC passent par le [module KYC dédié](./kyc-cases.md), pas par `/spaces`.
 
 ---
 
-## Partie C — Tags & métadonnées
+## Partie C, Tags & métadonnées
 
 Deux responsabilités sous le même contrôleur : le **catalogue** de tags et leur **assignation** aux documents, plus les **métadonnées** libres.
 

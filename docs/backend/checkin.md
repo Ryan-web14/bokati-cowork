@@ -1,4 +1,4 @@
-  # Check-in & Booking Modification — Backend Documentation
+  # Check-in & Booking Modification, Backend Documentation
 
 ## 1. Configuration
 
@@ -99,7 +99,7 @@ These endpoints require authentication and bypass all time/geolocation restricti
 |---|---|
 | `PATCH /sni/api/v1/bookings/{bookingNumber}/check-in` | Standard check-in (time-restricted for non-admins, unrestricted for admins) |
 | `PATCH /sni/api/v1/bookings/check-in/qr/{checkInToken}` | Check-in by QR token (same rules) |
-| `PATCH /sni/api/v1/bookings/{bookingNumber}/early-check-in` | **Explicit early check-in** — always bypasses time window, admin only |
+| `PATCH /sni/api/v1/bookings/{bookingNumber}/early-check-in` | **Explicit early check-in** : always bypasses time window, admin only |
 
 **`early-check-in` request body** (`BookingCheckRequest`, optional):
 ```json
@@ -112,7 +112,7 @@ These endpoints require authentication and bypass all time/geolocation restricti
 
 All endpoints below require authentication. No Flyway migration needed (existing columns used).
 
-### 3a. Transfer — `PATCH /sni/api/v1/bookings/{bookingNumber}/transfer`
+### 3a. Transfer, `PATCH /sni/api/v1/bookings/{bookingNumber}/transfer`
 
 Reassigns a booking to a different owner. Works on any status except `COMPLETED` or `CANCELLED`.
 
@@ -131,13 +131,13 @@ Reassigns a booking to a different owner. Works on any status except `COMPLETED`
 ```
 
 - `newOwnerType` and `newOwnerCode` are required.
-- `newContactName/Email/Phone` are optional — only updated if provided.
+- `newContactName/Email/Phone` are optional, only updated if provided.
 - When `sendEmail: true`, sends a `BOOKING_CONFIRMED` email to the new contact email.
 - Writes a `BOOKING_TRANSFERRED` event to the audit log.
 
 ---
 
-### 3b. Reschedule — `PATCH /sni/api/v1/bookings/{bookingNumber}/reschedule`
+### 3b. Reschedule, `PATCH /sni/api/v1/bookings/{bookingNumber}/reschedule`
 
 Changes the start/end time of a `CONFIRMED` or `PENDING_APPROVAL` booking.
 
@@ -162,13 +162,13 @@ Changes the start/end time of a `CONFIRMED` or `PENDING_APPROVAL` booking.
 7. Writes history + `BOOKING_RESCHEDULED` event
 8. Sends `BOOKING_CONFIRMED` email with updated times if `sendEmail: true`
 
-**Note:** Minimum booking notice (`ResourcePolicy.minBookingNoticeMinutes`) is **not** enforced for admin reschedule. Slot alignment (30-minute boundaries) is also not validated — admin has full freedom.
+**Note:** Minimum booking notice (`ResourcePolicy.minBookingNoticeMinutes`) is **not** enforced for admin reschedule. Slot alignment (30-minute boundaries) is also not validated, admin has full freedom.
 
 **Note on entitlements:** If the booking uses passes or subscriptions and the duration changes significantly, the entitlement quantity is NOT automatically adjusted. Handle billing adjustments manually if needed.
 
 ---
 
-### 3c. Change Resource — `PATCH /sni/api/v1/bookings/{bookingNumber}/change-resource`
+### 3c. Change Resource, `PATCH /sni/api/v1/bookings/{bookingNumber}/change-resource`
 
 Moves a `CONFIRMED` booking to a different resource at the same time slot.
 
@@ -224,5 +224,5 @@ Admins are still unrestricted (bypass the check entirely).
 ## 6. Security Notes
 
 - The `bokati_scanner` cookie is `HttpOnly`. In production, configure `Secure` and `SameSite=Strict` via a `CookieSerializer` bean or reverse-proxy settings.
-- The `CHECKIN_SCANNER_KEY` must be a strong random string (UUID v4 or similar). Rotate it if compromised — all existing scanner cookies immediately become invalid.
+- The `CHECKIN_SCANNER_KEY` must be a strong random string (UUID v4 or similar). Rotate it if compromised, all existing scanner cookies immediately become invalid.
 - The `/sni/api/v1/public/**` pattern is `permitAll` in `SecurityConfig`. No JWT is required for any public check-in endpoints.

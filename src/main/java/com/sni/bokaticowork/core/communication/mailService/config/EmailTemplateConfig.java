@@ -34,7 +34,6 @@ public class EmailTemplateConfig {
         return new BrandingDialect(emailBranding);
     }
 
-    //@Bean(name = "emailTemplateEngine")
     public SpringTemplateEngine emailTemplateEngine(ITemplateResolver resolver) {
         SpringTemplateEngine engine = new SpringTemplateEngine();
         engine.setTemplateResolver(resolver);

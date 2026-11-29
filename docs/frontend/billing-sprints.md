@@ -1,4 +1,4 @@
-3# Guide Frontend — Devis & Factures : Fonctionnalités Sprint 1, 2, 3
+3# Guide Frontend, Devis & Factures : Fonctionnalités Sprint 1, 2, 3
 
 Base API : `/sni/api/v1`
 
@@ -8,7 +8,7 @@ Ce document complète les guides `billing-frontend-api.md` et `billing-payment-f
 
 ## 1. Structures mises à jour
 
-### 1.1 Ligne de document — `CreateBillingDocumentLineRequest`
+### 1.1 Ligne de document, `CreateBillingDocumentLineRequest`
 
 ```json
 {
@@ -16,7 +16,7 @@ Ce document complète les guides `billing-frontend-api.md` et `billing-payment-f
   "lineType": "SERVICE",
   "itemCode": "ESPACE-001",
   "description": "Location salle de réunion",
-  "detailedDescription": "Salle Etoile — 8 places",
+  "detailedDescription": "Salle Etoile, 8 places",
   "quantity": 2,
   "unit": "jour",
   "unitPrice": 25000,
@@ -44,7 +44,7 @@ Nouveaux champs :
 
 ---
 
-### 1.2 Document — `CreateManualBillingDocumentRequest` / `CreateBillingDocumentRequest`
+### 1.2 Document, `CreateManualBillingDocumentRequest` / `CreateBillingDocumentRequest`
 
 Tous les nouveaux champs sont **optionnels**.
 
@@ -52,7 +52,7 @@ Tous les nouveaux champs sont **optionnels**.
 {
   "customerType": "MEMBER",
   "customerCode": "MBR-0042",
-  "title": "Devis espaces coworking — Juin 2026",
+  "title": "Devis espaces coworking, Juin 2026",
   "description": "...",
   "terms": "...",
   "currency": "XAF",
@@ -81,7 +81,7 @@ Tous les nouveaux champs sont **optionnels**.
     "includedLineOrders": null,
     "excludedLineOrders": [3],
     "paymentReference": "AV-2026-0042",
-    "referenceLabel": "Acompte 30% — Devis DEV-2026-0042",
+    "referenceLabel": "Acompte 30%, Devis DEV-2026-0042",
     "dueDate": "2026-05-25",
     "notes": null
   },
@@ -103,7 +103,7 @@ Tous les nouveaux champs sont **optionnels**.
 | `projectCode` | string | Regroupement par projet / affaire |
 | `salespersonCode` | string | Code utilisateur du commercial rattaché |
 | `deliveryAddressJson` | string JSON | Adresse de livraison si différente de l'adresse de facturation |
-| `language` | string | `fr` (défaut) ou `en` — langue du PDF généré |
+| `language` | string | `fr` (défaut) ou `en` : langue du PDF généré |
 | `exchangeRate` | number | Taux de change si devise ≠ devise de base (optionnel) |
 
 #### Référence de paiement (Sprint 1)
@@ -116,7 +116,7 @@ Tous les nouveaux champs sont **optionnels**.
 
 #### Acompte (Sprint 1)
 
-Objet `advance` — inclus à la création du document.
+Objet `advance` : inclus à la création du document.
 
 | Champ | Type | Requis | Description |
 |---|---|---|---|
@@ -138,7 +138,7 @@ FIXED_AMOUNT → computedAmount = min(advanceValue, base)
 
 #### Escompte pour paiement anticipé (Sprint 2)
 
-Objet `earlyPaymentDiscount` — inclus à la création.
+Objet `earlyPaymentDiscount` : inclus à la création.
 
 | Champ | Type | Requis | Description |
 |---|---|---|---|
@@ -148,7 +148,7 @@ Objet `earlyPaymentDiscount` — inclus à la création.
 
 ---
 
-### 1.3 Réponse document — `BillingDocumentResponse`
+### 1.3 Réponse document, `BillingDocumentResponse`
 
 La réponse inclut désormais tous les nouveaux champs.
 
@@ -213,7 +213,7 @@ La réponse inclut désormais tous les nouveaux champs.
     "includedLineOrders": null,
     "excludedLineOrders": [3],
     "paymentReference": "AV-2026-0042",
-    "referenceLabel": "Acompte 30% — Devis DEV-2026-0042",
+    "referenceLabel": "Acompte 30%, Devis DEV-2026-0042",
     "dueDate": "2026-05-25",
     "status": "PENDING",
     "paidAt": null,
@@ -248,7 +248,7 @@ Champs clés à noter :
 
 ---
 
-## 2. Lignes optionnelles — devis interactif (Sprint 2)
+## 2. Lignes optionnelles, devis interactif (Sprint 2)
 
 Les lignes `optional: true` sont calculées individuellement mais **exclues du total du devis**. Elles représentent des options que le client peut accepter ou refuser.
 
@@ -264,7 +264,7 @@ Options disponibles        Sous-total options : 12 000 XAF
 Total si toutes options    66 405 XAF  ← calculer côté front
 ```
 
-### Endpoint — sélectionner des options
+### Endpoint, sélectionner des options
 
 ```http
 PATCH /billing/quotes/{quoteNumber}/select-options
@@ -421,10 +421,10 @@ Réponse : `BillingDocumentResponse` complet avec `status: "ACCEPTED"` et `signa
 | `signature.status` | Signification |
 |---|---|
 | `PENDING` | Email envoyé, le client n'a pas encore signé |
-| `SIGNED` | Devis signé — le document est en `ACCEPTED` |
+| `SIGNED` | Devis signé, le document est en `ACCEPTED` |
 | `EXPIRED` | Le lien de 7 jours a expiré |
 
-Pour renvoyer un nouveau lien : rappeler `POST /billing/quotes/{n}/request-signature` — un nouveau token est créé.
+Pour renvoyer un nouveau lien : rappeler `POST /billing/quotes/{n}/request-signature` : un nouveau token est créé.
 
 ---
 
@@ -445,7 +445,7 @@ Pour renvoyer un nouveau lien : rappeler `POST /billing/quotes/{n}/request-signa
 
 ### Endpoints inchangés (compatibilité ascendante)
 
-Tous les endpoints existants restent compatibles. Les nouveaux champs des requêtes sont optionnels — les anciens payloads sans les nouveaux champs continuent de fonctionner.
+Tous les endpoints existants restent compatibles. Les nouveaux champs des requêtes sont optionnels, les anciens payloads sans les nouveaux champs continuent de fonctionner.
 
 ---
 
@@ -453,7 +453,7 @@ Tous les endpoints existants restent compatibles. Les nouveaux champs des requê
 
 ### Formulaire de création devis / facture (onglets suggérés)
 
-**Onglet 1 — Informations générales**
+**Onglet 1, Informations générales**
 - Client (type + code ou snapshot)
 - Titre, description
 - Date d'émission, date d'échéance
@@ -462,29 +462,29 @@ Tous les endpoints existants restent compatibles. Les nouveaux champs des requê
 - Projet (`projectCode`)
 - Langue (`language`)
 
-**Onglet 2 — Lignes**
+**Onglet 2, Lignes**
 - Tableau de lignes avec : description, `unit`, quantité, prix unitaire, remise ligne, taxable
 - `externalReference` et `notes` en champs secondaires (accordéon ou tooltip)
 - Checkbox "Ligne optionnelle" → `optional: true`
 - Bouton "Ajouter une ligne"
 
-**Onglet 3 — Remises & Taxes**
+**Onglet 3, Remises & Taxes**
 - Liste des remises globales (`discounts`) : type + valeur
 - Escompte pour paiement anticipé (`earlyPaymentDiscount`) : taux + date limite
 
-**Onglet 4 — Acompte**
+**Onglet 4, Acompte**
 - Choix : Pourcentage ou Montant fixe
 - Valeur de l'acompte
 - Lignes incluses / exclues (sélecteur multi-choix sur les numéros de ligne)
 - Référence de paiement de l'acompte
 - Date d'échéance
 
-**Onglet 5 — Paiement & Coordonnées bancaires**
+**Onglet 5, Paiement & Coordonnées bancaires**
 - Référence de paiement principale (`paymentReference`)
 - Instructions de paiement (`paymentInstructions`)
 - Coordonnées bancaires (`bankDetailsJson`)
 - Adresse de livraison si différente (`deliveryAddressJson`)
-- Taux de change (`exchangeRate`) — si multi-devise activé
+- Taux de change (`exchangeRate`), si multi-devise activé
 
 ### Carte de statut du devis (timeline)
 
@@ -529,7 +529,7 @@ Authorization: Bearer {token}
 {
   "customerType": "MEMBER",
   "customerCode": "MBR-0042",
-  "title": "Devis location espaces — Juin 2026",
+  "title": "Devis location espaces, Juin 2026",
   "currency": "XAF",
   "issueDate": "2026-05-17",
   "dueDate": "2026-06-17",
@@ -545,7 +545,7 @@ Authorization: Bearer {token}
     {
       "lineOrder": 1,
       "lineType": "SERVICE",
-      "description": "Bureau partagé — open space",
+      "description": "Bureau partagé, open space",
       "quantity": 20,
       "unit": "jour",
       "unitPrice": 5000,
@@ -578,7 +578,7 @@ Authorization: Bearer {token}
     "advanceValue": 30,
     "excludedLineOrders": [3],
     "paymentReference": "AV-2026-0042",
-    "referenceLabel": "Acompte 30% — Devis DEV-2026-0042",
+    "referenceLabel": "Acompte 30%, Devis DEV-2026-0042",
     "dueDate": "2026-05-25"
   },
   "earlyPaymentDiscount": {
@@ -599,7 +599,7 @@ Authorization: Bearer {token}
 **Ce que le backend calcule automatiquement :**
 - Montants ligne 1 : 20 × 5000 = 100 000, remise 10% = 10 000, net = 90 000
 - Montants ligne 2 : 4 × 15 000 = 60 000 (pas de remise)
-- Ligne 3 (`optional: true`) : 20 000 — calculée mais **non** incluse dans le total
+- Ligne 3 (`optional: true`) : 20 000, calculée mais **non** incluse dans le total
 - `totalAmount` = 150 000 + taxes (lignes 1 + 2 uniquement)
 - `optionsTotal` = 20 000 + taxes ligne 3
 - `advance.computedAmount` = base (ligne 1 + 2) × 30%
@@ -652,7 +652,7 @@ Le client signe sur la page publique → le devis passe automatiquement en `ACCE
 - **`advance`** et **`earlyPaymentDiscount`** ne sont passés qu'à la **création**. Pour les modifier, il faut recréer le document (DRAFT uniquement).
 - Les lignes `optional: true` n'entrent pas dans le calcul de `advance.computedAmount` si elles font partie d'`excludedLineOrders` (comportement recommandé).
 - `optionsTotal` est `0` une fois que `select-options` a été appelé, même si aucune option n'a été sélectionnée.
-- La conversion d'un devis en facture (`convert-to-invoice`) copie `paymentReference`, `paymentInstructions` et `bankDetailsJson`. L'acompte (`advance`) **n'est pas** automatiquement reporté sur la facture — le frontend doit l'indiquer dans les clauses ou dans les instructions de paiement.
+- La conversion d'un devis en facture (`convert-to-invoice`) copie `paymentReference`, `paymentInstructions` et `bankDetailsJson`. L'acompte (`advance`) **n'est pas** automatiquement reporté sur la facture, le frontend doit l'indiquer dans les clauses ou dans les instructions de paiement.
 - Un devis `DEPOSIT_PAID` peut être directement converti en facture sans repasser par `ACCEPTED`.
-- Le token de signature expire au bout de **7 jours**. Pour renouveler : rappeler `POST /request-signature` — un nouveau token est créé, l'ancien est invalidé (statut `EXPIRED` à la prochaine tentative d'accès).
+- Le token de signature expire au bout de **7 jours**. Pour renouveler : rappeler `POST /request-signature` : un nouveau token est créé, l'ancien est invalidé (statut `EXPIRED` à la prochaine tentative d'accès).
 - La page publique `/public/quotes/sign/{token}` ne nécessite aucun header d'authentification.

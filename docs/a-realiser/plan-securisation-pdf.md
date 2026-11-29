@@ -5,7 +5,7 @@
 ## 0. Le principe
 
 **Un PDF livré ne peut pas être rendu non modifiable.** C'est un fichier sur le disque du
-destinataire. Les protections du format — mot de passe propriétaire, drapeaux de permission — sont
+destinataire. Les protections du format, mot de passe propriétaire, drapeaux de permission, sont
 déclaratives : elles demandent au lecteur de se comporter, et tout outil gratuit les retire en
 quelques secondes. Un simple *imprimer vers PDF* produit de toute façon un fichier neuf, sans
 aucune restriction.
@@ -50,22 +50,22 @@ est explicitement hors périmètre : y ajouter de la signature coûterait sans r
 
 ### 1.3 Les trois manques
 
-**A — Le QR d'un document scellé ne mène nulle part.** `FiscalQrCodeService.buildContent` renvoie
+**A, Le QR d'un document scellé ne mène nulle part.** `FiscalQrCodeService.buildContent` renvoie
 une URL de vérification pour un document **non** validé, et un JSON compact pour un document
 **validé**. C'est inversé : la facture scellée, celle qui a le plus besoin d'être vérifiable par un
 tiers, porte un QR qu'un téléphone affiche en texte brut. Personne ne recopiera un hash à la main.
 
-**B — Le PDF n'est jamais figé.** `generatePdf` le reconstruit à chaque appel, rien n'est stocké,
+**B, Le PDF n'est jamais figé.** `generatePdf` le reconstruit à chaque appel, rien n'est stocké,
 aucune empreinte n'est conservée. Impossible de prouver qu'un fichier présenté est bien celui émis.
 
-**C — Aucune signature dans le PDF.** Rien ne fait réagir Adobe Reader, Foxit ou un navigateur.
-Le destinataire doit faire une démarche pour vérifier — donc il ne la fera pas.
+**C, Aucune signature dans le PDF.** Rien ne fait réagir Adobe Reader, Foxit ou un navigateur.
+Le destinataire doit faire une démarche pour vérifier, donc il ne la fera pas.
 
 ### 1.4 Un défaut de confidentialité à corriger au passage
 
 `VerifyController.verifyDocument` charge le document complet et **la liste de ses paiements**, et
 les rend à `verify/document`. La route est publique, sans jeton, et la clé est le numéro de
-document — c'est-à-dire une valeur **énumérable** : `INV-MEM-20260830-00000009` désigne sans
+document, c'est-à-dire une valeur **énumérable** : `INV-MEM-20260830-00000009` désigne sans
 ambiguïté ses voisins.
 
 Autrement dit, une boucle sur les numéros expose la facturation de tous les clients : montants,
@@ -76,7 +76,7 @@ urgente que les trois manques ci-dessus. Elle est traitée au lot 1.
 
 ---
 
-## 2. Lot 1 — QR utile et page de vérification durcie
+## 2. Lot 1, QR utile et page de vérification durcie
 
 **1,5 j.** Aucun prérequis. Le meilleur rapport de toute la liste, et il ferme la fuite du § 1.4.
 
@@ -87,7 +87,7 @@ https://app.elleaose.com/verify/doc/INV-MEM-20260830-00000009?k=a1b2c3d4e5f6a7b8
 ```
 
 `k` est le préfixe de la **signature HMAC**, pas du hash. Le hash se recalcule à partir de données
-qu'un faussaire connaît (elles sont imprimées sur la facture) ; la signature, non — elle exige la
+qu'un faussaire connaît (elles sont imprimées sur la facture) ; la signature, non, elle exige la
 clé serveur. C'est ce qui fait que `k` ne peut pas être fabriqué.
 
 Seize caractères hexadécimaux, soit 64 bits : suffisant contre la devinette, et le QR reste dense.
@@ -96,17 +96,17 @@ Seize caractères hexadécimaux, soit 64 bits : suffisant contre la devinette, e
 
 Aujourd'hui elle affiche le document entier. Elle doit répondre à une question et rien de plus.
 
-**Sans `k` valide** — trois informations, pas une de plus :
+**Sans `k` valide** : trois informations, pas une de plus :
 
-> Document **INV-MEM-20260830-00000009** — émis le 30/08/2026 — **authentique**
+> Document **INV-MEM-20260830-00000009** : émis le 30/08/2026, **authentique**
 
 Ni montant, ni destinataire, ni paiements. Cela suffit à confirmer l'existence et la date, et ne
 révèle rien à qui n'a pas le document sous les yeux.
 
-**Avec `k` valide** — le récapitulatif complet : montant, destinataire, statut, paiements. La
+**Avec `k` valide** : le récapitulatif complet : montant, destinataire, statut, paiements. La
 détention de la signature prouve la détention du document.
 
-**Avec `k` invalide** — refus explicite : « ce document ne correspond à aucun document émis ».
+**Avec `k` invalide** : refus explicite : « ce document ne correspond à aucun document émis ».
 
 ### 2.3 Limitation de débit
 
@@ -126,7 +126,7 @@ Aucune migration.
 
 ---
 
-## 3. Lot 2 — PDF figé et empreinte
+## 3. Lot 2, PDF figé et empreinte
 
 **2 j.** Dépend du lot 1 pour la page de vérification.
 
@@ -138,13 +138,13 @@ C'est cette version-là qui est servie et envoyée, plus jamais une régénérat
 Deux bénéfices distincts :
 
 - **Opposabilité.** On peut affirmer « voici l'octet près ce que nous avons émis ».
-- **Stabilité.** Une régénération ultérieure produirait un fichier différent — ne serait-ce que par
-  la date de génération en pied de page — et rendrait toute comparaison impossible.
+- **Stabilité.** Une régénération ultérieure produirait un fichier différent, ne serait-ce que par
+  la date de génération en pied de page, et rendrait toute comparaison impossible.
 
 > Ce second point est la vraie raison du lot. Sans fichier figé, le lot 3 est inapplicable : on ne
 > signe pas un document qui change à chaque téléchargement.
 
-### 3.2 Schéma — `V212` dev / `V208` prod
+### 3.2 Schéma, `V212` dev / `V208` prod
 
 ```sql
 ALTER TABLE billing_document
@@ -157,7 +157,7 @@ ALTER TABLE billing_document
 Les quatre vont ensemble ; contrainte de complétude en `NOT VALID`, comme pour la dérogation de
 remise en `V210`.
 
-`DocumentStorageService.storeBytes` et `.read` sont réutilisés tels quels — filesystem en dev,
+`DocumentStorageService.storeBytes` et `.read` sont réutilisés tels quels, filesystem en dev,
 MinIO en production, sans code nouveau.
 
 ### 3.3 Comportement
@@ -171,11 +171,11 @@ MinIO en production, sans code nouveau.
 ### 3.4 Point d'attention
 
 Le stockage grossit d'un PDF par document scellé. À raison de ~80 Ko et quelques milliers de
-documents par an, c'est négligeable — mais c'est à surveiller si le volume change d'ordre.
+documents par an, c'est négligeable, mais c'est à surveiller si le volume change d'ordre.
 
 ---
 
-## 4. Lot 3 — Signature PAdES
+## 4. Lot 3, Signature PAdES
 
 **2 j de développement**, plus l'obtention du certificat, qui est l'inconnue.
 
@@ -197,7 +197,7 @@ pas quand un certificat reconnu arrivera, seule la source du keystore change.
 
 ### 4.2 Mise en œuvre
 
-PDFBox est déjà au projet — `openhtmltopdf-pdfbox` l'embarque. La signature s'applique **après**
+PDFBox est déjà au projet, `openhtmltopdf-pdfbox` l'embarque. La signature s'applique **après**
 la génération, sur les octets figés du lot 2.
 
 ```yaml
@@ -213,12 +213,12 @@ Désactivé par défaut : sans keystore configuré, rien ne doit échouer.
 
 `PdfSignatureService.sign(byte[]) → byte[]`, appelé par le lot 2 juste avant le stockage. Un échec
 de signature **ne doit pas empêcher l'émission** : on journalise, on stocke le PDF non signé, et le
-document reste valide — les lots 1 et 2 continuent de le couvrir.
+document reste valide, les lots 1 et 2 continuent de le couvrir.
 
 ### 4.3 La clé
 
 Le keystore ne va pas dans le dépôt. Sur Heroku, base64 dans une variable de configuration, décodé
-au démarrage — même traitement que `BILLING_FISCAL_SIGNING_KEY`. Sa compromission permettrait de
+au démarrage, même traitement que `BILLING_FISCAL_SIGNING_KEY`. Sa compromission permettrait de
 signer de faux documents : rotation à prévoir, et la procédure doit exister avant la mise en
 service.
 
@@ -226,11 +226,11 @@ service.
 
 Une signature PAdES sans horodatage vaut jusqu'à l'expiration du certificat. Avec un jeton d'un
 service de temps (RFC 3161), elle reste vérifiable au-delà. À considérer si les documents doivent
-tenir dix ans — ce qui est le cas d'une facture. Pas dans ce lot ; à noter.
+tenir dix ans, ce qui est le cas d'une facture. Pas dans ce lot ; à noter.
 
 ---
 
-## 5. Lot 4 — Extension à la flotte
+## 5. Lot 4, Extension à la flotte
 
 **1,5 j.** Une fois les trois lots posés sur la facturation, l'extension est mécanique.
 
@@ -238,7 +238,7 @@ tenir dix ans — ce qui est le cas d'une facture. Pas dans ce lot ; à noter.
 |---|---|---|---|
 | Reçu de paiement | déjà un QR `/verify/receipt/` | oui | oui |
 | Contrat, avenant | à ajouter | oui | oui |
-| Devis | à ajouter | non — il change par nature | non |
+| Devis | à ajouter | non, il change par nature | non |
 | Confirmation de réservation, badge visiteur | à ajouter | non | non |
 | Rapports, fiche de prêt, mouvements | non | non | non |
 
@@ -271,7 +271,7 @@ se modifie aussi.
 
 | Lot | Contenu | Dépend de | Coût |
 |---|---|---|---|
-| **1** | QR utile, page durcie, limitation de débit | — | 1,5 j |
+| **1** | QR utile, page durcie, limitation de débit | | 1,5 j |
 | **2** | PDF figé, empreinte, comparaison de fichier | 1 | 2 j |
 | **3** | Signature PAdES | 2 | 2 j + certificat |
 | **4** | Extension aux reçus et contrats | 1–3 | 1,5 j |
@@ -290,7 +290,7 @@ se modifie aussi.
 |---|---|---|
 | `PDF_SIGNATURE_ENABLED` | `false` | Active la signature PAdES |
 | `PDF_SIGNATURE_KEYSTORE` | vide | Keystore en base64 |
-| `PDF_SIGNATURE_KEYSTORE_PASSWORD` | vide | — |
+| `PDF_SIGNATURE_KEYSTORE_PASSWORD` | vide | |
 | `PDF_SIGNATURE_ALIAS` | `bokati` | Alias de la clé |
 | `VERIFY_RATE_LIMIT_PER_MINUTE` | `10` | Requêtes par IP sur `/verify/**` |
 
@@ -301,5 +301,5 @@ se modifie aussi.
   moindre altération, ce qui est l'essentiel, et le code ne bougera pas ensuite.
 - **D-2.** La page de vérification sans `k` doit-elle afficher le montant ? Ma recommandation :
   non. Le numéro, la date et « authentique » suffisent à confirmer, et n'exposent rien.
-- **D-3.** Horodatage RFC 3161 (§ 4.4) — nécessaire si les factures doivent rester vérifiables
+- **D-3.** Horodatage RFC 3161 (§ 4.4), nécessaire si les factures doivent rester vérifiables
   au-delà de la validité du certificat.

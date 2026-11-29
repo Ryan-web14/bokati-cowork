@@ -1,4 +1,4 @@
-# Module Contrat — API Frontend
+# Module Contrat, API Frontend
 
 > Base URL: `/sni/api/v1`
 > Auth: Bearer JWT requis sur tous les endpoints sauf ceux marqués **PUBLIC**.
@@ -8,36 +8,36 @@
 
 ## Table des matières
 
-### PARTIE 0 — À lire avant tout
+### PARTIE 0, À lire avant tout
 
 - [`ownerCode` et `businessCode` ne désignent pas la même partie](#ownercode-et-businesscode-ne-désignent-pas-la-même-partie)
 - [Prérequis · une entité exploitante désignée](#prérequis--une-entité-exploitante-désignée)
 
-### PARTIE 1 — Contrats (endpoints existants)
+### PARTIE 1, Contrats (endpoints existants)
 
 1. [Patterns communs](#1-patterns-communs)
 2. [Enums de référence](#2-enums-de-référence)
 3. [Templates de contrat (liste)](#3-templates-de-contrat)
-4. [Contrats — CRUD](#4-contrats--crud)
+4. [Contrats, CRUD](#4-contrats--crud)
 5. [Cycle de vie du contrat](#5-cycle-de-vie-du-contrat)
 6. [Revue de contrat](#6-revue-de-contrat)
 7. [Génération & Prévisualisation PDF](#7-génération--prévisualisation-pdf)
 8. [Signature de contrat](#8-signature-de-contrat)
 9. [Signature publique (portail client)](#9-signature-publique-portail-client)
 
-### PARTIE 2 — Gestion des templates de contrat
+### PARTIE 2, Gestion des templates de contrat
 
-10. [Templates — CRUD complet](#10-templates--crud-complet)
+10. [Templates, CRUD complet](#10-templates--crud-complet)
 11. [Variables de template](#11-variables-de-template)
 12. [Prévisualisation & Duplication de template](#12-prévisualisation--duplication-de-template)
 
-### PARTIE 3 — Rédaction de contrat (Drafting)
+### PARTIE 3, Rédaction de contrat (Drafting)
 
-13. [Rédaction — CRUD](#13-rédaction--crud)
+13. [Rédaction, CRUD](#13-rédaction--crud)
 14. [Sections / Articles](#14-sections--articles)
 15. [Prévisualisation & Génération PDF](#15-prévisualisation--génération-pdf-de-rédaction)
 
-### PARTIE 4 — Intégration
+### PARTIE 4, Intégration
 
 16. [Workflows recommandés](#16-workflows-recommandés)
 17. [Écrans recommandés](#17-écrans-recommandés)
@@ -121,7 +121,7 @@ Cela garantit qu'une requête dupliquée (retry réseau) ne crée pas de doublon
 
 ## 2. Enums de référence
 
-### ContractStatus — Statut du contrat
+### ContractStatus, Statut du contrat
 
 | Valeur               | Description                                                         |
 |----------------------|---------------------------------------------------------------------|
@@ -132,23 +132,23 @@ Cela garantit qu'une requête dupliquée (retry réseau) ne crée pas de doublon
 | `SIGNED`             | Signé par toutes les parties                                        |
 | `ACTIVE`             | Contrat en vigueur                                                  |
 | `SUSPENDED`          | Temporairement suspendu                                             |
-| `AMENDED`            | Modifié par un avenant — le contrat effectif est l'avenant signé   |
+| `AMENDED`            | Modifié par un avenant, le contrat effectif est l'avenant signé   |
 | `EXPIRED`            | Expiré (fin de validité atteinte)                                   |
 | `TERMINATED`         | Résilié avant terme                                                 |
 | `CANCELLED`          | Annulé (jamais entré en vigueur)                                    |
 
-### AmendmentStatus — Statut d'un avenant
+### AmendmentStatus, Statut d'un avenant
 
 | Valeur              | Description                                                     |
 |---------------------|-----------------------------------------------------------------|
-| `DRAFT`             | Avenant en cours de rédaction — modifiable                     |
+| `DRAFT`             | Avenant en cours de rédaction, modifiable                     |
 | `UNDER_REVIEW`      | Soumis pour validation interne                                  |
 | `PENDING_SIGNATURE` | En attente de signature des parties                             |
 | `ACTIVE`            | Avenant signé et entré en vigueur                               |
 | `REJECTED`          | Rejeté lors de la revue                                         |
 | `CANCELLED`         | Annulé                                                          |
 
-### ContractAmendmentSectionAction — Action sur une section
+### ContractAmendmentSectionAction, Action sur une section
 
 | Valeur   | Description                                              |
 |----------|----------------------------------------------------------|
@@ -156,7 +156,7 @@ Cela garantit qu'une requête dupliquée (retry réseau) ne crée pas de doublon
 | `MODIFY` | Remplace le contenu d'un article existant                |
 | `REMOVE` | Supprime un article existant du contrat                  |
 
-### ContractRenewalType — Type de renouvellement
+### ContractRenewalType, Type de renouvellement
 
 | Valeur       | Description                          |
 |--------------|--------------------------------------|
@@ -164,7 +164,7 @@ Cela garantit qu'une requête dupliquée (retry réseau) ne crée pas de doublon
 | `FIXED_TERM` | Renouvellement à durée déterminée    |
 | `AUTO_RENEW` | Renouvellement automatique (tacite)  |
 
-### ContractPartyRole — Rôle d'une partie au contrat
+### ContractPartyRole, Rôle d'une partie au contrat
 
 | Valeur            | Description                              |
 |-------------------|------------------------------------------|
@@ -173,7 +173,7 @@ Cela garantit qu'une requête dupliquée (retry réseau) ne crée pas de doublon
 | `SIGNATORY`       | Signataire habilité                      |
 | `BILLING_CONTACT` | Contact facturation                      |
 
-### DocumentOwnerType — Type de propriétaire
+### DocumentOwnerType, Type de propriétaire
 
 | Valeur     | Description           |
 |------------|-----------------------|
@@ -181,7 +181,7 @@ Cela garantit qu'une requête dupliquée (retry réseau) ne crée pas de doublon
 | `MEMBER`   | Membre                |
 | `COMPANY`  | Entreprise / business |
 
-### ContractDraftStatus — Statut de rédaction
+### ContractDraftStatus, Statut de rédaction
 
 | Valeur      | Description                              |
 |-------------|------------------------------------------|
@@ -189,7 +189,7 @@ Cela garantit qu'une requête dupliquée (retry réseau) ne crée pas de doublon
 | `READY`     | Prêt pour génération PDF                 |
 | `GENERATED` | PDF généré depuis ce brouillon           |
 
-### ContractSectionType — Type de section
+### ContractSectionType, Type de section
 
 | Valeur            | Description                              |
 |-------------------|------------------------------------------|
@@ -199,7 +199,7 @@ Cela garantit qu'une requête dupliquée (retry réseau) ne crée pas de doublon
 | `SIGNATURE_BLOCK` | Bloc de signatures                       |
 | `ANNEXE`          | Annexe au contrat                        |
 
-### VariableSource — Source de résolution des variables
+### VariableSource, Source de résolution des variables
 
 | Valeur   | Description                                         |
 |----------|-----------------------------------------------------|
@@ -236,7 +236,7 @@ GET /api/v1/contracts/templates
 
 ---
 
-## 4. Contrats — CRUD
+## 4. Contrats, CRUD
 
 ### 4.1 Créer un contrat
 
@@ -406,7 +406,7 @@ PUT /api/v1/contracts/{contractCode}
 
 **Headers** : `Idempotency-Key: <UUID>` (recommandé)
 
-**Body** — Seuls les champs à modifier sont envoyés.
+**Body** : Seuls les champs à modifier sont envoyés.
 
 ```json
 {
@@ -668,7 +668,7 @@ POST /api/v1/contracts/generate
 
 **Headers** : `Idempotency-Key: <UUID>` (recommandé)
 
-**Body** — Même structure que `preview` ci-dessus.
+**Body** : Même structure que `preview` ci-dessus.
 
 **Réponse** `201 Created` → `DocumentResponse`
 
@@ -845,11 +845,11 @@ POST /api/v1/public/contracts/sign/{token}
 
 ---
 
-# PARTIE 2 — Gestion des templates de contrat
+# PARTIE 2, Gestion des templates de contrat
 
 ---
 
-## 10. Templates — CRUD complet
+## 10. Templates, CRUD complet
 
 > Base path: `/api/v1/contract-templates`
 
@@ -869,10 +869,10 @@ POST /api/v1/contract-templates
   "description": "Modèle pour abonnement espace dédié premium",
   "language": "fr",
   "category": "coworking",
-  "htmlContent": "<div class=\"contract\"><h1>{{contractTitle}}</h1><p>Entre {{operatorName}} (ci-après \"le Prestataire\") et {{clientName}} (ci-après \"le Bénéficiaire\")...</p><h2>Article 1 — Objet</h2><p>Le présent contrat a pour objet la mise à disposition d'un espace de travail dédié situé à {{operatorAddress}}.</p><h2>Article 2 — Durée</h2><p>Le contrat prend effet le {{startDate}} et se termine le {{endDate}}.</p><h2>Article 3 — Tarification</h2><p>Le montant mensuel est de {{montantMensuel}} payable le {{jourPaiement}} de chaque mois.</p></div>",
+  "htmlContent": "<div class=\"contract\"><h1>{{contractTitle}}</h1><p>Entre {{operatorName}} (ci-après \"le Prestataire\") et {{clientName}} (ci-après \"le Bénéficiaire\")...</p><h2>Article 1, Objet</h2><p>Le présent contrat a pour objet la mise à disposition d'un espace de travail dédié situé à {{operatorAddress}}.</p><h2>Article 2, Durée</h2><p>Le contrat prend effet le {{startDate}} et se termine le {{endDate}}.</p><h2>Article 3, Tarification</h2><p>Le montant mensuel est de {{montantMensuel}} payable le {{jourPaiement}} de chaque mois.</p></div>",
   "cssContent": "@page { size: A4; margin: 20mm; } body { font-family: 'Times New Roman', serif; font-size: 11pt; } h1 { text-align: center; font-size: 14pt; } h2 { font-size: 12pt; margin-top: 14pt; text-decoration: underline; }",
   "headerHtml": "<div style=\"text-align:center; border-bottom:2pt solid #111; padding-bottom:10pt;\"><strong>{{operatorName}}</strong><br/><small>{{operatorAddress}}</small></div>",
-  "footerHtml": "<div style=\"text-align:center; font-size:8pt; margin-top:30pt; border-top:1pt solid #ccc; padding-top:5pt;\">Document confidentiel — {{operatorName}} — Généré le {{generatedDate}}</div>",
+  "footerHtml": "<div style=\"text-align:center; font-size:8pt; margin-top:30pt; border-top:1pt solid #ccc; padding-top:5pt;\">Document confidentiel, {{operatorName}}, Généré le {{generatedDate}}</div>",
   "variableDefinitions": [
     {
       "key": "clientName",
@@ -994,7 +994,7 @@ GET /api/v1/contract-templates/category/{category}
 PUT /api/v1/contract-templates/{code}
 ```
 
-**Body** — Seuls les champs à modifier sont envoyés.
+**Body** : Seuls les champs à modifier sont envoyés.
 
 ```json
 {
@@ -1094,7 +1094,7 @@ Les variables suivantes sont renseignées automatiquement par le backend à part
 POST /api/v1/contract-templates/{code}/preview
 ```
 
-**Body** (optionnel) — Variables d'exemple pour le rendu
+**Body** (optionnel), Variables d'exemple pour le rendu
 
 ```json
 {
@@ -1129,11 +1129,11 @@ POST /api/v1/contract-templates/{code}/duplicate
 
 ---
 
-# PARTIE 3 — Rédaction de contrat (Drafting)
+# PARTIE 3, Rédaction de contrat (Drafting)
 
 ---
 
-## 13. Rédaction — CRUD
+## 13. Rédaction, CRUD
 
 > Base path: `/api/v1/contract-drafts`
 
@@ -1168,13 +1168,13 @@ POST /api/v1/contract-drafts
       "sectionOrder": 0
     },
     {
-      "title": "Article 1 — Objet",
+      "title": "Article 1, Objet",
       "content": "<p>Le prestataire s'engage à fournir les services suivants : {{descriptionServices}}.</p>",
       "sectionType": "ARTICLE",
       "sectionOrder": 1
     },
     {
-      "title": "Article 2 — Durée",
+      "title": "Article 2, Durée",
       "content": "<p>Ce contrat est conclu pour une durée de {{dureeContrat}} à compter du {{startDate}}.</p>",
       "sectionType": "ARTICLE",
       "sectionOrder": 2
@@ -1244,7 +1244,7 @@ POST /api/v1/contract-drafts/from-template/{templateCode}
 
 **Headers** : `Idempotency-Key: <UUID>` (recommandé)
 
-**Body** — Même structure que la création standard. Le CSS, header et footer sont pré-remplis depuis le template. Le contenu HTML du template est injecté comme première section.
+**Body** : Même structure que la création standard. Le CSS, header et footer sont pré-remplis depuis le template. Le contenu HTML du template est injecté comme première section.
 
 ```json
 {
@@ -1306,7 +1306,7 @@ GET /api/v1/contract-drafts/search?query=prestation
 PUT /api/v1/contract-drafts/{code}
 ```
 
-**Body** — Champs optionnels. Si `sections` est fourni, il remplace toutes les sections existantes.
+**Body** : Champs optionnels. Si `sections` est fourni, il remplace toutes les sections existantes.
 
 ```json
 {
@@ -1359,7 +1359,7 @@ POST /api/v1/contract-drafts/{code}/sections
 
 ```json
 {
-  "title": "Article 3 — Conditions financières",
+  "title": "Article 3, Conditions financières",
   "content": "<p>Le montant total de la prestation est de {{montantTotal}} FCFA TTC.</p>",
   "sectionType": "ARTICLE",
   "sectionOrder": 3,
@@ -1380,7 +1380,7 @@ POST /api/v1/contract-drafts/{code}/sections
 ```json
 {
   "id": 5,
-  "title": "Article 3 — Conditions financières",
+  "title": "Article 3, Conditions financières",
   "content": "<p>Le montant total de la prestation est de {{montantTotal}} FCFA TTC.</p>",
   "sectionType": "ARTICLE",
   "sectionOrder": 3,
@@ -1396,7 +1396,7 @@ POST /api/v1/contract-drafts/{code}/sections
 PUT /api/v1/contract-drafts/{code}/sections/{sectionId}
 ```
 
-**Body** — Seuls les champs à modifier
+**Body** : Seuls les champs à modifier
 
 ```json
 {
@@ -1425,7 +1425,7 @@ DELETE /api/v1/contract-drafts/{code}/sections/{sectionId}
 POST /api/v1/contract-drafts/{code}/preview
 ```
 
-**Body** (optionnel) — Variables manuelles supplémentaires
+**Body** (optionnel), Variables manuelles supplémentaires
 
 ```json
 {
@@ -1462,7 +1462,7 @@ POST /api/v1/contract-drafts/{code}/generate
 |--------------|--------|--------|-------|------------------------------|
 | `uploadedBy` | number | non    | query | ID de l'utilisateur générant |
 
-**Body** (optionnel) — Variables manuelles
+**Body** (optionnel), Variables manuelles
 
 ```json
 {
@@ -1489,13 +1489,13 @@ POST /api/v1/contract-drafts/{code}/generate
 
 ---
 
-# PARTIE 4 — Intégration
+# PARTIE 4, Intégration
 
 ---
 
 ## 16. Workflows recommandés
 
-### Workflow 1 — Création et signature complète d'un contrat
+### Workflow 1, Création et signature complète d'un contrat
 
 ```
 1. GET  /contracts/templates                    → Charger les templates disponibles
@@ -1511,7 +1511,7 @@ POST /api/v1/contract-drafts/{code}/generate
 10. PATCH /contracts/{code}/activate            → Activer le contrat (ACTIVE)
 ```
 
-### Workflow 2 — Signature manuelle (document physique)
+### Workflow 2, Signature manuelle (document physique)
 
 ```
 1. POST /contracts                              → Créer le contrat (DRAFT)
@@ -1522,7 +1522,7 @@ POST /api/v1/contract-drafts/{code}/generate
 6. PATCH /contracts/{code}/activate             → Activer le contrat (ACTIVE)
 ```
 
-### Workflow 3 — Génération PDF autonome (sans contrat persisté)
+### Workflow 3, Génération PDF autonome (sans contrat persisté)
 
 ```
 1. GET  /contracts/templates                    → Charger les templates
@@ -1530,20 +1530,20 @@ POST /api/v1/contract-drafts/{code}/generate
 3. POST /contracts/generate                     → Générer et télécharger le PDF
 ```
 
-### Workflow 4 — Suspension et réactivation
+### Workflow 4, Suspension et réactivation
 
 ```
 1. PATCH /contracts/{code}/suspend?reason=...   → Suspendre (ACTIVE → SUSPENDED)
 2. PATCH /contracts/{code}/activate             → Réactiver (SUSPENDED → ACTIVE)
 ```
 
-### Workflow 5 — Résiliation anticipée
+### Workflow 5, Résiliation anticipée
 
 ```
 1. PATCH /contracts/{code}/terminate?reason=... → Résilier (ACTIVE → TERMINATED)
 ```
 
-### Workflow 6 — Rejet et correction
+### Workflow 6, Rejet et correction
 
 ```
 1. POST /contracts/{code}/reject-review         → Rejeter (UNDER_REVIEW → DRAFT)
@@ -1552,7 +1552,7 @@ POST /api/v1/contract-drafts/{code}/generate
 4. PATCH /contracts/{code}/status               → Repasser en revue
 ```
 
-### Workflow 7 — Création complète d'un template personnalisé
+### Workflow 7, Création complète d'un template personnalisé
 
 ```
 1. POST /contract-templates                     → Créer le template (HTML + CSS + variables)
@@ -1563,7 +1563,7 @@ POST /api/v1/contract-drafts/{code}/generate
 5. POST /contracts                              → Créer un contrat avec ce template
 ```
 
-### Workflow 8 — Duplication et personnalisation de template
+### Workflow 8, Duplication et personnalisation de template
 
 ```
 1. POST /contract-templates/{code}/duplicate    → Dupliquer un template existant
@@ -1571,7 +1571,7 @@ POST /api/v1/contract-drafts/{code}/generate
 3. POST /contract-templates/{newCode}/preview   → Prévisualiser
 ```
 
-### Workflow 9 — Rédaction libre de contrat
+### Workflow 9, Rédaction libre de contrat
 
 ```
 1. POST /contract-drafts                        → Créer une rédaction vide (DRAFTING)
@@ -1585,7 +1585,7 @@ POST /api/v1/contract-drafts/{code}/generate
 9. POST /contract-drafts/{code}/generate        → Générer le PDF (GENERATED)
 ```
 
-### Workflow 10 — Rédaction depuis un template
+### Workflow 10, Rédaction depuis un template
 
 ```
 1. GET  /contract-templates                     → Choisir un template
@@ -1755,7 +1755,7 @@ POST /api/v1/contract-drafts/{code}/generate
 
 ---
 
-# PARTIE 5 — Avenants et Audit Trail
+# PARTIE 5, Avenants et Audit Trail
 
 ---
 
@@ -1763,7 +1763,7 @@ POST /api/v1/contract-drafts/{code}/generate
 
 ---
 
-## 19. Avenants — Cycle de vie
+## 19. Avenants, Cycle de vie
 
 > Base paths : `/api/v1/contracts/{contractCode}/amendments` et `/api/v1/amendments/{amendmentCode}`
 
@@ -1993,9 +1993,9 @@ POST /api/v1/amendments/{amendmentCode}/sections
 ```json
 {
   "action": "MODIFY",
-  "targetSectionRef": "Article 3 — Tarification",
+  "targetSectionRef": "Article 3, Tarification",
   "sectionType": "ARTICLE",
-  "title": "Article 3 — Tarification (révisée)",
+  "title": "Article 3, Tarification (révisée)",
   "content": "<p>À compter du {{effectiveDate}}, le montant mensuel est porté à <strong>175 000 FCFA TTC</strong>, payable le 1er de chaque mois.</p>",
   "sectionOrder": 3
 }
@@ -2012,7 +2012,7 @@ POST /api/v1/amendments/{amendmentCode}/sections
 
 **Exemples par action :**
 
-**ADD** — Nouveau article qui n'existait pas dans le contrat original :
+**ADD** : Nouveau article qui n'existait pas dans le contrat original :
 ```json
 {
   "action": "ADD",
@@ -2023,21 +2023,21 @@ POST /api/v1/amendments/{amendmentCode}/sections
 }
 ```
 
-**MODIFY** — Remplacement d'un article existant :
+**MODIFY** : Remplacement d'un article existant :
 ```json
 {
   "action": "MODIFY",
-  "targetSectionRef": "Article 3 — Tarification",
-  "title": "Article 3 — Tarification (révisée)",
+  "targetSectionRef": "Article 3, Tarification",
+  "title": "Article 3, Tarification (révisée)",
   "content": "<p>Le montant mensuel est porté à 175 000 FCFA TTC à compter du {{effectiveDate}}.</p>"
 }
 ```
 
-**REMOVE** — Suppression d'un article :
+**REMOVE** : Suppression d'un article :
 ```json
 {
   "action": "REMOVE",
-  "targetSectionRef": "Article 6 — Clause d'exclusivité"
+  "targetSectionRef": "Article 6, Clause d'exclusivité"
 }
 ```
 
@@ -2047,9 +2047,9 @@ POST /api/v1/amendments/{amendmentCode}/sections
 {
   "id": 12,
   "action": "MODIFY",
-  "targetSectionRef": "Article 3 — Tarification",
+  "targetSectionRef": "Article 3, Tarification",
   "sectionType": "ARTICLE",
-  "title": "Article 3 — Tarification (révisée)",
+  "title": "Article 3, Tarification (révisée)",
   "content": "<p>Le montant mensuel est porté à 175 000 FCFA TTC...</p>",
   "sectionOrder": 3,
   "createdAt": "2026-06-29T10:05:00Z",
@@ -2065,12 +2065,12 @@ POST /api/v1/amendments/{amendmentCode}/sections
 PUT /api/v1/amendments/{amendmentCode}/sections/{sectionId}
 ```
 
-**Body** — Seuls les champs à modifier
+**Body** : Seuls les champs à modifier
 
 ```json
 {
   "content": "<p>Montant révisé : 180 000 FCFA TTC à compter du {{effectiveDate}}.</p>",
-  "title": "Article 3 — Tarification (révisée v2)"
+  "title": "Article 3, Tarification (révisée v2)"
 }
 ```
 
@@ -2106,7 +2106,7 @@ DELETE /api/v1/amendments/{amendmentCode}/sections/{sectionId}
 PUT /api/v1/amendments/{amendmentCode}/variables
 ```
 
-**Body** — Tableau de changements (remplace tout)
+**Body** : Tableau de changements (remplace tout)
 
 ```json
 [
@@ -2294,7 +2294,7 @@ Si `previousHash` de l'événement N+1 ≠ `eventHash` de l'événement N, la ch
 
 ## 23. Workflows d'avenant recommandés
 
-### Workflow A — Modification tarifaire
+### Workflow A, Modification tarifaire
 
 ```
 1. POST /contracts/{code}/amendments?proposedBy=1           → Proposer l'avenant (DRAFT)
@@ -2308,7 +2308,7 @@ Si `previousHash` de l'événement N+1 ≠ `eventHash` de l'événement N, la ch
    → Contrat original passe automatiquement en AMENDED
 ```
 
-### Workflow B — Ajout d'une clause
+### Workflow B, Ajout d'une clause
 
 ```
 1. POST /contracts/{code}/amendments?proposedBy=1           → Proposer l'avenant
@@ -2318,21 +2318,21 @@ Si `previousHash` de l'événement N+1 ≠ `eventHash` de l'événement N, la ch
 5. POST /amendments/{amendCode}/sign?actorId=1              → Signer
 ```
 
-### Workflow C — Avenant rejeté, corrigé, resigné
+### Workflow C, Avenant rejeté, corrigé, resigné
 
 ```
 1. POST /contracts/{code}/amendments                        → Proposer (DRAFT)
 2. PUT  /amendments/{amendCode}/variables                   → Définir les changements
 3. POST /amendments/{amendCode}/submit                      → Soumettre (UNDER_REVIEW)
 4. POST /amendments/{amendCode}/reject?reviewedBy=2         → Rejeter (REJECTED)
-   → L'avenant est figé en REJECTED — créer un nouvel avenant si nécessaire
+   → L'avenant est figé en REJECTED, créer un nouvel avenant si nécessaire
 5. POST /contracts/{code}/amendments                        → Nouveau brouillon corrigé
 6. [Répéter les étapes 2-3-approve-sign]
 ```
 
 ---
 
-## 24. Écrans recommandés — Avenants
+## 24. Écrans recommandés, Avenants
 
 ### 24.1 Onglet « Avenants » dans le détail d'un contrat
 

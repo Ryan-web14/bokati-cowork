@@ -1,4 +1,4 @@
-# Guide Frontend/API — Module Inventaire
+# Guide Frontend/API, Module Inventaire
 
 ## Vue d'ensemble
 
@@ -6,14 +6,14 @@ Ce document explique comment le frontend doit utiliser les endpoints du module `
 
 Il couvre l'ensemble des sous-modules :
 
-- `catalog` — articles, categories, unites de mesure
-- `stock` — niveaux de stock, mouvements, reservations, lots, transferts
-- `procurement` — fournisseurs, demandes d'achat, bons de commande, receptions, regles d'approbation
-- `asset` — gestion des actifs individuels, affectations, maintenances
-- `control` — comptages physiques d'inventaire
-- `intelligence` — alertes automatiques, regles de reappro
-- `admin` — tableau de bord, etiquettes, rapports
-- `importer` — import massif en CSV/Excel
+- `catalog` : articles, categories, unites de mesure
+- `stock` : niveaux de stock, mouvements, reservations, lots, transferts
+- `procurement` : fournisseurs, demandes d'achat, bons de commande, receptions, regles d'approbation
+- `asset` : gestion des actifs individuels, affectations, maintenances
+- `control` : comptages physiques d'inventaire
+- `intelligence` : alertes automatiques, regles de reappro
+- `admin` : tableau de bord, etiquettes, rapports
+- `importer` : import massif en CSV/Excel
 
 Base URL :
 
@@ -155,19 +155,19 @@ Types de mouvement de stock (`StockMovementType`) :
 
 Motifs de sortie (`StockOutReasonCode`) :
 
-- `CONSUMPTION` — consommation normale
-- `DAMAGE` — article endommage
-- `LOSS` — perte / article introuvable
-- `INTERNAL_USE` — usage interne
-- `SAMPLE` — echantillon
-- `DONATION` — don
-- `OTHER` — autre motif (exige `reasonDetails`)
+- `CONSUMPTION` : consommation normale
+- `DAMAGE` : article endommage
+- `LOSS` : perte / article introuvable
+- `INTERNAL_USE` : usage interne
+- `SAMPLE` : echantillon
+- `DONATION` : don
+- `OTHER` : autre motif (exige `reasonDetails`)
 
 Tendance de consommation (`ConsumptionTrend`) :
 
-- `RISING` — consommation en hausse (>10 % vs periode precedente)
-- `STABLE` — consommation stable
-- `FALLING` — consommation en baisse (>10 % vs periode precedente)
+- `RISING` : consommation en hausse (>10 % vs periode precedente)
+- `STABLE` : consommation stable
+- `FALLING` : consommation en baisse (>10 % vs periode precedente)
 
 Statuts de numero de serie (`InventorySerialStatus`) :
 
@@ -190,7 +190,7 @@ Statuts d'actif (`AssetStatus`) :
 
 ---
 
-## 1. Catalogue — Articles
+## 1. Catalogue, Articles
 
 ### Creer un article
 
@@ -260,11 +260,11 @@ Reponse : `InventoryItemResponse`
 
 Parametres :
 
-- `query` — recherche textuelle (nom, code, SKU)
-- `categoryCode` — filtrer par categorie
-- `itemType` — `CONSUMABLE`, `ASSET`, `SERVICE`, `SPARE_PART`
-- `active` — `true` ou `false`
-- `page`, `size` — pagination
+- `query` : recherche textuelle (nom, code, SKU)
+- `categoryCode` : filtrer par categorie
+- `itemType` : `CONSUMABLE`, `ASSET`, `SERVICE`, `SPARE_PART`
+- `active` : `true` ou `false`
+- `page`, `size` : pagination
 
 Retour : `Page<InventoryItemResponse>`
 
@@ -281,7 +281,7 @@ Usage frontend :
 
 ---
 
-## 2. Catalogue — Categories
+## 2. Catalogue, Categories
 
 ### Creer une categorie
 
@@ -329,7 +329,7 @@ Usage frontend :
 
 ---
 
-## 3. Catalogue — Unites de mesure
+## 3. Catalogue, Unites de mesure
 
 ### Creer une unite
 
@@ -444,7 +444,7 @@ Usage frontend :
 
 ---
 
-## 5. Stock — Niveaux
+## 5. Stock, Niveaux
 
 ### Consulter les niveaux de stock
 
@@ -452,9 +452,9 @@ Usage frontend :
 
 Parametres :
 
-- `itemCode` — filtrer par article
-- `locationCode` — filtrer par emplacement
-- `belowMinimum` — uniquement les articles sous le seuil
+- `itemCode` : filtrer par article
+- `locationCode` : filtrer par emplacement
+- `belowMinimum` : uniquement les articles sous le seuil
 
 Reponse :
 
@@ -482,7 +482,7 @@ Usage frontend :
 
 ---
 
-## 6. Stock — Mouvements
+## 6. Stock, Mouvements
 
 ### Entree de stock
 
@@ -596,7 +596,7 @@ Body :
   "locationCode": "ENTREPOT-A",
   "quantityDelta": -2,
   "reasonCode": "LOSS",
-  "reasonDetails": "Correction apres comptage physique — 2 unites introuvables",
+  "reasonDetails": "Correction apres comptage physique, 2 unites introuvables",
   "referenceType": "INVENTORY_COUNT",
   "referenceCode": "CNT-202604-0001",
   "performedBy": "USER-001"
@@ -614,7 +614,7 @@ Body :
 ```json
 {
   "reversedBy": "USER-001",
-  "reversalReason": "Erreur de saisie — article non recu"
+  "reversalReason": "Erreur de saisie, article non recu"
 }
 ```
 
@@ -637,18 +637,18 @@ Parametres :
 
 - `itemCode`
 - `locationCode`
-- `movementType` — `IN`, `OUT`, `TRANSFER`, `ADJUSTMENT_IN`, `ADJUSTMENT_OUT`
+- `movementType` : `IN`, `OUT`, `TRANSFER`, `ADJUSTMENT_IN`, `ADJUSTMENT_OUT`
 - `referenceType`
 - `referenceCode`
-- `from`, `to` — plage de dates
-- `reversed` — filtrer les mouvements inverses
+- `from`, `to` : plage de dates
+- `reversed` : filtrer les mouvements inverses
 - `page`, `size`
 
 Retour : `Page<StockMovementResponse>`
 
 ---
 
-  ## 7. Stock — Reservations
+  ## 7. Stock, Reservations
 
 ### Creer une reservation
 
@@ -717,7 +717,7 @@ Usage frontend :
 
 ---
 
-## 8. Stock — Lots
+## 8. Stock, Lots
 
 ### Selecteur de lots avant une sortie ou un transfert (NOUVEAU)
 
@@ -725,8 +725,8 @@ Usage frontend :
 
 Parametres :
 
-- `locationCode` — optionnel, filtre par emplacement
-- `activeOnly` — `true` par defaut pour n'afficher que les lots consommables
+- `locationCode` : optionnel, filtre par emplacement
+- `activeOnly` : `true` par defaut pour n'afficher que les lots consommables
 
 Reponse :
 
@@ -792,8 +792,8 @@ Quand `POST /inventory/stock/out` ou `POST /inventory/stock/transfer` retourne 4
 
 Le frontend doit proposer deux actions :
 
-1. **Corriger le numero de lot** — ouvrir le selecteur `GET /inventory/items/{itemCode}/lots`
-2. **Creer le lot** — relancer la requete avec `"confirmCreateLot": true`
+1. **Corriger le numero de lot** : ouvrir le selecteur `GET /inventory/items/{itemCode}/lots`
+2. **Creer le lot** : relancer la requete avec `"confirmCreateLot": true`
 
 ### Consulter tous les lots (recherche globale)
 
@@ -807,7 +807,7 @@ Usage frontend :
 
 ---
 
-## 8bis. Stock — Numeros de serie (non-ASSET)
+## 8bis. Stock, Numeros de serie (non-ASSET)
 
 > Concerne uniquement les articles avec `requiresSerialNumber = true` et `itemType != ASSET`. Les actifs (`ASSET`) ont leurs propres numeros de serie geres dans le module actif.
 
@@ -817,8 +817,8 @@ Usage frontend :
 
 Parametres :
 
-- `locationCode` — optionnel
-- `status` — `AVAILABLE`, `ISSUED`, `TRANSFERRED`, `LOST`, `DAMAGED`
+- `locationCode` : optionnel
+- `status` : `AVAILABLE`, `ISSUED`, `TRANSFERRED`, `LOST`, `DAMAGED`
 
 Reponse :
 
@@ -886,7 +886,7 @@ Si un numero de serie n'est pas `AVAILABLE` sur l'emplacement → erreur 400.
 
 ---
 
-## 9. Stock — Transferts avec workflow
+## 9. Stock, Transferts avec workflow
 
 ### Creer une demande de transfert
 
@@ -952,7 +952,7 @@ Statuts (`StockTransferWorkflowStatus`) :
 
 ---
 
-## 10. Achats — Fournisseurs
+## 10. Achats, Fournisseurs
 
 ### Creer un fournisseur
 
@@ -1031,7 +1031,7 @@ Usage frontend :
 
 ---
 
-## 11. Achats — Demandes d'achat
+## 11. Achats, Demandes d'achat
 
 ### Creer une demande d'achat
 
@@ -1096,7 +1096,7 @@ Statuts (`PurchaseRequestStatus`) :
 Parametres :
 
 - `locationCode`
-- `supplierCode` — optionnel, permet de rattacher la demande au fournisseur prefere
+- `supplierCode` : optionnel, permet de rattacher la demande au fournisseur prefere
 - `requestedBy`
 
 Comportement :
@@ -1115,7 +1115,7 @@ Comportement :
 Parametres :
 
 - `approvedBy`
-- `supplierCode` — optionnel ; si fourni, le backend peut creer automatiquement le bon de commande associe
+- `supplierCode` : optionnel ; si fourni, le backend peut creer automatiquement le bon de commande associe
 
 Reponse : afficher `autoCreatedOrderCode` si present.
 
@@ -1148,7 +1148,7 @@ Body :
 
 ---
 
-## 12. Achats — Bons de commande
+## 12. Achats, Bons de commande
 
 ### Creer un bon de commande
 
@@ -1259,7 +1259,7 @@ Body :
 
 ---
 
-## 13. Achats — Reception de marchandises
+## 13. Achats, Reception de marchandises
 
 ### Recevoir des marchandises
 
@@ -1327,7 +1327,7 @@ Comportement apres validation :
 
 ---
 
-## 14. Achats — Regles d'approbation
+## 14. Achats, Regles d'approbation
 
 ### Configurer les regles
 
@@ -1463,7 +1463,7 @@ Body :
   "assigneeCode": "MBR-000001",
   "assignedBy": "MANAGER-001",
   "expectedReturnAt": "2026-07-01T17:00:00Z",
-  "purpose": "Deplacment client Yaounde — reunion direction",
+  "purpose": "Deplacment client Yaounde, reunion direction",
   "notes": "Chargeur fourni en complement"
 }
 ```
@@ -1572,7 +1572,7 @@ Reponse :
 
 ---
 
-## 16. Actifs — Maintenances
+## 16. Actifs, Maintenances
 
 ### Creer une demande de maintenance
 
@@ -1761,7 +1761,7 @@ Reponse :
 
 Parametres :
 
-- `status` — `OPEN`, `ACKNOWLEDGED`, `RESOLVED`, `DISMISSED`
+- `status` : `OPEN`, `ACKNOWLEDGED`, `RESOLVED`, `DISMISSED`
 - `alertType`
 - `itemCode`
 - `locationCode`
@@ -1801,8 +1801,8 @@ Types d'alerte (`InventoryAlertType`) :
 - `EXPIRY_IMMINENT`
 - `WARRANTY_SOON`
 - `MAINTENANCE_DUE`
-- `ASSET_RETURN_DUE_SOON` — retour d'actif prevu dans les 24 heures (alerte J-1)
-- `ASSET_RETURN_OVERDUE` — retour d'actif en retard
+- `ASSET_RETURN_DUE_SOON` : retour d'actif prevu dans les 24 heures (alerte J-1)
+- `ASSET_RETURN_OVERDUE` : retour d'actif en retard
 - `SUSPICIOUS_ADJUSTMENT`
 
 Statuts (`InventoryAlertStatus`) :
@@ -1971,7 +1971,7 @@ Usage frontend :
 
 ---
 
-## 20. Administration — Tableau de bord
+## 20. Administration, Tableau de bord
 
 ### Obtenir les metriques
 
@@ -2000,7 +2000,7 @@ Usage frontend :
 
 ---
 
-## 21. Administration — Etiquettes
+## 21. Administration, Etiquettes
 
 ### Obtenir une etiquette
 
@@ -2076,7 +2076,7 @@ Usage frontend :
 
 ---
 
-## 22. Administration — Rapports
+## 22. Administration, Rapports
 
 ### Rapport de mouvements (JSON)
 
@@ -2084,10 +2084,10 @@ Usage frontend :
 
 Parametres :
 
-- `itemCode` — optionnel
-- `locationCode` — optionnel
-- `fromDate` — optionnel, date `YYYY-MM-DD` ou instant ISO
-- `toDate` — optionnel, date `YYYY-MM-DD` ou instant ISO
+- `itemCode` : optionnel
+- `locationCode` : optionnel
+- `fromDate` : optionnel, date `YYYY-MM-DD` ou instant ISO
+- `toDate` : optionnel, date `YYYY-MM-DD` ou instant ISO
 
 ### Export CSV
 
@@ -2139,8 +2139,8 @@ Type de contenu : `multipart/form-data`
 
 Champs :
 
-- `file` — fichier CSV ou Excel
-- `dryRun` — query param optionnel, `false` par defaut
+- `file` : fichier CSV ou Excel
+- `dryRun` : query param optionnel, `false` par defaut
 
 ### Importer des actifs
 
@@ -2223,7 +2223,7 @@ Usage frontend :
 
 1. Creer l'actif depuis une fiche article de type `ASSET`.
 2. L'actif est `AVAILABLE` et rattache a un emplacement.
-3. Affecter l'actif — renseigner `assigneeCode`, `assignedBy`, `expectedReturnAt` et `purpose` (tous obligatoires).
+3. Affecter l'actif, renseigner `assigneeCode`, `assignedBy`, `expectedReturnAt` et `purpose` (tous obligatoires).
 4. Telecharger la fiche de pret PDF (`GET .../loan-sheet.pdf`) et la faire signer.
 5. Si probleme, creer une maintenance.
 6. Apres maintenance, retourner l'actif et changer son statut.
@@ -2235,7 +2235,7 @@ Usage frontend :
 2. Demarrer la session.
 3. Saisir les quantites comptees ligne par ligne.
 4. Envoyer en revue si une validation supervisor est requise.
-5. Valider — les ajustements de stock sont appliques automatiquement.
+5. Valider, les ajustements de stock sont appliques automatiquement.
 
 ### Gestion des alertes
 
@@ -2447,10 +2447,10 @@ Contenu recommande :
 
 Parcours actions :
 
-- `Soumettre` — si statut `DRAFT`
-- `Approuver` — si statut `SUBMITTED` et role manager
-- `Rejeter` — si statut `SUBMITTED`
-- `Creer un bon de commande` — si statut `APPROVED`
+- `Soumettre` : si statut `DRAFT`
+- `Approuver` : si statut `SUBMITTED` et role manager
+- `Rejeter` : si statut `SUBMITTED`
+- `Creer un bon de commande` : si statut `APPROVED`
 
 ---
 
@@ -2517,7 +2517,7 @@ Contenu recommande :
 - fiche actif :
   - en-tete avec statut et condition
   - informations financieres (cout achat, depreciation)
-  - onglet `Affectation` — afficher `purpose`, `expectedReturnAt`, badge `Retour prevu dans N jours`, bouton `Telecharger fiche de pret PDF`
+  - onglet `Affectation` : afficher `purpose`, `expectedReturnAt`, badge `Retour prevu dans N jours`, bouton `Telecharger fiche de pret PDF`
   - onglet `Maintenance`
   - onglet `Historique localisation`
   - boutons d'action selon le statut actuel
@@ -2705,7 +2705,7 @@ Contenu recommande :
 2. Selectionner le bon a recevoir.
 3. Creer la reception avec les lignes livrees.
 4. Controler qualite et signaler les rejets eventuels.
-5. Valider la reception — le stock est mis a jour automatiquement.
+5. Valider la reception, le stock est mis a jour automatiquement.
 6. Verifier les nouveaux niveaux de stock.
 
 ### Parcours audit et compliance
@@ -2757,8 +2757,8 @@ Contenu recommande :
 - rendre visible le niveau d'approbation requis en cours de saisie du bon de commande selon le montant
 - sur mobile, remplacer les tableaux par des cartes avec actions swipe
 - afficher le numero de lot et la date d'expiration sur chaque sortie d'article traque par lot
-- pour les sorties d'articles avec `requiresSerialNumber = true`, afficher un multi-select des numeros disponibles — ne pas laisser saisir en texte libre
-- pour les sorties avec `requiresLotNumber = true`, toujours pre-charger la liste des lots via `GET /inventory/items/{itemCode}/lots` — ne pas laisser saisir le numero de lot en texte libre
+- pour les sorties d'articles avec `requiresSerialNumber = true`, afficher un multi-select des numeros disponibles, ne pas laisser saisir en texte libre
+- pour les sorties avec `requiresLotNumber = true`, toujours pre-charger la liste des lots via `GET /inventory/items/{itemCode}/lots` : ne pas laisser saisir le numero de lot en texte libre
 - sur la fiche de pret, rendre le bouton `Telecharger PDF` visible immediatement apres l'affectation
 - afficher l'alerte `ASSET_RETURN_DUE_SOON` dans le tableau de bord de gestion des actifs avec indication de la date de retour prevue
 - indiquer visuellement la tendance de consommation (`RISING`/`STABLE`/`FALLING`) sur les widgets de suggestions de reappro

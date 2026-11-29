@@ -1,4 +1,4 @@
-# Ressources — durée de créneau, ouverture groupée, tarification groupée
+# Ressources, durée de créneau, ouverture groupée, tarification groupée
 
 Écrit le 2026-09-01. Couvre les trois lots livrés sur le module ressources : durée de créneau
 configurable, ouverture de disponibilités sur plusieurs ressources, pose d'une grille tarifaire sur
@@ -80,7 +80,7 @@ nom que le frontend employait déjà.
 C'est le point à comprendre avant de dessiner l'écran. Le champ ne fixe pas la durée de *cette*
 disponibilité : il porte la valeur jusqu'à la ressource, où elle vit. Le moteur de réservation
 compose une fenêtre à partir de créneaux contigus et calcule `nombre de créneaux = durée / pas`.
-Des durées mélangées sur une même ressource fausseraient ce décompte **en silence** — une
+Des durées mélangées sur une même ressource fausseraient ce décompte **en silence** : une
 réservation de deux heures réserverait quatre créneaux là où il en faut huit.
 
 Conséquence directe : **une valeur différente de celle de la ressource n'est acceptée que si
@@ -138,7 +138,7 @@ POST /resource-availabilities/bulk
 }
 ```
 
-Hormis `resourceCodes` qui remplace `resourceCode`, le corps est celui de la création unitaire —
+Hormis `resourceCodes` qui remplace `resourceCode`, le corps est celui de la création unitaire -
 mêmes noms, mêmes alias (`totalCapacity`), mêmes règles.
 
 ### La réponse est un compte rendu, pas un tout-ou-rien
@@ -167,11 +167,11 @@ mêmes noms, mêmes alias (`totalCapacity`), mêmes règles.
 | `results[].detail` | nombre de créneaux écrits pour cette ressource · `null` si écartée |
 
 Chaque ressource est traitée dans sa propre transaction : **celles qui aboutissent sont écrites même
-si d'autres échouent**, et une ressource déjà pourvue conserve ce qu'elle avait — la capacité
+si d'autres échouent**, et une ressource déjà pourvue conserve ce qu'elle avait, la capacité
 existante n'est pas écrasée par celle du lot.
 
 C'est délibérément un compte rendu. Sur vingt ressources il est normal que deux échouent
-— chevauchement, fermeture active, plafond d'un mois d'avance — et refuser l'ensemble obligerait à
+chevauchement, fermeture active, plafond d'un mois d'avance, et refuser l'ensemble obligerait à
 retirer les fautives une par une puis à relancer, c'est-à-dire exactement le travail que l'appel
 groupé doit épargner.
 
@@ -187,7 +187,7 @@ Ce qui relève de la requête et non des ressources sort en **400**, sans rien �
 
 | Cas | Réponse |
 |---|---|
-| `slotDurationMinutes` non diviseur de 60 | `400` — le message du §1 |
+| `slotDurationMinutes` non diviseur de 60 | `400` : le message du §1 |
 | liste vide, ou seulement des valeurs vides | `400 Au moins un code ressource est requis` |
 | plus de 20 ressources | `400 Lot de 25 ressources · maximum autorise : 20. Decoupez l'appel.` |
 
@@ -201,7 +201,7 @@ ressource ; au-delà de vingt, l'interface doit découper.
 **Doublons.** Un même code présent deux fois est ramené à une occurrence, dans l'ordre de saisie.
 Sans cela, le second passage entrerait en chevauchement avec ce que le premier vient d'écrire et
 ressortirait en échec incompréhensible. Le compte rendu ne porte donc qu'une ligne par ressource
-distincte — ne comptez pas sur `results.length` pour égaler `resourceCodes.length`.
+distincte, ne comptez pas sur `results.length` pour égaler `resourceCodes.length`.
 
 ### Motifs d'écart les plus fréquents
 
@@ -255,7 +255,7 @@ le même `resourceCode`. Ce qui manquait était l'inverse : poser une même gril
 POST /resource-pricing-rules/bulk/preview
 ```
 
-Même corps que la création groupée. **Ne modifie rien** — aucune règle n'est créée, aucun compteur
+Même corps que la création groupée. **Ne modifie rien** : aucune règle n'est créée, aucun compteur
 consommé. À appeler avant de valider : poser une grille sur vingt ressources rend l'erreur aussi
 triviale que la saisie.
 
@@ -286,15 +286,15 @@ triviale que la saisie.
 général, un tarif week-end plus prioritaire, une promotion encore au-dessus. `priority` arbitre.
 Afficher les chevauchements comme des erreurs pousserait à corriger ce qui fonctionne.
 
-- **`wins: true`** — la règle existante l'emporterait sur celle que vous proposez ; sa priorité est
+- **`wins: true`** : la règle existante l'emporterait sur celle que vous proposez ; sa priorité est
   supérieure. La règle proposée serait donc créée mais **jamais appliquée** sur cette plage. C'est
   le seul signal qui mérite un avertissement franc.
-- **`wins: false`** — la règle proposée prendrait le dessus. À priorité égale, elle gagne : elle
+- **`wins: false`** : la règle proposée prendrait le dessus. À priorité égale, elle gagne : elle
   sera plus récente, et l'arbitrage départage par identifiant décroissant.
-- **`duplicate: true`** — une règle active est déjà **strictement identique** (même unité, prix,
+- **`duplicate: true`** : une règle active est déjà **strictement identique** (même unité, prix,
   jour, plage horaire, priorité). Elle n'apporte rien et brouille l'arbitrage. C'est ce qui mérite
   un regard, pas le chevauchement.
-- **`overlapping: []`** — voie libre.
+- **`overlapping: []`** : voie libre.
 
 Les compteurs de tête (`resourcesInspected`, `resourcesWithOverlap`, `strictDuplicates`) donnent le
 bandeau de synthèse sans parcourir la liste.
@@ -318,9 +318,9 @@ qu'un lot accepté en prévisualisation le soit aussi à la création.
 
 | Méthode | Chemin | Réponse |
 |---|---|---|
-| `POST` | `/resource-availabilities` | `201` — inchangé, plus `slotDurationMinutes` facultatif |
+| `POST` | `/resource-availabilities` | `201` : inchangé, plus `slotDurationMinutes` facultatif |
 | `POST` | `/resource-availabilities/bulk` | `200` + compte rendu |
-| `POST` | `/resource-pricing-rules` | `201` — inchangé |
+| `POST` | `/resource-pricing-rules` | `201` : inchangé |
 | `POST` | `/resource-pricing-rules/bulk` | `200` + compte rendu |
 | `POST` | `/resource-pricing-rules/bulk/preview` | `200` + conflits, n'écrit rien |
 | `GET` | `/resources`, `/resources/{code}` | inchangé, plus `slotDurationMinutes` en lecture |

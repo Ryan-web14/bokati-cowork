@@ -1,8 +1,8 @@
-# GED — Documents (cœur du module)
+# GED, Documents (cœur du module)
 
 > **Audience** : développeur frontend
 > **Base URL** : `https://api.elleaose.com/sni/api/v1`
-> **Base de ce module** : `/documents` — **back-office uniquement** (JWT admin requis).
+> **Base de ce module** : `/documents` : **back-office uniquement** (JWT admin requis).
 > Voir le [README](./README.md) pour le rattachement `ownerType`/`ownerCode` et les enums transverses.
 
 Ce document couvre le cycle de vie d'un document : upload, versions, décisions de revue, recherche, dashboard, dossier client, analytics, export et journaux d'accès. Chaque section donne la requête exacte, un exemple de payload et un exemple de réponse.
@@ -41,7 +41,7 @@ C'est l'objet renvoyé par la quasi-totalité des routes ci-dessous. Le connaît
   "uploadedBy": 42,
   "uploadedAt": "2026-07-09T10:15:30Z",
   "updatedAt": "2026-07-09T10:15:30Z",
-  "versions": [ /* DocumentVersionResponse[] — voir §3 */ ],
+  "versions": [ /* DocumentVersionResponse[], voir §3 */ ],
   "tags": [
     { "id": 7, "code": "urgent", "label": "Urgent", "color": "#FF0000", "space": null, "createdBy": 42, "createdAt": "2026-07-01T09:00:00Z" }
   ],
@@ -51,7 +51,7 @@ C'est l'objet renvoyé par la quasi-totalité des routes ci-dessous. Le connaît
 
 | Champ | Type | Notes |
 |---|---|---|
-| `code` | string | Numéro public du document — **c'est l'identifiant à utiliser partout** dans les routes `/{code}`. |
+| `code` | string | Numéro public du document, **c'est l'identifiant à utiliser partout** dans les routes `/{code}`. |
 | `ownerId` | number | Id **interne** du propriétaire (renvoyé en lecture seule ; en écriture on envoie toujours `ownerCode`). |
 | `ownerType` | enum `DocumentOwnerType` | `CUSTOMER, MEMBER, BUSINESS, CONTRACT, INVOICE, PAYMENT, PROPOSAL, ASSET`. |
 | `category` | enum `DocumentCategory` | Héritée du type de document. `KYC, LEGAL, SYSTEM, FINANCIAL, ASSET, OTHER`. |
@@ -71,7 +71,7 @@ Content-Type: multipart/form-data
 Idempotency-Key: <uuid>   (recommandé)
 ```
 
-Requête **multipart** — deux parties :
+Requête **multipart** : deux parties :
 
 - une partie `file` : le fichier binaire ;
 - les autres champs (métadonnées) envoyés comme champs de formulaire (`DocumentUploadMetadataRequest`).
@@ -82,10 +82,10 @@ Requête **multipart** — deux parties :
 | `ownerCode` | ✅ | **Code public** du propriétaire (jamais l'id interne). |
 | `documentTypeCode` | ✅ | Code du type de document (voir [ged-catalog-config.md](./ged-catalog-config.md)). |
 | `title` | ✅ | Titre affiché. |
-| `description` | — | Texte libre. |
-| `documentNumber` | — | Numéro figurant sur la pièce (ex: n° de CNI). |
-| `issueDate` | — | Date d'émission (`yyyy-MM-dd`). |
-| `expiryDate` | — | Date d'expiration (`yyyy-MM-dd`). |
+| `description` | | Texte libre. |
+| `documentNumber` | | Numéro figurant sur la pièce (ex: n° de CNI). |
+| `issueDate` | | Date d'émission (`yyyy-MM-dd`). |
+| `expiryDate` | | Date d'expiration (`yyyy-MM-dd`). |
 | `file` | ✅ | La partie binaire. |
 
 Exemple (pseudo-`FormData`) :
@@ -173,7 +173,7 @@ GET /documents/{code}/download    → pièce jointe (Content-Disposition: attach
 GET /documents/{code}/preview     → inline (Content-Disposition: inline), log d'accès PREVIEW
 ```
 
-⚠️ Ces deux routes renvoient des **octets bruts** (le fichier), pas du JSON — à traiter comme un blob côté frontend. Le type MIME et le nom de fichier sont dans les headers de la réponse.
+⚠️ Ces deux routes renvoient des **octets bruts** (le fichier), pas du JSON, à traiter comme un blob côté frontend. Le type MIME et le nom de fichier sont dans les headers de la réponse.
 
 ---
 
@@ -285,10 +285,10 @@ Parties : `files` (répété, un par fichier) + les champs `BatchUploadMetadataR
 | `ownerType` | ✅ | `DocumentOwnerType`. |
 | `ownerCode` | ✅ | Code public du propriétaire. |
 | `documentTypeCode` | ✅ | Type appliqué à tous les fichiers du lot. |
-| `space` | — | `DocumentSpace`. |
-| `folderCode` | — | Dossier de destination. |
-| `referenceCode` | — | Référence métier libre. |
-| `tagCodes` | — | Liste de codes de tags à appliquer. |
+| `space` | | `DocumentSpace`. |
+| `folderCode` | | Dossier de destination. |
+| `referenceCode` | | Référence métier libre. |
+| `tagCodes` | | Liste de codes de tags à appliquer. |
 
 **Réponse** `201 Created` → `DocumentBulkActionResponse` :
 
@@ -493,5 +493,5 @@ GET /documents/access-logs/by-user?userId=42&page=0&size=20      🔒
 ## À retenir
 
 - `download`/`preview`/`export/csv` renvoient des **octets bruts**, pas du JSON.
-- `upload`, `replace`, `approve`, `reject` portent `@Idempotent` — envoyer un `Idempotency-Key` sur les formulaires d'upload et les décisions.
+- `upload`, `replace`, `approve`, `reject` portent `@Idempotent` : envoyer un `Idempotency-Key` sur les formulaires d'upload et les décisions.
 - En écriture on envoie **`ownerCode`** (code public) ; en lecture la réponse expose `ownerId` (id interne).
