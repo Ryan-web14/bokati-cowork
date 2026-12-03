@@ -190,7 +190,7 @@ L'ouverture d'une session par une personne non affectée est refusée. Une affec
 `ACTIVE` vers `SUSPENDED` (bloquée temporairement, par exemple pendant une enquête), vers `ACTIVE` ou vers `CLOSED`, qui est définitif.
 
 - On ne peut suspendre ou fermer une caisse que si elle n'a ni session en cours ni transfert en transit.
-- On ne peut la fermer que si son dernier comptage vaut zéro.
+- Fermeture (03/12/2026) : le dernier comptage n'a plus à valoir zéro. Les fonds restants sont reversés à la caisse principale (caisse mère, sinon caisse principale du site, sinon caisse par défaut créée par le système) par un transfert, compté à la réception.
 - Une caisse fermée reste consultable. Son code ne se réutilise pas.
 
 Toute modification de la fiche est historisée : qui, quand, ancienne et nouvelle valeur. Un changement de plafond prend effet immédiatement, un changement de compte comptable à la date d'effet indiquée.

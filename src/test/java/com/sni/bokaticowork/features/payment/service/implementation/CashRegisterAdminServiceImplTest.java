@@ -192,20 +192,85 @@ class CashRegisterAdminServiceImplTest {
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("CSS-9");
     }
 
+    // ------------------------------------------------ fermeture sans comptage a zero (03/12/2026)
+
+    @Mock private com.sni.bokaticowork.features.payment.service.support.CashMovementWriter movementWriter;
+    @Mock private com.sni.bokaticowork.features.payment.service.support.CashSessionSummarySupport summarySupport;
+    @Mock private com.sni.bokaticowork.features.payment.service.interfaces.CashOperationsService operations;
+    @Mock private com.sni.bokaticowork.features.payment.service.interfaces.CashRegisterService cashRegisterService;
+
+    private void closingWiring() {
+        service.setClosingCollaborators(movementWriter, summarySupport, operations, cashRegisterService);
+        lenient().when(sessionRepository.findBlockingSessionByCashRegisterId(1L)).thenReturn(Optional.empty());
+        lenient().when(sequenceGenerator.next(anyString())).thenReturn("CSS-FERM-1");
+        lenient().when(sessionRepository.save(any(CashSession.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        lenient().when(summarySupport.expectedClosingAmount(any())).thenReturn(BigDecimal.ZERO);
+        var transfer = org.mockito.Mockito.mock(com.sni.bokaticowork.features.payment.dto.response.CashTransferResponse.class);
+        lenient().when(transfer.transferNumber()).thenReturn("CTO-1");
+        lenient().when(operations.remitAtClosing(any(), any(), anyString())).thenReturn(transfer);
+    }
+
     @Test
-    @DisplayName("Une caisse ne se ferme que si son dernier comptage vaut zero")
-    void closingNeedsAZeroCount() {
-        when(sessionRepository.findBlockingSessionByCashRegisterId(1L)).thenReturn(Optional.empty());
+    @DisplayName("Une caisse avec des fonds se ferme : ils sont reverses a la caisse principale du site par un transfert")
+    void closingRemitsTheFundsToTheMainRegister() {
+        closingWiring();
+        register.setLocationCode("SITE-1");
         register.setLastCountAmount(new BigDecimal("12000"));
+        CashRegister main = CashRegister.builder().id(2L).registerCode("CSR-MAIN").name("Principale").locationCode("SITE-1")
+                .registerType(CashRegisterType.MAIN).status(CashRegisterStatus.ACTIVE).active(true).build();
+        when(registerRepository.findByLocationCodeOrderByNameAsc("SITE-1")).thenReturn(List.of(main, register));
 
-        assertThatThrownBy(() -> service.close("CSR-1", null))
-                .isInstanceOf(BadRequestException.class).hasMessageContaining("zero");
-
-        register.setLastCountAmount(BigDecimal.ZERO);
         service.close("CSR-1", null);
+
+        assertThat(register.getStatus()).isEqualTo(CashRegisterStatus.CLOSED);
+        assertThat(register.getParentRegisterCode()).isEqualTo("CSR-MAIN");
+        assertThat(register.getLastCountAmount()).isEqualByComparingTo("0");
+        ArgumentCaptor<CashSession> session = ArgumentCaptor.forClass(CashSession.class);
+        verify(operations).remitAtClosing(session.capture(), eq(new BigDecimal("12000.0000")), eq(MANAGER));
+        assertThat(session.getValue().getStatus()).isEqualTo(CashSessionStatus.CLOSED);
+        assertThat(session.getValue().getVarianceReason()).contains("CSR-MAIN").contains("CTO-1");
+        verify(cashRegisterService, never()).ensureDefaultRegister();
+    }
+
+    @Test
+    @DisplayName("Sans caisse principale ni caisse mere : la caisse par defaut, creee par le systeme, recoit les fonds")
+    void withoutMainRegisterTheDefaultRegisterReceives() {
+        closingWiring();
+        register.setLastCountAmount(new BigDecimal("5000"));
+        CashRegister fallback = CashRegister.builder().id(3L).registerCode("CSR-DEFAULT").name("Caisse par défaut")
+                .registerType(CashRegisterType.MAIN).status(CashRegisterStatus.ACTIVE).active(true).defaultRegister(true).build();
+        when(cashRegisterService.ensureDefaultRegister()).thenReturn(new com.sni.bokaticowork.features.payment.dto.response.CashRegisterResponse(
+                "CSR-DEFAULT", "Caisse par défaut", null, null, null, true, true, false, null, null, null, null, null));
+        when(registerRepository.findByRegisterCode("CSR-DEFAULT")).thenReturn(Optional.of(fallback));
+
+        service.close("CSR-1", null);
+
+        assertThat(register.getParentRegisterCode()).isEqualTo("CSR-DEFAULT");
+        verify(operations).remitAtClosing(any(CashSession.class), eq(new BigDecimal("5000.0000")), eq(MANAGER));
+        assertThat(register.getStatus()).isEqualTo(CashRegisterStatus.CLOSED);
+    }
+
+    @Test
+    @DisplayName("Une caisse sans fonds (jamais comptee ou a zero) se ferme sans transfert")
+    void closingWithoutFundsNeedsNoTransfer() {
+        closingWiring();
+
+        service.close("CSR-1", null);
+
         assertThat(register.getStatus()).isEqualTo(CashRegisterStatus.CLOSED);
         assertThat(register.getActive()).isFalse();
         assertThat(register.getClosedAt()).isNotNull();
+        verify(operations, never()).remitAtClosing(any(), any(), anyString());
+    }
+
+    @Test
+    @DisplayName("La caisse par defaut ne se ferme pas")
+    void theDefaultRegisterIsNotClosed() {
+        closingWiring();
+        register.setDefaultRegister(true);
+
+        assertThatThrownBy(() -> service.close("CSR-1", null))
+                .isInstanceOf(BadRequestException.class).hasMessageContaining("caisse par defaut");
     }
 
     @Test

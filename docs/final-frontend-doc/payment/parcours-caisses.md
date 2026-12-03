@@ -47,6 +47,12 @@ Pas d'énumération : un booléen `active`.
 | `active = true` | Peut ouvrir une session | création (`POST /sni/api/v1/cash-registers`), `PATCH .../{registerCode}/activate` | inactive |
 | `active = false` | Aucune session ne peut s'ouvrir | `PATCH .../{registerCode}/deactivate`, refusé si une session `OPEN` ou `CLOSING_REVIEW` existe | active. Une caisse automatique désactivée est réactivée d'office au paiement suivant (`CashRegisterServiceImpl.java:530`). |
 
+**Fermer une caisse** (`PATCH /sni/api/v1/cash-registers/{registerCode}/close`, statut `CLOSED`, définitif). Depuis le 03/12/2026, **le dernier comptage n'a plus à valoir zéro** :
+- s'il reste des fonds (dernier comptage, ou solde d'un coffre), ils sont **reversés à la caisse principale** par un transfert `REMITTANCE` en transit. La caisse principale est la caisse mère, sinon la caisse `MAIN` du même site, sinon **la caisse par défaut `CSR-DEFAULT`**, créée par le système si elle manque ;
+- la caisse mère de la caisse fermée devient cette caisse principale (historisé) ; une session de fermeture porte le fonds et la sortie, puis se clôt à zéro ; le dernier comptage passe à 0 ;
+- la caisse principale **compte et confirme la réception** comme pour tout transfert (`PATCH /sni/api/v1/cash-registers/transfers/{transferNumber}/receive`) : pas la personne qui a fermé la caisse. Pour la caisse par défaut, la réception se fait dans sa session système, sans session au nom de l'administrateur ;
+- toujours refusé : une session humaine en cours ou en revue, un mouvement en attente de visa. La caisse par défaut ne se ferme pas.
+
 ### Session (`CashSessionStatus`)
 
 | Statut | Signification | On y arrive par | On en sort vers |

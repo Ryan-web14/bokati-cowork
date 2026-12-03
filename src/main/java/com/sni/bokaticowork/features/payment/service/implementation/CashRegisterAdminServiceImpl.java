@@ -27,6 +27,7 @@ import com.sni.bokaticowork.features.payment.enums.CashDeviceStatus;
 import com.sni.bokaticowork.features.payment.enums.CashMovementStatus;
 import com.sni.bokaticowork.features.payment.enums.CashRegisterStatus;
 import com.sni.bokaticowork.features.payment.enums.CashRegisterType;
+import com.sni.bokaticowork.features.payment.service.support.CashMovementWriter;
 import com.sni.bokaticowork.features.payment.enums.CashRequestStatus;
 import com.sni.bokaticowork.features.payment.enums.CashResponsibilityTransferStatus;
 import com.sni.bokaticowork.features.payment.enums.CashSessionStatus;
@@ -237,15 +238,28 @@ public class CashRegisterAdminServiceImpl implements CashRegisterAdminService {
         if (register.getStatus() == CashRegisterStatus.CLOSED) {
             return detail(register);
         }
-        assertNoActivity(register, "fermer");
-        BigDecimal lastCount = register.getLastCountAmount();
-        if (lastCount == null || lastCount.signum() != 0) {
-            throw new BadRequestException("La caisse " + register.getRegisterCode() + " ne peut etre fermee que si son dernier comptage vaut zero"
-                    + (lastCount == null ? " : elle n'a jamais ete comptee" : " (dernier comptage : " + lastCount.stripTrailingZeros().toPlainString() + ")")
-                    + ". Remettez les fonds a la caisse mere puis comptez-la.");
+        if (Boolean.TRUE.equals(register.getDefaultRegister())) {
+            throw new BadRequestException("La caisse par defaut " + register.getRegisterCode()
+                    + " ne se ferme pas : elle recoit les paiements sans session et les fonds des caisses fermees."
+                    + " Renommez-la ou changez son responsable si besoin");
         }
+        // Un coffre a une session technique permanente : elle n'empeche pas sa fermeture.
+        CashSession safeSession = register.getRegisterType() == CashRegisterType.SAFE && register.getId() != null
+                ? sessionRepository.findBlockingSessionByCashRegisterId(register.getId())
+                        .filter(session -> CashMovementWriter.SAFE_ACTOR.equals(session.getOpenedBy())).orElse(null)
+                : null;
+        assertNoActivity(register, "fermer", safeSession);
         String reason = request == null || !StringUtils.hasText(request.reasonCode()) ? trim(request == null ? null : request.reasonText())
                 : referenceLists.describe(CashReferenceLists.SUSPENSION_REASON, request.reasonCode(), request.reasonText());
+        // Fermeture (03/12/2026) : plus besoin d'un comptage a zero. Les fonds qui restent (dernier
+        // comptage, ou solde du coffre) sont reverses a la caisse principale par un transfert.
+        BigDecimal funds = safeSession != null ? summarySupport.expectedClosingAmount(safeSession)
+                : register.getLastCountAmount() == null ? BigDecimal.ZERO : register.getLastCountAmount();
+        if (funds != null && funds.signum() > 0) {
+            remitFundsAtClosing(register, funds.setScale(4, java.math.RoundingMode.HALF_UP), safeSession, reason);
+        } else if (safeSession != null) {
+            closeTechnicalSession(safeSession, "Fermeture du coffre " + register.getRegisterCode() + " : aucun fonds");
+        }
         CashRegisterDetailResponse response = changeStatus(register, CashRegisterStatus.CLOSED, reason);
         // Les affectations s'eteignent avec la caisse : plus personne n'y est habilite.
         Instant now = Instant.now();
@@ -276,10 +290,123 @@ public class CashRegisterAdminServiceImpl implements CashRegisterAdminService {
         return detail(register);
     }
 
+    // ------------------------------------------------------------ fonds a la fermeture
+
+    private CashMovementWriter movementWriter;
+    private com.sni.bokaticowork.features.payment.service.support.CashSessionSummarySupport summarySupport;
+    private com.sni.bokaticowork.features.payment.service.interfaces.CashOperationsService operations;
+    private com.sni.bokaticowork.features.payment.service.interfaces.CashRegisterService cashRegisterService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setClosingCollaborators(CashMovementWriter movementWriter,
+                                 com.sni.bokaticowork.features.payment.service.support.CashSessionSummarySupport summarySupport,
+                                 @org.springframework.context.annotation.Lazy com.sni.bokaticowork.features.payment.service.interfaces.CashOperationsService operations,
+                                 @org.springframework.context.annotation.Lazy com.sni.bokaticowork.features.payment.service.interfaces.CashRegisterService cashRegisterService) {
+        this.movementWriter = movementWriter;
+        this.summarySupport = summarySupport;
+        this.operations = operations;
+        this.cashRegisterService = cashRegisterService;
+    }
+
+    /**
+     * Caisse principale qui recoit les fonds d'une caisse fermee : sa caisse mere, sinon la caisse
+     * principale de son site, sinon la caisse par defaut, creee par le systeme au besoin.
+     */
+    CashRegister mainRegisterFor(CashRegister register) {
+        java.util.function.Predicate<CashRegister> usable = candidate -> candidate.getStatus() != CashRegisterStatus.CLOSED
+                && candidate.getRegisterType() != CashRegisterType.AUTOMATIC
+                && !Boolean.TRUE.equals(candidate.getSystemManaged())
+                && !candidate.getRegisterCode().equalsIgnoreCase(register.getRegisterCode());
+        if (StringUtils.hasText(register.getParentRegisterCode())) {
+            java.util.Optional<CashRegister> parent = registerRepository.findByRegisterCode(register.getParentRegisterCode().trim()).filter(usable);
+            if (parent.isPresent()) {
+                return parent.get();
+            }
+        }
+        if (StringUtils.hasText(register.getLocationCode())) {
+            java.util.Optional<CashRegister> main = registerRepository.findByLocationCodeOrderByNameAsc(register.getLocationCode().trim()).stream()
+                    .filter(candidate -> candidate.getRegisterType() == CashRegisterType.MAIN)
+                    .filter(usable)
+                    .findFirst();
+            if (main.isPresent()) {
+                return main.get();
+            }
+        }
+        String code = cashRegisterService.ensureDefaultRegister().registerCode();
+        return registerRepository.findByRegisterCode(code)
+                .filter(usable)
+                .orElseThrow(() -> new BadRequestException("Aucune caisse principale ne peut recevoir les fonds de "
+                        + register.getRegisterCode() + " : la caisse par defaut " + code + " n'est pas active"));
+    }
+
+    /**
+     * Reverse les fonds de la caisse fermee a la caisse principale : une session de fermeture porte
+     * le fonds, la sortie en transfert, puis se clot a zero ; le transfert est en transit jusqu'a ce
+     * que la caisse principale compte et confirme la reception.
+     */
+    private void remitFundsAtClosing(CashRegister register, BigDecimal funds, CashSession safeSession, String reason) {
+        String actor = actors.resolve(null);
+        CashRegister target = mainRegisterFor(register);
+        if (!target.getRegisterCode().equals(register.getParentRegisterCode())) {
+            Instant now = Instant.now();
+            CashRegisterHistory history = history(register, "parentRegisterCode", register.getParentRegisterCode(), target.getRegisterCode(), now,
+                    "Caisse principale qui recoit les fonds a la fermeture");
+            history.setChangedBy(actor);
+            historyRepository.save(history);
+            register.setParentRegisterCode(target.getRegisterCode());
+            registerRepository.save(register);
+        }
+        CashSession session = safeSession;
+        if (session == null) {
+            session = sessionRepository.save(CashSession.builder()
+                    .sessionNumber(sequenceGenerator.next("cash_session"))
+                    .cashRegister(register)
+                    .status(CashSessionStatus.OPEN)
+                    .openedBy(actor)
+                    .openingAmount(funds)
+                    .expectedOpeningAmount(funds)
+                    .openingVariance(BigDecimal.ZERO.setScale(4))
+                    .build());
+            movementWriter.write(CashMovementWriter.Spec.builder()
+                    .session(session).type(com.sni.bokaticowork.features.payment.enums.CashMovementType.OPENING_FLOAT).amount(funds).currency("XAF")
+                    .documentType(com.sni.bokaticowork.features.payment.enums.CashDocumentType.CASH_VOUCHER)
+                    .documentNumber(session.getSessionNumber()).flowCategory("OPENING_FLOAT")
+                    .referenceType("CASH_SESSION").referenceCode(session.getSessionNumber())
+                    .counterpartyType("INTERNAL").counterpartyCode(register.getBusinessEntityCode()).counterpartyName(register.getName())
+                    .reason("Fonds de la caisse a sa fermeture (dernier comptage)").createdBy(actor).build());
+        }
+        var transfer = operations.remitAtClosing(session, funds, actor);
+        closeTechnicalSession(session, "Fermeture de la caisse " + register.getRegisterCode() + " : "
+                + funds.stripTrailingZeros().toPlainString() + " XAF reverses a " + target.getName() + " (" + target.getRegisterCode() + ")"
+                + (transfer == null ? "" : ", transfert " + transfer.transferNumber() + " a recevoir")
+                + (StringUtils.hasText(reason) ? ". Motif : " + reason : ""));
+        register.setLastCountAmount(BigDecimal.ZERO.setScale(4));
+        register.setLastCountAt(Instant.now());
+    }
+
+    private void closeTechnicalSession(CashSession session, String note) {
+        Instant now = Instant.now();
+        BigDecimal remaining = summarySupport.expectedClosingAmount(session);
+        session.setClosedBy(actors.resolve(null));
+        session.setClosingAmount(remaining);
+        session.setExpectedClosingAmount(remaining);
+        session.setVarianceReason(note);
+        session.setClosingRequestedAt(now);
+        session.setClosedAt(now);
+        session.setStatus(CashSessionStatus.CLOSED);
+        sessionRepository.save(session);
+    }
+
     /** Ni session en cours ni element en attente : condition pour suspendre ou fermer. */
     private void assertNoActivity(CashRegister register, String verb) {
+        assertNoActivity(register, verb, null);
+    }
+
+    private void assertNoActivity(CashRegister register, String verb, CashSession allowed) {
         if (register.getId() != null) {
-            sessionRepository.findBlockingSessionByCashRegisterId(register.getId()).ifPresent(session -> {
+            sessionRepository.findBlockingSessionByCashRegisterId(register.getId())
+                    .filter(session -> allowed == null || !session.getSessionNumber().equals(allowed.getSessionNumber()))
+                    .ifPresent(session -> {
                 throw new BadRequestException("Impossible de " + verb + " la caisse " + register.getRegisterCode()
                         + " : la session " + session.getSessionNumber() + " est en cours ou en revue");
             });

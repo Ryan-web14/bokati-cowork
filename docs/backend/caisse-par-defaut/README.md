@@ -19,6 +19,31 @@ Branche `feature/revue-comptable` (passe entre K1 et K2). Migrations : dev `V402
 | Caisse par défaut | n'existait pas | Créée au démarrage (`DefaultCashRegisterInitializer`), ou au premier paiement sans session. Type `MAIN`, tous moyens, `systemManaged = false` (un administrateur peut y compter, sortir des espèces, remettre en banque), politique de fin de mois `CARRY_OVER`. Sa session est tenue par `SYSTEM` |
 | Fin de mois de la caisse par défaut | sans objet | Le worker de fin de mois clôt sa session au montant attendu, sans comptage, et en rouvre une avec ce solde comme fonds ; le rapport de clôture part à l'administration, à la gérance et au responsable. En fin de passage, le worker s'assure qu'elle a une session ouverte |
 
+## Fermer une caisse sans comptage à zéro (03/12/2026)
+
+Demande : « La fermeture d'une caisse ne nécessite pas que son comptage soit à zéro ; si aucune caisse principale n'est définie, le système en crée une par défaut qui reversera les fonds dedans. »
+
+| Avant | Après |
+|---|---|
+| `PATCH /cash-registers/{code}/close` refusé tant que le dernier comptage ne valait pas zéro (ou si la caisse n'avait jamais été comptée) | Fermeture possible. Les fonds restants sont reversés par un transfert `REMITTANCE` en transit vers la caisse principale |
+| Un coffre (session technique permanente) ne pouvait pas être fermé | Sa session technique n'empêche plus la fermeture ; son solde est reversé de la même façon |
+
+- **Caisse principale, dans l'ordre** :
+  1. la caisse mère ;
+  2. sinon la caisse `MAIN` du même site ;
+  3. sinon la caisse par défaut `CSR-DEFAULT`, créée par le système si elle manque.
+
+  Elle devient la caisse mère de la caisse fermée, et le changement est historisé.
+- **Session de fermeture** : ouverte au nom de l'administrateur, elle porte le fonds (`OPENING_FLOAT`) et la sortie (`TRANSFER_OUT`, compte de transit). Elle se clôt à zéro, avec un motif qui nomme la caisse principale et le transfert. Le dernier comptage de la caisse passe à 0.
+- **Réception** : la caisse principale compte et confirme la réception (`PATCH /cash-registers/transfers/{n}/receive`), par une autre personne que celle qui a fermé la caisse. Pour la caisse par défaut, la réception, et l'envoi d'un transfert (remise en banque par exemple), passent par sa session système.
+- **La caisse par défaut ne se ferme pas** : elle reçoit les paiements sans session et les fonds des caisses fermées.
+
+Tests (`CashRegisterAdminServiceImplTest`) :
+- fonds reversés à la caisse principale du site ;
+- sans caisse principale, la caisse par défaut reçoit ;
+- caisse sans fonds fermée sans transfert ;
+- caisse par défaut non fermable.
+
 ## Comptabilité de la caisse
 
 C'était déjà en place, et la caisse par défaut en profite sans réglage :

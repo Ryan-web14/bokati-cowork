@@ -660,6 +660,14 @@ public class CashOperationsServiceImpl implements CashOperationsService {
         if (register.getRegisterType() == CashRegisterType.SAFE) {
             return writer.safeSession(register);
         }
+        // Caisse par defaut (03/12/2026) : sa session est tenue par le systeme ; un administrateur y
+        // envoie ou y recoit un transfert sans session a son nom.
+        if (Boolean.TRUE.equals(register.getDefaultRegister())) {
+            return sessionRepository.findBlockingSessionByCashRegisterId(register.getId())
+                    .filter(session -> session.getStatus() == CashSessionStatus.OPEN)
+                    .orElseThrow(() -> new BadRequestException("La caisse par defaut " + register.getRegisterCode()
+                            + " n'a pas de session ouverte : levez sa suspension pour envoyer un transfert"));
+        }
         return sessionRepository.findBlockingSessionByOpenedBy(actor)
                 .filter(session -> session.getCashRegister().getRegisterCode().equals(register.getRegisterCode())
                         && session.getStatus() == CashSessionStatus.OPEN)
@@ -670,6 +678,14 @@ public class CashOperationsServiceImpl implements CashOperationsService {
     private CashSession receiverSession(CashRegister register, String actor) {
         if (register.getRegisterType() == CashRegisterType.SAFE) {
             return writer.safeSession(register);
+        }
+        // Caisse par defaut (03/12/2026) : sa session est tenue par le systeme ; un administrateur y
+        // envoie ou y recoit un transfert sans session a son nom.
+        if (Boolean.TRUE.equals(register.getDefaultRegister())) {
+            return sessionRepository.findBlockingSessionByCashRegisterId(register.getId())
+                    .filter(session -> session.getStatus() == CashSessionStatus.OPEN)
+                    .orElseThrow(() -> new BadRequestException("La caisse par defaut " + register.getRegisterCode()
+                            + " n'a pas de session ouverte : levez sa suspension pour recevoir ce transfert"));
         }
         return sessionRepository.findBlockingSessionByOpenedBy(actor)
                 .filter(session -> session.getCashRegister().getRegisterCode().equals(register.getRegisterCode())
