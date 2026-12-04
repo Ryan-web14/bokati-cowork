@@ -64,7 +64,17 @@ Une combinaison est facturée en heures, au prix moyen : `bookingUnit = HOUR` et
 | `app.resources.pricing.missing-price-order` | `UNIT_REFERENCE_FIRST` | Sans prix pour un créneau : prix de référence de l'unité d'abord, ou `DERIVED_FIRST` (déduit d'une unité voisine d'abord, comportement du 23/11) |
 | `app.resources.pricing.forfait-start-step-minutes` | `60` | Pas auquel un forfait peut commencer dans une combinaison (15 au minimum) |
 | `app.resources.pricing.invoice-detail` | `SEGMENTS` | Facture d'une réservation : une ligne par morceau, ou `SINGLE` (une ligne au total) |
+| `app.resources.pricing.unit-choice` | `CHEAPEST` | Unité facturée : la moins chère pour le client, ou `DURATION`, voir ci-dessous |
 | `app.resources.pricing.half-day-hours`, `...day-hours` | `5`, `10` | Durées de la demi-journée et de la journée |
+
+**Choix de l'unité** (`unit-choice`) :
+- **`CHEAPEST`**, par défaut : le moteur retient la façon la moins chère pour le client. Avec une journée à 105 014 et une heure à 25 000, toute réservation de 5 h ou plus paie la journée.
+- **`DURATION`** : le moteur facture dans l'unité de la durée, et les autres unités restent dans `alternatives`, non retenues :
+  - à l'heure en dessous d'une journée (7 h, 8 h), sauf une demi-journée exacte, facturée en demi-journée ;
+  - en journée à partir d'une journée ; la combinaison (une journée et deux heures) reste permise si elle est moins chère ;
+  - à défaut de prix dans cette unité, la moins chère.
+
+**Durée minimale d'un forfait.** `minDurationMinutes` et `maxDurationMinutes` d'une règle s'appliquent aussi à son prix de référence. Exemple : une journée avec `minDurationMinutes = 480` ne sert qu'à partir de 8 h ; 7 h sont facturées à l'heure. Avant le 04/12, le prix de référence ignorait cette condition.
 
 **Facture morceau par morceau.** Avec `SEGMENTS`, la facture d'une réservation porte une ligne par morceau du prix, par exemple :
 - « Salle de réunion, le 07/12 de 08:00 à 10:00 (Tarif heures ouvrables) » : 2 h × 15 000 ;

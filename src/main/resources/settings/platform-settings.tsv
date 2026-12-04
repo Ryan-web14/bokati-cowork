@@ -260,6 +260,7 @@ app.resources.pricing.half-day-hours	RESOURCES	INTEGER	LIVE	5	Ressources : duré
 app.resources.pricing.invoice-detail	RESOURCES	ENUM	LIVE	SEGMENTS	Ressources, prix : facture d'une réservation, SEGMENTS (une ligne par morceau : heures, forfaits, créneaux) ou SINGLE (une ligne au total)
 app.resources.pricing.missing-price-order	RESOURCES	ENUM	LIVE	UNIT_REFERENCE_FIRST	Ressources, prix : sans prix pour un créneau, UNIT_REFERENCE_FIRST (prix de référence de l'unité) ou DERIVED_FIRST (déduit d'une unité voisine, au prorata)
 app.resources.pricing.slice-forfaits	RESOURCES	BOOLEAN	LIVE	true	Ressources, prix : découper un forfait aux heures des règles (chaque part au prix de son créneau) ; sinon tout au prix du début
+app.resources.pricing.unit-choice	RESOURCES	ENUM	LIVE	CHEAPEST	Ressources, prix : unité facturée, CHEAPEST (la moins chère pour le client) ou DURATION (celle de la durée : à l'heure sous une journée, sauf une demi-journée exacte ; en journée à partir d'une journée)
 app.security.bootstrap.secret	SECURITY	SECRET	RESTART		Secret d'initialisation
 app.security.cors.allowed-origins	SECURITY	TEXT	RESTART	*	Origines autorisées
 app.security.failed-login.lock-minutes	SECURITY	INTEGER	LIVE	30	Durée du verrouillage après trop d'échecs de connexion (minutes, 0 : jusqu'au déverrouillage manuel)

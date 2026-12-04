@@ -9,7 +9,7 @@
 | Domaine | Libellé | Ouvert à `ADMIN` | Réglages |
 | --- | --- | --- | --- |
 | [`BOOKING`](#booking) | Réservation | oui | 39 |
-| [`RESOURCES`](#resources) | Ressources et horaires | oui | 24 |
+| [`RESOURCES`](#resources) | Ressources et horaires | oui | 25 |
 | [`SUBSCRIPTIONS`](#subscriptions) | Abonnements | oui | 19 |
 | [`PASSES`](#passes) | Passes | oui | 6 |
 | [`MARKETPLACE`](#marketplace) | Marketplace | oui | 3 |
@@ -88,7 +88,7 @@ Réservation · ouvert à ADMIN · 39 réglage(s)
 
 ## RESOURCES
 
-Ressources et horaires · ouvert à ADMIN · 24 réglage(s)
+Ressources et horaires · ouvert à ADMIN · 25 réglage(s)
 
 | Clé | Type | Effet | Défaut | Libellé |
 | --- | --- | --- | --- | --- |
@@ -104,6 +104,7 @@ Ressources et horaires · ouvert à ADMIN · 24 réglage(s)
 | `app.resources.pricing.invoice-detail` | ENUM | LIVE | `SEGMENTS` | Ressources, prix : facture d'une réservation, SEGMENTS (une ligne par morceau : heures, forfaits, créneaux) ou SINGLE (une ligne au total) |
 | `app.resources.pricing.missing-price-order` | ENUM | LIVE | `UNIT_REFERENCE_FIRST` | Ressources, prix : sans prix pour un créneau, UNIT_REFERENCE_FIRST (prix de référence de l'unité) ou DERIVED_FIRST (déduit d'une unité voisine, au prorata) |
 | `app.resources.pricing.slice-forfaits` | BOOLEAN | LIVE | `true` | Ressources, prix : découper un forfait aux heures des règles (chaque part au prix de son créneau) ; sinon tout au prix du début |
+| `app.resources.pricing.unit-choice` | ENUM | LIVE | `CHEAPEST` | Ressources, prix : unité facturée, CHEAPEST (la moins chère pour le client) ou DURATION (celle de la durée : à l'heure sous une journée, sauf une demi-journée exacte ; en journée à partir d'une journée) |
 | `bokati.resource.availability.generation.saturday-hours` | TIME_RANGE | LIVE | `08:00-12:00` | Horaires du samedi |
 | `bokati.resource.availability.generation.sunday-hours` | TIME_RANGE | LIVE | `` | Horaires du dimanche |
 | `bokati.resource.availability.generation.weekday-hours` | TIME_RANGE | LIVE | `08:00-18:00` | Horaires de semaine |

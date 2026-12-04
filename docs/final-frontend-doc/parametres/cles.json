@@ -10,7 +10,7 @@
    "domain": "RESOURCES",
    "label": "Ressources et horaires",
    "adminEditable": true,
-   "count": 24
+   "count": 25
   },
   {
    "domain": "SUBSCRIPTIONS",
@@ -2263,6 +2263,14 @@
    "effect": "LIVE",
    "default": "true",
    "label": "Ressources, prix : découper un forfait aux heures des règles (chaque part au prix de son créneau) ; sinon tout au prix du début"
+  },
+  {
+   "key": "app.resources.pricing.unit-choice",
+   "domain": "RESOURCES",
+   "type": "ENUM",
+   "effect": "LIVE",
+   "default": "CHEAPEST",
+   "label": "Ressources, prix : unité facturée, CHEAPEST (la moins chère pour le client) ou DURATION (celle de la durée : à l'heure sous une journée, sauf une demi-journée exacte ; en journée à partir d'une journée)"
   },
   {
    "key": "app.security.bootstrap.secret",

@@ -77,6 +77,8 @@ public class ResourcePriceEngine {
     static final String MISSING_PRICE_ORDER = "app.resources.pricing.missing-price-order";
     /** Pas, en minutes, auquel un forfait peut commencer dans une combinaison (60 par defaut). */
     static final String FORFAIT_START_STEP = "app.resources.pricing.forfait-start-step-minutes";
+    /** Choix de l'unite (04/12/2026) : CHEAPEST (defaut, la moins chere pour le client) ou DURATION (celle de la duree). */
+    static final String UNIT_CHOICE = "app.resources.pricing.unit-choice";
     private static final String CURRENCY = "XAF";
     private static final List<ResourceBookingUnit> ORDER = List.of(ResourceBookingUnit.HOUR, ResourceBookingUnit.HALF_DAY,
             ResourceBookingUnit.DAY, ResourceBookingUnit.WEEK, ResourceBookingUnit.MONTH);
@@ -120,6 +122,10 @@ public class ResourcePriceEngine {
 
     boolean derivedFirst() {
         return settings != null && "DERIVED_FIRST".equalsIgnoreCase(settings.text(MISSING_PRICE_ORDER, "UNIT_REFERENCE_FIRST"));
+    }
+
+    boolean unitOfDuration() {
+        return settings != null && "DURATION".equalsIgnoreCase(settings.text(UNIT_CHOICE, "CHEAPEST"));
     }
 
     long forfaitStartStep() {
@@ -175,12 +181,19 @@ public class ResourcePriceEngine {
         if (mixed != null) {
             all.add(mixed);
         }
-        Candidate best = all.stream()
+        Candidate cheapest = all.stream()
                 .min(Comparator.comparing((Candidate c) -> c.amount)
                         .thenComparing(c -> c.mixed ? 1 : 0)
                         .thenComparing(c -> c.unit == intended ? 0 : 1)
                         .thenComparing(c -> ORDER.indexOf(c.unit)))
                 .orElseThrow();
+        // Unite de la duree (parametre unit-choice = DURATION) : moins d'une demi-journee ou entre
+        // demi-journee et journee a l'heure, une demi-journee exacte en demi-journee, une journee ou
+        // plus en journee ; a partir d'une journee, la combinaison (une journee et deux heures) reste
+        // permise si elle est moins chere. Sans prix dans cette unite : la moins chere.
+        Candidate exact = unitOfDuration() ? candidates.get(intended) : null;
+        Candidate best = exact == null ? cheapest
+                : minutes >= dayMinutes() && mixed != null && mixed.amount.compareTo(exact.amount) < 0 ? mixed : exact;
         List<PriceResult.Alternative> alternatives = all.stream()
                 .map(c -> new PriceResult.Alternative(c.mixed ? null : c.unit, c.amount, c == best))
                 .toList();
@@ -372,9 +385,9 @@ public class ResourcePriceEngine {
             // Regle permanente par unite (04/12/2026) : le prix de reference de l'unite passe avant
             // la deduction d'une autre unite (avant : la journee ramenee a l'heure l'emportait).
             Derived derived = derivedFirst() ? derive(rules, unit, at, start, minutes, participants, ctx)
-                    : reference(rules, unit, at, participants, ctx);
+                    : reference(rules, unit, at, minutes, participants, ctx);
             if (derived == null) {
-                derived = derivedFirst() ? reference(rules, unit, at, participants, ctx)
+                derived = derivedFirst() ? reference(rules, unit, at, minutes, participants, ctx)
                         : derive(rules, unit, at, start, minutes, participants, ctx);
             }
             if (derived == null) {
@@ -493,15 +506,18 @@ public class ResourcePriceEngine {
 
     /**
      * Dernier repli : le prix de reference de l'unite, soit sa regle de base la plus generale qui vise
-     * ce client (segment, plan, clients designes, canal, participants, validite), hors de ses jours,
-     * heures, jours feries, duree et delai. Sans lui, un creneau non couvert sortait gratuit.
+     * ce client (segment, plan, clients designes, canal, participants, validite) et cette duree de
+     * reservation (04/12/2026 : une journee reservee a 8 h et plus ne sert plus a 7 h), hors de ses
+     * jours, heures, jours feries et delai. Sans lui, un creneau non couvert sortait gratuit.
      */
-    private Derived reference(List<ResourcePricingRule> rules, ResourceBookingUnit unit, LocalDateTime at, int participants,
-                              PriceContext ctx) {
+    private Derived reference(List<ResourcePricingRule> rules, ResourceBookingUnit unit, LocalDateTime at, long minutes,
+                              int participants, PriceContext ctx) {
         return rules.stream()
                 .filter(rule -> unit == rule.getResourceBookingUnit())
                 .filter(ResourcePriceEngine::isBase)
                 .filter(rule -> appliesToClient(rule, at.toLocalDate(), participants, ctx))
+                .filter(rule -> (rule.getMinDurationMinutes() == null || minutes >= rule.getMinDurationMinutes())
+                        && (rule.getMaxDurationMinutes() == null || minutes <= rule.getMaxDurationMinutes()))
                 .min(Comparator.comparing(ResourcePriceEngine::specificity)
                         .thenComparing(PRIORITY_ORDER.reversed())
                         .thenComparing(Comparator.comparing((ResourcePricingRule rule) ->

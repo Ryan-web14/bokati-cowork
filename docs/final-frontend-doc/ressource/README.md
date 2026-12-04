@@ -189,6 +189,7 @@ Tous modifiables à chaud par `PUT /sni/api/v1/admin/settings/{key}` (droit `SYS
 | `app.resources.pricing.missing-price-order` | `UNIT_REFERENCE_FIRST` | Sans prix pour un créneau : prix de référence de l'unité, ou `DERIVED_FIRST` |
 | `app.resources.pricing.forfait-start-step-minutes` | `60` | Pas auquel un forfait peut commencer dans une combinaison |
 | `app.resources.pricing.invoice-detail` | `SEGMENTS` | Facture d'une réservation morceau par morceau, ou `SINGLE` |
+| `app.resources.pricing.unit-choice` | `CHEAPEST` | Unité facturée : la moins chère, ou `DURATION` (celle de la durée) |
 | `bokati.resource.availability.generation.*-hours` | voir « Horaires d'ouverture » | Horaires globaux |
 | `bokati.resource.workers.monthly-availability-cron` | `0 0 3 * * *` | Heure de l'ouverture quotidienne des créneaux |
 | `bokati.resource.bulk-max-resources` | `20` | Ressources par opération groupée |

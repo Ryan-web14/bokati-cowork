@@ -112,3 +112,11 @@ Demande de l'exploitant : cumuler, sur une même réservation, la règle valable
   - `BillingDocumentServiceImpl.createInvoiceFromBillableItems` en fait une ligne par morceau, si la somme égale le montant de l'élément, sinon une seule ligne ;
   - il n'y a qu'une seule ligne pour un prix ajusté par l'équipe, une couverture partielle ou un seul morceau.
 - **Tests** : `BookingInvoiceSegmentsTest`, et `ResourcePriceEngineTest` (pas, paramètres).
+
+### Choix de l'unité et durée des forfaits (04/12/2026)
+
+- **`app.resources.pricing.unit-choice`** :
+  - `CHEAPEST`, par défaut, reprend le comportement existant ;
+  - `DURATION` facture dans l'unité de la durée (`intended`) : à l'heure sous une journée, sauf une demi-journée exacte, et en journée au-delà. La combinaison est permise à partir d'une journée si elle est moins chère.
+- **Prix de référence** : il respecte désormais `minDurationMinutes` et `maxDurationMinutes`, si bien qu'une journée réservée à 8 h et plus ne sert plus pour 7 h.
+- **Tests** : `ResourcePriceEngineTest`, avec `aMinimumDurationKeepsTheDayForLongBookings` et `theUnitCanFollowTheDuration`.

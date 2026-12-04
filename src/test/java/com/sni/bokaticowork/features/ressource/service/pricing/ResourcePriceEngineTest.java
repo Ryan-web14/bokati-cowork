@@ -429,4 +429,40 @@ class ResourcePriceEngineTest {
                 .price(desk, SATURDAY.withHour(12), SATURDAY.withHour(14), 1, null, ctx("PUBLIC"));
         assertThat(derived.amount()).isEqualByComparingTo("25203.36");
     }
+
+    // ------------------------------------------- 04/12/2026 : duree des forfaits et choix de l'unite
+
+    private static final LocalDateTime FRIDAY = LocalDateTime.of(2026, 12, 4, 0, 0);
+
+    @Test
+    @DisplayName("Journee reservee a 8 h et plus : 7 h a l'heure (175 000), 8 h en journee (105 014) ; le prix de reference respecte la duree")
+    void aMinimumDurationKeepsTheDayForLongBookings() {
+        operatorRoomWithPermanentPrice();
+        rules.stream().filter(rule -> rule.getResourceBookingUnit() == ResourceBookingUnit.DAY)
+                .forEach(rule -> rule.setMinDurationMinutes(480));
+
+        assertThat(price(FRIDAY.withHour(9), FRIDAY.withHour(16), 1, ctx("PUBLIC")).amount()).isEqualByComparingTo("175000");
+        assertThat(price(FRIDAY.withHour(9), FRIDAY.withHour(17), 1, ctx("PUBLIC")).amount()).isEqualByComparingTo("105014");
+    }
+
+    @Test
+    @DisplayName("Choix de l'unite : CHEAPEST par defaut (7 h en journee), DURATION (7 h et 8 h a l'heure, 12 h en journee et deux heures)")
+    void theUnitCanFollowTheDuration() {
+        operatorRoomWithPermanentPrice();
+
+        assertThat(price(FRIDAY.withHour(9), FRIDAY.withHour(16), 1, ctx("PUBLIC")).amount()).isEqualByComparingTo("105014");
+
+        ResourcePriceEngine duration = engineWith(java.util.Map.of("app.resources.pricing.unit-choice", "DURATION"));
+        PriceResult seven = duration.price(desk, FRIDAY.withHour(9), FRIDAY.withHour(16), 1, null, ctx("PUBLIC"));
+        assertThat(seven.unit()).isEqualTo(ResourceBookingUnit.HOUR);
+        assertThat(seven.amount()).isEqualByComparingTo("175000");
+        assertThat(seven.alternatives()).anySatisfy(alternative -> {
+            assertThat(alternative.unit()).isEqualTo(ResourceBookingUnit.DAY);
+            assertThat(alternative.chosen()).isFalse();
+        });
+        assertThat(duration.price(desk, FRIDAY.withHour(9), FRIDAY.withHour(17), 1, null, ctx("PUBLIC")).amount())
+                .isEqualByComparingTo("200000");
+        assertThat(duration.price(desk, FRIDAY.withHour(8), FRIDAY.withHour(20), 1, null, ctx("PUBLIC")).amount())
+                .isEqualByComparingTo("155014");
+    }
 }
