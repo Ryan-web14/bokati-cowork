@@ -27,7 +27,7 @@ Les routes historiques continuent de marcher :
 | --- | --- | --- | --- |
 | Fonds attendu | `GET /cash-registers/{code}/expected-opening` | Caissier | Dernier comptage de la caisse, fonds standard, coupures |
 | Ouverture | `POST /cash-registers/sessions` (+ `openingCount` : billetage) | Caissier affecté | Fonds compté égal au dernier comptage : `OPEN`. Sinon : `OPENING` avec l'écart (billetage exigé si la caisse l'impose) |
-| Confirmation d'un écart d'ouverture | `PATCH .../sessions/{n}/confirm-opening` (motif de la liste `VARIANCE_REASON`) | Le caissier | `OPEN` ; revue d'écart `OPENING` ; responsable prévenu |
+| Confirmation d'un écart d'ouverture | `PATCH .../sessions/{n}/confirm-opening` (motif de la liste `VARIANCE_REASON`) | Le caissier, ou un administrateur (`ROLE_ADMIN`, `ROLE_SUPER_ADMIN`) même si un caissier a ouvert la session ; un administrateur peut omettre le motif (04/12/2026) | `OPEN` ; revue d'écart `OPENING` ; responsable prévenu |
 | Pause, reprise | `PATCH .../pause`, `/resume` (`password`) | Le caissier | Durée de pause cumulée ; mot de passe redemandé à la reprise |
 | Suspension, levée | `PATCH .../suspend` (motif `SUSPENSION_REASON`), `/unsuspend` | Superviseur, pas le caissier | Plus d'opération ; caissier prévenu |
 | Demande de clôture | `PATCH .../start-closing` | Le caissier | `COUNTING` : plus d'opération |

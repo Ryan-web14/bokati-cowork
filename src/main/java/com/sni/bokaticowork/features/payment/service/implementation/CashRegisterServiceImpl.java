@@ -684,7 +684,12 @@ public class CashRegisterServiceImpl implements CashRegisterService {
             movement.setRiskScore(BigDecimal.valueOf(Math.min(score, 100)));
             changed = true;
         }
-        if (needsVisa) {
+        if (needsVisa && actors.isAdmin()) {
+            // Administrateur (04/12/2026) : son operation passe sans second visa ; il en est le viseur.
+            movement.setApprovedBy(actors.resolve(null));
+            movement.setApprovedAt(Instant.now());
+            changed = true;
+        } else if (needsVisa) {
             movement.setStatus(com.sni.bokaticowork.features.payment.enums.CashMovementStatus.PENDING);
             movement.setExpiresAt(Instant.now().plus(java.time.Duration.ofHours(visaExpiryHours())));
             movement.setRunningBalance(computeRunningBalance(movement));

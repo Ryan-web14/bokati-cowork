@@ -50,8 +50,16 @@ Pas d'énumération : un booléen `active`.
 **Fermer une caisse** (`PATCH /sni/api/v1/cash-registers/{registerCode}/close`, statut `CLOSED`, définitif). Depuis le 03/12/2026, **le dernier comptage n'a plus à valoir zéro** :
 - s'il reste des fonds (dernier comptage, ou solde d'un coffre), ils sont **reversés à la caisse principale** par un transfert `REMITTANCE` en transit. La caisse principale est la caisse mère, sinon la caisse `MAIN` du même site, sinon **la caisse par défaut `CSR-DEFAULT`**, créée par le système si elle manque ;
 - la caisse mère de la caisse fermée devient cette caisse principale (historisé) ; une session de fermeture porte le fonds et la sortie, puis se clôt à zéro ; le dernier comptage passe à 0 ;
-- la caisse principale **compte et confirme la réception** comme pour tout transfert (`PATCH /sni/api/v1/cash-registers/transfers/{transferNumber}/receive`) : pas la personne qui a fermé la caisse. Pour la caisse par défaut, la réception se fait dans sa session système, sans session au nom de l'administrateur ;
+- la caisse principale **compte et confirme la réception** comme pour tout transfert (`PATCH /sni/api/v1/cash-registers/transfers/{transferNumber}/receive`) : pas la personne qui a fermé la caisse. Exceptions (04/12/2026), où la réponse de la fermeture et la liste des transferts montrent déjà `status = RECEIVED` :
+  - vers la caisse par défaut, la réception est automatique, sans comptage (`receivedBy = SYSTEM`) ;
+  - si un administrateur ferme la caisse, le transfert est reçu aussitôt dans la session ouverte de la caisse principale ;
 - toujours refusé : une session humaine en cours ou en revue, un mouvement en attente de visa. La caisse par défaut ne se ferme pas.
+
+**Administrateur et réception automatique** (04/12/2026). Le frontend ne doit plus supposer qu'un transfert envoyé est en transit : lire `status` dans la réponse.
+- Transfert vers la caisse par défaut : `RECEIVED` dès l'envoi, `receivedBy = SYSTEM`.
+- Transfert envoyé par un administrateur : `RECEIVED` dès l'envoi si la caisse destinataire a une session ouverte (ou est un coffre), sinon `IN_TRANSIT`.
+- Un administrateur peut recevoir son propre transfert, viser ses propres opérations, décider de l'écart de sa propre session et de sa propre demande de caisse : ne pas masquer ces boutons pour lui.
+- Une opération saisie par un administrateur au-delà d'un seuil ne passe pas en `PENDING` : elle est `CONFIRMED` avec `approvedBy` = l'administrateur.
 
 ### Session (`CashSessionStatus`)
 

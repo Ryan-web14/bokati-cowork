@@ -291,4 +291,81 @@ class CashOperationsServiceImplTest {
         assertThat(proposal.expenseCount()).isEqualTo(2);
         assertThat(proposal.parentRegisterCode()).isEqualTo("CSR-MAIN");
     }
+
+    // ------------------------------------------------ reception automatique (04/12/2026)
+
+    @Test
+    @DisplayName("Un transfert envoye par un administrateur est recu aussitot, sans comptage")
+    void adminTransferIsReceivedAutomatically() {
+        when(sessionRepository.findBlockingSessionByCashRegisterId(2L)).thenReturn(Optional.of(counterSession));
+        loggedInAs(MAIN_CASHIER, "ROLE_ADMIN");
+
+        CashTransferResponse sent = service.sendTransfer(new CashTransferRequest("CSR-MAIN", "CSR-G1", new BigDecimal("5000"), null, null, null));
+
+        assertThat(sent.status()).isEqualTo(CashTransferStatus.RECEIVED);
+        assertThat(sent.receivedAmount()).isEqualByComparingTo("5000");
+        assertThat(sent.receivedBy()).isEqualTo(MAIN_CASHIER);
+        assertThat(sent.toSession()).isEqualTo("CSS-G1");
+        assertThat(written).extracting(CashMovement::getMovementType)
+                .containsExactly(CashMovementType.TRANSFER_OUT, CashMovementType.TRANSFER_IN);
+        assertThat(written.get(1).getCashSession()).isSameAs(counterSession);
+    }
+
+    @Test
+    @DisplayName("Sans session ouverte sur la caisse destinataire, le transfert d'un administrateur reste en transit")
+    void adminTransferWithoutOpenSessionStaysInTransit() {
+        loggedInAs(MAIN_CASHIER, "ROLE_ADMIN");
+
+        CashTransferResponse sent = service.sendTransfer(new CashTransferRequest("CSR-MAIN", "CSR-G1", new BigDecimal("5000"), null, null, null));
+
+        assertThat(sent.status()).isEqualTo(CashTransferStatus.IN_TRANSIT);
+    }
+
+    @Test
+    @DisplayName("Un administrateur receptionne son propre transfert")
+    void adminReceivesOwnTransfer() {
+        loggedInAs(MAIN_CASHIER);
+        CashTransferResponse sent = service.sendTransfer(new CashTransferRequest("CSR-MAIN", "CSR-G1", new BigDecimal("1000"), null, null, null));
+        when(sessionRepository.findBlockingSessionByOpenedBy(MAIN_CASHIER)).thenReturn(Optional.of(counterSession));
+
+        loggedInAs(MAIN_CASHIER, "ROLE_SUPER_ADMIN");
+        CashTransferResponse received = service.receiveTransfer(sent.transferNumber(), new CashTransferReceiveRequest(total("1000"), null));
+
+        assertThat(received.status()).isEqualTo(CashTransferStatus.RECEIVED);
+    }
+
+    @Test
+    @DisplayName("Un transfert vers la caisse par defaut est recu par le systeme, sans comptage")
+    void transferToDefaultRegisterIsReceivedBySystem() {
+        CashRegister defaultRegister = CashRegister.builder().id(3L).registerCode("CSR-DEFAULT").name("Caisse par defaut")
+                .registerType(CashRegisterType.MAIN).status(CashRegisterStatus.ACTIVE).defaultRegister(true).build();
+        CashSession defaultSession = CashSession.builder().id(30L).sessionNumber("CSS-DEFAULT").cashRegister(defaultRegister)
+                .status(CashSessionStatus.OPEN).openedBy("SYSTEM").build();
+        counter.setParentRegisterCode("CSR-DEFAULT");
+        when(registerRepository.findByRegisterCode("CSR-DEFAULT")).thenReturn(Optional.of(defaultRegister));
+        when(sessionRepository.findBlockingSessionByCashRegisterId(3L)).thenReturn(Optional.of(defaultSession));
+        loggedInAs(COUNTER_CASHIER);
+
+        CashTransferResponse sent = service.sendTransfer(new CashTransferRequest("CSR-G1", null, new BigDecimal("12000"), null, null, null));
+
+        assertThat(sent.status()).isEqualTo(CashTransferStatus.RECEIVED);
+        assertThat(sent.receivedBy()).isEqualTo("SYSTEM");
+        assertThat(sent.toSession()).isEqualTo("CSS-DEFAULT");
+        assertThat(written.get(1).getMovementType()).isEqualTo(CashMovementType.TRANSFER_IN);
+        assertThat(written.get(1).getCashSession()).isSameAs(defaultSession);
+    }
+
+    @Test
+    @DisplayName("Un administrateur vise sa propre operation en attente")
+    void adminApprovesOwnMovement() {
+        written.add(CashMovement.builder().id(601L).movementNumber("CSM-601").cashSession(counterSession)
+                .movementType(CashMovementType.CASH_OUT).amount(new BigDecimal("80000")).status(CashMovementStatus.PENDING)
+                .createdBy(COUNTER_CASHIER).build());
+
+        loggedInAs(COUNTER_CASHIER, "ROLE_ADMIN");
+        service.approveMovement("CSM-601");
+
+        assertThat(written.get(0).getStatus()).isEqualTo(CashMovementStatus.CONFIRMED);
+        assertThat(written.get(0).getApprovedBy()).isEqualTo(COUNTER_CASHIER);
+    }
 }

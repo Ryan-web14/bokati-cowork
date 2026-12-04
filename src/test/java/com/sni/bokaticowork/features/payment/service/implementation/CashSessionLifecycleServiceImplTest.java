@@ -383,6 +383,20 @@ class CashSessionLifecycleServiceImplTest {
     }
 
     @Test
+    @DisplayName("Un administrateur confirme l'ouverture d'une session de caissier meme sans motif d'ecart ; l'ecart part en revue")
+    void adminConfirmsCashierOpeningWithoutReason() {
+        session.setStatus(CashSessionStatus.OPENING);
+        session.setOpeningVariance(new BigDecimal("-1000"));
+        loggedInAs("admin@elleaose.com", "ROLE_ADMIN");
+
+        service.confirmOpening("CSS-1", null);
+
+        assertThat(session.getStatus()).isEqualTo(CashSessionStatus.OPEN);
+        assertThat(session.getOpeningVarianceReason()).contains("admin@elleaose.com");
+        assertThat(reviews).anySatisfy(review -> assertThat(review.getKind()).isEqualTo(CashVarianceKind.OPENING));
+    }
+
+    @Test
     @DisplayName("Ouverture par un administrateur avec un ecart : l'ecart part en revue, sans confirmation")
     void adminOpeningVarianceGoesToReview() {
         session.setOpeningVariance(new BigDecimal("500"));

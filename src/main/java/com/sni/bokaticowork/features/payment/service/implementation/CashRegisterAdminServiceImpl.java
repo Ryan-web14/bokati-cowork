@@ -378,7 +378,9 @@ public class CashRegisterAdminServiceImpl implements CashRegisterAdminService {
         var transfer = operations.remitAtClosing(session, funds, actor);
         closeTechnicalSession(session, "Fermeture de la caisse " + register.getRegisterCode() + " : "
                 + funds.stripTrailingZeros().toPlainString() + " XAF reverses a " + target.getName() + " (" + target.getRegisterCode() + ")"
-                + (transfer == null ? "" : ", transfert " + transfer.transferNumber() + " a recevoir")
+                + (transfer == null ? "" : ", transfert " + transfer.transferNumber()
+                + (transfer.status() == com.sni.bokaticowork.features.payment.enums.CashTransferStatus.RECEIVED
+                ? " recu automatiquement" : " a recevoir"))
                 + (StringUtils.hasText(reason) ? ". Motif : " + reason : ""));
         register.setLastCountAmount(BigDecimal.ZERO.setScale(4));
         register.setLastCountAt(Instant.now());

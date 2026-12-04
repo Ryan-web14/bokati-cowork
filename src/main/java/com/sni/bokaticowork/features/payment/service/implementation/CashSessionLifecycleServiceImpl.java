@@ -180,15 +180,20 @@ public class CashSessionLifecycleServiceImpl implements CashSessionLifecycleServ
         requireStatus(session, CashSessionStatus.OPENING);
         String actor = actors.resolve(null);
         // Un administrateur confirme l'ouverture de n'importe quelle session, la sienne ou non.
-        if (!actors.isAdmin()) {
+        boolean admin = actors.isAdmin();
+        if (!admin) {
             requireCashier(session, actor, "confirmer l'ouverture");
         }
         BigDecimal variance = session.getOpeningVariance() == null ? BigDecimal.ZERO : session.getOpeningVariance();
         CashVarianceReview review = null;
         List<String> messages = new ArrayList<>();
         if (variance.signum() != 0) {
-            String reason = varianceReason(request == null ? null : request.reasonCode(), request == null ? null : request.reasonText(),
-                    "Indiquez le motif de l'ecart d'ouverture");
+            String code = request == null ? null : request.reasonCode();
+            String text = request == null ? null : request.reasonText();
+            // Administrateur (04/12/2026) : la confirmation passe meme sans motif ; l'ecart part en revue.
+            String reason = admin && !StringUtils.hasText(code) && !StringUtils.hasText(text)
+                    ? "Ecart d'ouverture confirme par l'administrateur " + actor + ", sans motif"
+                    : varianceReason(code, text, "Indiquez le motif de l'ecart d'ouverture");
             session.setOpeningVarianceReason(reason);
             review = review(session, CashVarianceKind.OPENING, variance, null, reason, CashVarianceStatus.PENDING);
             notifyReviewers("Ecart d'ouverture a revoir · " + session.getSessionNumber(),
@@ -528,10 +533,11 @@ public class CashSessionLifecycleServiceImpl implements CashSessionLifecycleServ
         String actor = actors.resolve(null);
         CashSession session = review.getSessionNumber() == null ? null
                 : sessionRepository.findBySessionNumber(review.getSessionNumber()).orElse(null);
-        if (CashActorResolver.samePerson(actor, review.getCashier())
+        // Administrateur (04/12/2026) : il decide aussi de l'ecart d'une session qu'il a tenue.
+        if (!actors.isAdmin() && (CashActorResolver.samePerson(actor, review.getCashier())
                 || (session != null && (CashActorResolver.samePerson(actor, session.getOpenedBy())
                 || (session.getClosedBy() != null && !Boolean.TRUE.equals(session.getForcedClose())
-                && CashActorResolver.samePerson(actor, session.getClosedBy()))))) {
+                && CashActorResolver.samePerson(actor, session.getClosedBy())))))) {
             throw new ForbiddenException("Un caissier ne peut pas decider de l'ecart de sa propre session : la decision revient a une autre personne");
         }
         Instant now = Instant.now();

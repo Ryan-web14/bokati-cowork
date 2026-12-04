@@ -190,7 +190,7 @@ L'ouverture d'une session par une personne non affectée est refusée. Une affec
 `ACTIVE` vers `SUSPENDED` (bloquée temporairement, par exemple pendant une enquête), vers `ACTIVE` ou vers `CLOSED`, qui est définitif.
 
 - On ne peut suspendre ou fermer une caisse que si elle n'a ni session en cours ni transfert en transit.
-- Fermeture (03/12/2026) : le dernier comptage n'a plus à valoir zéro. Les fonds restants sont reversés à la caisse principale (caisse mère, sinon caisse principale du site, sinon caisse par défaut créée par le système) par un transfert, compté à la réception.
+- Fermeture (03/12/2026) : le dernier comptage n'a plus à valoir zéro. Les fonds restants sont reversés à la caisse principale (caisse mère, sinon caisse principale du site, sinon caisse par défaut créée par le système) par un transfert, compté à la réception. Vers la caisse par défaut, ou quand un administrateur ferme la caisse, ce transfert est reçu automatiquement (04/12/2026).
 - Une caisse fermée reste consultable. Son code ne se réutilise pas.
 
 Toute modification de la fiche est historisée : qui, quand, ancienne et nouvelle valeur. Un changement de plafond prend effet immédiatement, un changement de compte comptable à la date d'effet indiquée.
@@ -413,13 +413,16 @@ Seuls les mouvements `CONFIRMED` et `REVERSED` comptent (un mouvement contre-pas
 
 Une opération au-delà d'un seuil (paramètre par nature et par caisse) est créée en `PENDING`. Elle ne touche pas au solde et n'est pas payée tant qu'un second visa ne l'a pas confirmée. Si personne ne la vise dans le délai, elle expire en `CANCELLED`.
 
+Depuis le 04/12/2026, l'opération d'un administrateur passe directement en `CONFIRMED`, dont il est le viseur. Un administrateur peut aussi viser une opération qu'il a saisie, et décider de l'écart de sa propre session.
+
 ---
 
 ## 8. Transferts internes à deux temps
 
 1. **Envoi** : la caisse émettrice crée un ordre de transfert : destination, montant par devise, billetage facultatif, porteur. Un `TRANSFER_OUT` confirmé sort l'argent ; l'ordre passe en `IN_TRANSIT`.
 2. **Réception** : la caisse destinataire, qui doit avoir une session ouverte (sauf pour le coffre), compte et confirme. Un `TRANSFER_IN` est créé du montant **reçu**, et l'ordre passe en `RECEIVED`.
-3. **Écart de transfert** : si le montant reçu diffère du montant envoyé, l'ordre passe en `DISPUTED` et part en revue, comme un écart de caisse. Le réceptionnaire ne peut pas être l'émetteur.
+3. **Écart de transfert** : si le montant reçu diffère du montant envoyé, l'ordre passe en `DISPUTED` et part en revue, comme un écart de caisse. Le réceptionnaire ne peut pas être l'émetteur, sauf s'il est administrateur.
+   - **Réception automatique** (04/12/2026) : un transfert vers la caisse par défaut, ou envoyé par un administrateur, est reçu dès l'envoi pour le montant envoyé, sans comptage. Pour un administrateur, il faut une session ouverte sur la caisse destinataire (ou un coffre) ; sinon le transfert reste en transit.
 4. **Annulation** : tant que l'ordre n'est pas reçu, l'émetteur peut l'annuler. Le `TRANSFER_OUT` est alors contre-passé.
 5. **Transit trop long** : au-delà du délai paramétré (2 h par défaut), une alerte part au responsable. Le tableau de bord montre l'argent en transit et son ancienneté. En comptabilité, ce montant est sur le compte `585`.
 6. **Remise en banque** : même principe. Le bordereau est en transit jusqu'au pointage du relevé (lot F10) ; tout écart signalé par la banque crée une revue.
