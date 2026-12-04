@@ -564,7 +564,11 @@ public class DocumentServiceImpl implements DocumentService {
     /** Lot KG2 : rattachement recto / verso et remplacement, en un seul endroit (KycPieceLinker). */
     private void attachKycDocumentIfNeeded(Document document, OwnerResolution owner, DocumentUploadMetadataRequest metadata,
                                            com.sni.bokaticowork.features.document.kyc.service.support.KycImageQualityService.Report quality) {
-        if (document.getCategory() != DocumentCategory.KYC || pieceLinker == null) {
+        // Depot par une route KYC (equipe ou portail, kycSide renseigne) : la piece est rattachee meme
+        // si son type n'est pas classe KYC (statuts d'une entreprise, classes LEGAL). Avant le
+        // 04/12/2026, la piece n'etait pas creee et le depot repondait 404 « Piece KYC introuvable ».
+        boolean kycRoute = metadata != null && StringUtils.hasText(metadata.getKycSide());
+        if ((document.getCategory() != DocumentCategory.KYC && !kycRoute) || pieceLinker == null) {
             return;
         }
         pieceLinker.link(document, owner.ownerType(), owner.ownerId(),

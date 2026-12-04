@@ -201,8 +201,23 @@ public class KycAutomationServiceImpl implements KycAutomationService {
         scheduleSync(document);
     }
 
+    /**
+     * Document suivi par le KYC : classe KYC, ou piece d'un dossier KYC (04/12/2026 : statuts d'une
+     * entreprise deposes au KYC alors que leur type est classe LEGAL).
+     */
+    private boolean kycPiece(Document document) {
+        if (document == null) {
+            return false;
+        }
+        if (document.getCategory() == DocumentCategory.KYC) {
+            return true;
+        }
+        return document.getId() != null && (!kycDocumentRepository.findAllByDocument(document).isEmpty()
+                || !kycDocumentRepository.findAllByBackDocument(document).isEmpty());
+    }
+
     private void scheduleSync(Document document) {
-        if (document == null || document.getCategory() != DocumentCategory.KYC) {
+        if (!kycPiece(document)) {
             return;
         }
         if (syncRunner != null) {
@@ -215,7 +230,7 @@ public class KycAutomationServiceImpl implements KycAutomationService {
     @Override
     @Transactional
     public void applyDocumentSync(Document document) {
-        if (document == null || document.getCategory() != DocumentCategory.KYC) {
+        if (!kycPiece(document)) {
             return;
         }
         KycCase kycCase = ensureCase(document.getOwnerType(), document.getOwnerId());
