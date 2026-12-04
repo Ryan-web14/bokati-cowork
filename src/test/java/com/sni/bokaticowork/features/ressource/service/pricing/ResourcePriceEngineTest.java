@@ -163,19 +163,32 @@ class ResourcePriceEngineTest {
     }
 
     @Test
-    @DisplayName("Samedi sans prix horaire : prix deduit de la journee, puis majoration du samedi (avant : journee entiere facturee)")
-    void aMissingHourlyPriceIsDerivedAndTheSurchargeApplies() {
+    @DisplayName("Samedi sans prix horaire du jour : prix horaire de reference (avant le 04/12 : journee ramenee a l'heure), puis majoration")
+    void aMissingHourlyPriceUsesTheUnitReferenceAndTheSurchargeApplies() {
         operatorRoom();
 
         PriceResult result = price(SATURDAY.withHour(12), SATURDAY.withHour(14), 1, ctx("PUBLIC"));
 
-        // 105014 / 10 h = 10501,4 ; +20 % = 12601,68 ; 2 h = 25203,36.
+        // 15000 (reference horaire) + 20 % = 18000 ; 2 h = 36000.
         assertThat(result.unit()).isEqualTo(ResourceBookingUnit.HOUR);
-        assertThat(result.amount()).isEqualByComparingTo("25203.36");
+        assertThat(result.amount()).isEqualByComparingTo("36000");
         assertThat(result.lines()).singleElement().satisfies(line -> {
-            assertThat(line.baseRuleLabel()).startsWith("Déduit du prix à la journée");
+            assertThat(line.baseRuleLabel()).startsWith("Prix de référence");
             assertThat(line.adjustments()).singleElement().extracting(PriceResult.Adjustment::type).isEqualTo("PERCENT_DELTA");
         });
+    }
+
+    @Test
+    @DisplayName("Unite sans aucun prix de base, seulement des ajustements : prix deduit d'une unite voisine")
+    void aUnitWithAdjustmentsOnlyIsDerived() {
+        base(ResourceBookingUnit.DAY, 100000);
+        adjust(ResourcePriceAdjustmentType.PERCENT_DELTA, 10);
+
+        PriceResult result = engine().price(desk, MONDAY.withHour(9), MONDAY.withHour(10), 1, ResourceBookingUnit.HOUR, ctx("PUBLIC"));
+
+        // 100000 / 10 h = 10000, + 10 %.
+        assertThat(result.amount()).isEqualByComparingTo("11000");
+        assertThat(result.lines().get(0).baseRuleLabel()).startsWith("Déduit du prix à la journée");
     }
 
     @Test
@@ -185,19 +198,107 @@ class ResourcePriceEngineTest {
 
         PriceResult result = engine().price(desk, SATURDAY.withHour(12), SATURDAY.withHour(14), 1, ResourceBookingUnit.HOUR, ctx("PUBLIC"));
 
-        assertThat(result.amount()).isEqualByComparingTo("25203.36");
+        assertThat(result.amount()).isEqualByComparingTo("36000");
     }
 
     @Test
-    @DisplayName("Lundi 17 h-19 h : heure ouvrable au tarif, heure suivante deduite de la journee")
+    @DisplayName("Lundi 17 h-19 h : heure ouvrable au tarif, heure suivante au prix de reference")
     void aBookingAcrossTheEndOfBusinessHoursIsSplit() {
         operatorRoom();
 
         PriceResult result = price(MONDAY.withHour(17), MONDAY.withHour(19), 1, ctx("PUBLIC"));
 
-        assertThat(result.amount()).isEqualByComparingTo("25501.4");
+        assertThat(result.amount()).isEqualByComparingTo("30000");
         assertThat(result.lines()).hasSize(2);
         assertThat(result.lines().get(0).baseRuleLabel()).isEqualTo("Tarif heures ouvrables");
+        assertThat(result.lines().get(1).baseRuleLabel()).startsWith("Prix de référence");
+    }
+
+    // ------------------------------------------- 04/12/2026 : regle permanente, decoupage, combinaison
+
+    /** Salle de l'exploitant au 04/12 : heure 25 000 permanente, 15 000 le lundi 8 h-18 h, 35 000 le samedi 11 h-23 h, journee 105 014. */
+    private void operatorRoomWithPermanentPrice() {
+        ResourcePricingRule weekday = base(ResourceBookingUnit.HOUR, 15000);
+        weekday.setLabel("Tarif heures ouvrables");
+        weekday.setDayOfWeek(1);
+        weekday.setStartsAt(LocalTime.of(8, 0));
+        weekday.setEndsAt(LocalTime.of(18, 0));
+        weekday.setPriority(10);
+        base(ResourceBookingUnit.DAY, 105014);
+        base(ResourceBookingUnit.HOUR, 25000).setLabel("Tarif permanent");
+        ResourcePricingRule saturday = base(ResourceBookingUnit.HOUR, 35000);
+        saturday.setLabel("Samedi");
+        saturday.setDaysOfWeek("6");
+        saturday.setStartsAt(LocalTime.of(11, 0));
+        saturday.setEndsAt(LocalTime.of(23, 0));
+    }
+
+    @Test
+    @DisplayName("Vendredi 15 h-18 h : la regle permanente (25 000) et non la journee ramenee a l'heure")
+    void thePermanentRuleAppliesOutsideSpecialSlots() {
+        operatorRoomWithPermanentPrice();
+
+        PriceResult result = price(MONDAY.minusDays(3).withHour(15), MONDAY.minusDays(3).withHour(18), 1, ctx("PUBLIC"));
+
+        assertThat(result.amount()).isEqualByComparingTo("75000");
+        assertThat(result.lines()).singleElement().extracting(PriceResult.Line::baseRuleLabel).isEqualTo("Tarif permanent");
+    }
+
+    @Test
+    @DisplayName("Lundi 16 h-20 h : deux heures au tarif ouvrable, deux heures au tarif permanent")
+    void specialAndPermanentRulesAreMixed() {
+        operatorRoomWithPermanentPrice();
+
+        PriceResult result = price(MONDAY.withHour(16), MONDAY.withHour(20), 1, ctx("PUBLIC"));
+
+        assertThat(result.amount()).isEqualByComparingTo("80000");
+        assertThat(result.lines()).extracting(PriceResult.Line::baseRuleLabel).containsExactly("Tarif heures ouvrables", "Tarif permanent");
+    }
+
+    @Test
+    @DisplayName("Samedi 10 h-13 h : une heure permanente puis deux heures du samedi")
+    void saturdaySpecialPriceStartsAtEleven() {
+        operatorRoomWithPermanentPrice();
+
+        PriceResult result = price(SATURDAY.withHour(10), SATURDAY.withHour(13), 1, ctx("PUBLIC"));
+
+        assertThat(result.amount()).isEqualByComparingTo("95000");
+        assertThat(result.lines()).extracting(PriceResult.Line::baseRuleLabel).containsExactly("Tarif permanent", "Samedi");
+    }
+
+    @Test
+    @DisplayName("Samedi 9 h-21 h : deux heures puis une journee de 10 h, moins cher que 12 heures ou une journee et deux heures")
+    void hoursAndADayAreCombined() {
+        operatorRoomWithPermanentPrice();
+
+        PriceResult result = price(SATURDAY.withHour(9), SATURDAY.withHour(21), 1, ctx("PUBLIC"));
+
+        // 2 h x 25000 + journee 105014 = 155014 (12 h : 400000 ; journee puis 2 h du samedi : 175014).
+        assertThat(result.amount()).isEqualByComparingTo("155014");
+        assertThat(result.lines()).extracting(PriceResult.Line::unit)
+                .containsExactly(ResourceBookingUnit.HOUR, ResourceBookingUnit.DAY);
+        assertThat(result.alternatives()).anySatisfy(alternative -> {
+            assertThat(alternative.unit()).isNull();
+            assertThat(alternative.chosen()).isTrue();
+        });
+    }
+
+    @Test
+    @DisplayName("Forfait journee decoupe : la part apres 14 h prend la majoration du samedi apres-midi")
+    void aDayForfaitIsSlicedByItsRules() {
+        base(ResourceBookingUnit.DAY, 100000);
+        ResourcePricingRule afternoon = ResourcePricingRule.builder().id(ids).shortId(ids++).resourceBookingUnit(ResourceBookingUnit.DAY)
+                .adjustmentType(ResourcePriceAdjustmentType.PERCENT_DELTA).adjustmentValue(20).daysOfWeek("6")
+                .startsAt(LocalTime.of(14, 0)).label("Samedi apres-midi").active(true).build();
+        rules.add(afternoon);
+
+        PriceResult result = price(SATURDAY.withHour(9), SATURDAY.withHour(19), 1, ctx("PUBLIC"));
+
+        // 5 h sur 10 a 100000, 5 h sur 10 a 120000 : 110000 (avant : 100000, prix du debut).
+        assertThat(result.unit()).isEqualTo(ResourceBookingUnit.DAY);
+        assertThat(result.amount()).isEqualByComparingTo("110000");
+        assertThat(result.lines()).hasSize(2);
+        assertThat(result.lines().get(1).adjustments()).singleElement().extracting(PriceResult.Adjustment::label).isEqualTo("Samedi apres-midi");
     }
 
     @Test
@@ -263,5 +364,69 @@ class ResourcePriceEngineTest {
         assertThat(result.unit()).isEqualTo(ResourceBookingUnit.DAY);
         assertThat(result.units()).isEqualByComparingTo(BigDecimal.valueOf(2));
         assertThat(result.amount()).isEqualByComparingTo("60000");
+    }
+
+    // ---------------------------------------------------- 04/12/2026 : pas et parametres
+
+    private ResourcePriceEngine engineWith(java.util.Map<String, String> values) {
+        ResourcePriceEngine engine = engine();
+        com.sni.bokaticowork.core.settings.platform.PlatformSettings settings = org.mockito.Mockito.mock(
+                com.sni.bokaticowork.core.settings.platform.PlatformSettings.class, invocation -> {
+                    String key = invocation.getArgument(0);
+                    Object fallback = invocation.getArguments().length > 1 ? invocation.getArgument(1) : null;
+                    if (!values.containsKey(key)) {
+                        return fallback;
+                    }
+                    String value = values.get(key);
+                    return switch (invocation.getMethod().getName()) {
+                        case "bool" -> Boolean.parseBoolean(value);
+                        case "integer" -> Integer.parseInt(value);
+                        default -> value;
+                    };
+                });
+        engine.setSettings(settings);
+        return engine;
+    }
+
+    @Test
+    @DisplayName("Lundi 8 h-20 h : deux heures au tarif ouvrable puis une journee de 10 h a 20 h (135 014), la journee commence a une heure pleine")
+    void aForfaitCanStartOnAnyFullHour() {
+        operatorRoomWithPermanentPrice();
+
+        PriceResult result = price(MONDAY.withHour(8), MONDAY.withHour(20), 1, ctx("PUBLIC"));
+
+        assertThat(result.amount()).isEqualByComparingTo("135014");
+        assertThat(result.lines()).extracting(PriceResult.Line::unit).containsExactly(ResourceBookingUnit.HOUR, ResourceBookingUnit.DAY);
+        assertThat(result.lines().get(1).from()).isEqualTo("2026-12-07T10:00");
+    }
+
+    @Test
+    @DisplayName("Parametres : sans combinaison, une seule unite (12 h a l'heure, 200 000)")
+    void combinationCanBeTurnedOff() {
+        operatorRoomWithPermanentPrice();
+
+        PriceResult result = engineWith(java.util.Map.of("app.resources.pricing.combine-units", "false"))
+                .price(desk, MONDAY.withHour(8), MONDAY.withHour(20), 1, null, ctx("PUBLIC"));
+
+        assertThat(result.amount()).isEqualByComparingTo("200000");
+        assertThat(result.alternatives()).noneMatch(alternative -> alternative.unit() == null);
+    }
+
+    @Test
+    @DisplayName("Parametres : sans decoupage, la journee est au prix de son debut ; avec la journee ramenee a l'heure d'abord")
+    void slicingAndFallbackOrderAreSettings() {
+        base(ResourceBookingUnit.DAY, 100000);
+        rules.add(ResourcePricingRule.builder().id(ids).shortId(ids++).resourceBookingUnit(ResourceBookingUnit.DAY)
+                .adjustmentType(ResourcePriceAdjustmentType.PERCENT_DELTA).adjustmentValue(20).daysOfWeek("6")
+                .startsAt(LocalTime.of(14, 0)).label("Samedi apres-midi").active(true).build());
+
+        assertThat(engineWith(java.util.Map.of("app.resources.pricing.slice-forfaits", "false"))
+                .price(desk, SATURDAY.withHour(9), SATURDAY.withHour(19), 1, null, ctx("PUBLIC")).amount()).isEqualByComparingTo("100000");
+
+        rules.clear();
+        operatorRoom();
+        PriceResult derived = engineWith(java.util.Map.of("app.resources.pricing.missing-price-order", "DERIVED_FIRST"))
+                .price(desk, SATURDAY.withHour(12), SATURDAY.withHour(14), 1, null, ctx("PUBLIC"));
+        assertThat(derived.amount()).isEqualByComparingTo("25203.36");
     }
 }

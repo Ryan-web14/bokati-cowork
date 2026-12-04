@@ -185,6 +185,10 @@ Tous modifiables à chaud par `PUT /sni/api/v1/admin/settings/{key}` (droit `SYS
 | `app.resources.ical.public-feed-enabled` | `false` | Flux iCalendar public par lien à jeton (« Occupé », « Fermé » seulement) |
 | `app.resources.peak-hours` | `09:00-12:00,14:00-17:00` | Heures pleines du lundi au vendredi (pilotage) |
 | `app.resources.pricing.half-day-hours`, `...day-hours` | `5`, `10` | Durées facturées de la demi-journée et de la journée |
+| `app.resources.pricing.combine-units`, `...slice-forfaits` | `true`, `true` | Combinaison d'heures et de forfaits ; découpage des forfaits aux heures des règles ([tarifs](fonctions/tarifs.md)) |
+| `app.resources.pricing.missing-price-order` | `UNIT_REFERENCE_FIRST` | Sans prix pour un créneau : prix de référence de l'unité, ou `DERIVED_FIRST` |
+| `app.resources.pricing.forfait-start-step-minutes` | `60` | Pas auquel un forfait peut commencer dans une combinaison |
+| `app.resources.pricing.invoice-detail` | `SEGMENTS` | Facture d'une réservation morceau par morceau, ou `SINGLE` |
 | `bokati.resource.availability.generation.*-hours` | voir « Horaires d'ouverture » | Horaires globaux |
 | `bokati.resource.workers.monthly-availability-cron` | `0 0 3 * * *` | Heure de l'ouverture quotidienne des créneaux |
 | `bokati.resource.bulk-max-resources` | `20` | Ressources par opération groupée |

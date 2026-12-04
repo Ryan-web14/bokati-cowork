@@ -93,6 +93,13 @@ public class BillableItem {
     @Column(name = "metadata_json", columnDefinition = "jsonb")
     private String metadataJson;
 
+    /**
+     * Lignes de facture, une par morceau du prix (04/12/2026) : JSON
+     * [{"description","quantity","unit","unitPrice","amount"}]. Vide : une seule ligne au montant.
+     */
+    @Column(name = "invoice_lines_json", columnDefinition = "text")
+    private String invoiceLinesJson;
+
     /** L'organisation choisie a la source (reservation) · reprise par la facture. */
     @Column(name = "billing_company_code", length = 300)
     private String billingCompanyCode;

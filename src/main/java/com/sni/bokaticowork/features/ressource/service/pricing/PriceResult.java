@@ -19,16 +19,25 @@ import java.util.List;
 public record PriceResult(ResourceBookingUnit unit, BigDecimal unitPrice, BigDecimal units, int multiplier, BigDecimal amount,
                           String currency, List<Line> lines, List<Alternative> alternatives) {
 
-    /** Une tranche : debut, fin (texte ISO), unites, prix d'une unite, regles appliquees, montant. */
+    /**
+     * Une tranche : debut, fin (texte ISO), unites, prix d'une unite, regles appliquees, montant, et
+     * unite de la tranche (04/12/2026, une combinaison melange heures et forfaits). Pour un forfait
+     * decoupe, {@code units} est la part du forfait couverte par la tranche (0,2 journee).
+     */
     public record Line(String from, String to, BigDecimal units, BigDecimal unitPrice, Long baseRuleId, String baseRuleLabel,
-                       List<Adjustment> adjustments, BigDecimal amount) {
+                       List<Adjustment> adjustments, BigDecimal amount, ResourceBookingUnit unit) {
+
+        public Line(String from, String to, BigDecimal units, BigDecimal unitPrice, Long baseRuleId, String baseRuleLabel,
+                    List<Adjustment> adjustments, BigDecimal amount) {
+            this(from, to, units, unitPrice, baseRuleId, baseRuleLabel, adjustments, amount, null);
+        }
     }
 
     /** Ajustement applique a une tranche. */
     public record Adjustment(Long ruleId, String label, String type, Integer value) {
     }
 
-    /** Cout d'une unite candidate (pour comprendre le choix). */
+    /** Cout d'une unite candidate (pour comprendre le choix) ; {@code unit} nul : combinaison d'unites. */
     public record Alternative(ResourceBookingUnit unit, BigDecimal amount, boolean chosen) {
     }
 

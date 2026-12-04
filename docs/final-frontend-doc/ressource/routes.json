@@ -6021,6 +6021,16 @@
     },
     "amount": {
      "type": "number"
+    },
+    "unit": {
+     "type": "string",
+     "enum": [
+      "HOUR",
+      "HALF_DAY",
+      "DAY",
+      "WEEK",
+      "MONTH"
+     ]
     }
    }
   },

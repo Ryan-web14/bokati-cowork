@@ -402,6 +402,7 @@ Les champs JSON de chaque type cité plus haut, et des types qu'ils contiennent.
 | `baseRuleLabel` | texte |  |  |
 | `adjustments` | [PriceResult.Adjustment](#m-PriceResult-Adjustment)[] |  |  |
 | `amount` | nombre décimal |  |  |
+| `unit` | enum : `HOUR`, `HALF_DAY`, `DAY`, `WEEK`, `MONTH` |  |  |
 
 <a id="m-PriceResult-Alternative"></a>
 #### PriceResult.Alternative

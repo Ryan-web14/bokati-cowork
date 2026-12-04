@@ -10,7 +10,7 @@
    "domain": "RESOURCES",
    "label": "Ressources et horaires",
    "adminEditable": true,
-   "count": 19
+   "count": 24
   },
   {
    "domain": "SUBSCRIPTIONS",
@@ -100,7 +100,7 @@
    "domain": "ACCOUNTING",
    "label": "Comptabilité",
    "adminEditable": true,
-   "count": 190
+   "count": 192
   },
   {
    "domain": "BILLING",
@@ -417,6 +417,14 @@
    "label": "Comptes d'attente a solder avant la cloture (prefixes separes par des virgules)"
   },
   {
+   "key": "accounting.closing.suspense-exclusions",
+   "domain": "ACCOUNTING",
+   "type": "TEXT",
+   "effect": "LIVE",
+   "default": "4711",
+   "label": "Comptes exclus du contrôle des comptes d'attente à la clôture (débours 4711 : créances sur les clients, pas une attente)"
+  },
+  {
    "key": "accounting.commitment.alert-days",
    "domain": "ACCOUNTING",
    "type": "INTEGER",
@@ -479,6 +487,14 @@
    "effect": "LIVE",
    "default": "20",
    "label": "Confirmations de solde : nombre des plus gros soldes circularises"
+  },
+  {
+   "key": "accounting.correction.journal",
+   "domain": "ACCOUNTING",
+   "type": "TEXT",
+   "effect": "LIVE",
+   "default": "OD",
+   "label": "Journal des reclassements et des pièces justes d'une correction (lot K1)"
   },
   {
    "key": "accounting.currencies",
@@ -1033,6 +1049,14 @@
    "label": "Journal des interets et mouvements sans tresorerie des comptes courants"
   },
   {
+   "key": "accounting.payment.CASH.account",
+   "domain": "ACCOUNTING",
+   "type": "TEXT",
+   "effect": "LIVE",
+   "default": "",
+   "label": "Compte de caisse d'un paiement en espèces sans session de caisse retrouvée ; vide : le fait passe en échec avec son motif au lieu d'aller en 4719"
+  },
+  {
    "key": "accounting.payroll.journal",
    "domain": "ACCOUNTING",
    "type": "TEXT",
@@ -1077,14 +1101,6 @@
    "domain": "ACCOUNTING",
    "type": "INTEGER",
    "effect": "RESTART",
-   "default": "30000",
-   "label": "Intervalle du moteur d'imputation (millisecondes)"
-  },
-  {
-   "key": "accounting.posting.worker-delay-ms",
-   "domain": "ACCOUNTING",
-   "type": "INTEGER",
-   "effect": "LIVE",
    "default": "30000",
    "label": "Intervalle du moteur d'imputation (millisecondes)"
   },
@@ -1429,7 +1445,7 @@
    "domain": "ACCOUNTING",
    "type": "TEXT",
    "effect": "LIVE",
-   "default": "4718",
+   "default": "4711",
    "label": "Compte des débours refacturés aux clients (frais avancés pour leur compte, hors TVA et hors chiffre d'affaires)"
   },
   {
@@ -2193,6 +2209,14 @@
    "label": "Ressources : heures pleines du lundi au vendredi, pour le pilotage (plages HH:mm-HH:mm séparées par des virgules)"
   },
   {
+   "key": "app.resources.pricing.combine-units",
+   "domain": "RESOURCES",
+   "type": "BOOLEAN",
+   "effect": "LIVE",
+   "default": "true",
+   "label": "Ressources, prix : combiner heures et forfaits (demi-journée puis une heure) quand c'est moins cher pour le client"
+  },
+  {
    "key": "app.resources.pricing.day-hours",
    "domain": "RESOURCES",
    "type": "INTEGER",
@@ -2201,12 +2225,44 @@
    "label": "Ressources : durée d'une journée facturée, en heures (décision D2 : 10)"
   },
   {
+   "key": "app.resources.pricing.forfait-start-step-minutes",
+   "domain": "RESOURCES",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "60",
+   "label": "Ressources, prix : pas en minutes auquel un forfait peut commencer dans une combinaison (15 au minimum)"
+  },
+  {
    "key": "app.resources.pricing.half-day-hours",
    "domain": "RESOURCES",
    "type": "INTEGER",
    "effect": "LIVE",
    "default": "5",
    "label": "Ressources : durée d'une demi-journée facturée, en heures (décision D2 : 5)"
+  },
+  {
+   "key": "app.resources.pricing.invoice-detail",
+   "domain": "RESOURCES",
+   "type": "ENUM",
+   "effect": "LIVE",
+   "default": "SEGMENTS",
+   "label": "Ressources, prix : facture d'une réservation, SEGMENTS (une ligne par morceau : heures, forfaits, créneaux) ou SINGLE (une ligne au total)"
+  },
+  {
+   "key": "app.resources.pricing.missing-price-order",
+   "domain": "RESOURCES",
+   "type": "ENUM",
+   "effect": "LIVE",
+   "default": "UNIT_REFERENCE_FIRST",
+   "label": "Ressources, prix : sans prix pour un créneau, UNIT_REFERENCE_FIRST (prix de référence de l'unité) ou DERIVED_FIRST (déduit d'une unité voisine, au prorata)"
+  },
+  {
+   "key": "app.resources.pricing.slice-forfaits",
+   "domain": "RESOURCES",
+   "type": "BOOLEAN",
+   "effect": "LIVE",
+   "default": "true",
+   "label": "Ressources, prix : découper un forfait aux heures des règles (chaque part au prix de son créneau) ; sinon tout au prix du début"
   },
   {
    "key": "app.security.bootstrap.secret",

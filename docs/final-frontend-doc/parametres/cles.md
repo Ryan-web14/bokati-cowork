@@ -9,7 +9,7 @@
 | Domaine | Libellé | Ouvert à `ADMIN` | Réglages |
 | --- | --- | --- | --- |
 | [`BOOKING`](#booking) | Réservation | oui | 39 |
-| [`RESOURCES`](#resources) | Ressources et horaires | oui | 19 |
+| [`RESOURCES`](#resources) | Ressources et horaires | oui | 24 |
 | [`SUBSCRIPTIONS`](#subscriptions) | Abonnements | oui | 19 |
 | [`PASSES`](#passes) | Passes | oui | 6 |
 | [`MARKETPLACE`](#marketplace) | Marketplace | oui | 3 |
@@ -24,7 +24,7 @@
 | [`COMPANIES`](#companies) | Entreprises | non | 3 |
 | [`WALLET`](#wallet) | Portefeuille | non | 16 |
 | [`PAYMENT`](#payment) | Paiement et caisses | non | 44 |
-| [`ACCOUNTING`](#accounting) | Comptabilité | oui | 190 |
+| [`ACCOUNTING`](#accounting) | Comptabilité | oui | 192 |
 | [`BILLING`](#billing) | Facturation | non | 21 |
 | [`COMPLIANCE`](#compliance) | Conformité | non | 11 |
 | [`DOCUMENTS`](#documents) | Documents | non | 38 |
@@ -88,7 +88,7 @@ Réservation · ouvert à ADMIN · 39 réglage(s)
 
 ## RESOURCES
 
-Ressources et horaires · ouvert à ADMIN · 19 réglage(s)
+Ressources et horaires · ouvert à ADMIN · 24 réglage(s)
 
 | Clé | Type | Effet | Défaut | Libellé |
 | --- | --- | --- | --- | --- |
@@ -97,8 +97,13 @@ Ressources et horaires · ouvert à ADMIN · 19 réglage(s)
 | `app.resources.holidays.national` | BOOLEAN | LIVE | `true` | Ressources : jours fériés nationaux du Congo calculés (créneaux, prix, calendrier) |
 | `app.resources.ical.public-feed-enabled` | BOOLEAN | LIVE | `false` | Ressources : flux iCalendar public par lien à jeton (« Occupé » et « Fermé » seulement) |
 | `app.resources.peak-hours` | TEXT | LIVE | `09:00-12:00,14:00-17:00` | Ressources : heures pleines du lundi au vendredi, pour le pilotage (plages HH:mm-HH:mm séparées par des virgules) |
+| `app.resources.pricing.combine-units` | BOOLEAN | LIVE | `true` | Ressources, prix : combiner heures et forfaits (demi-journée puis une heure) quand c'est moins cher pour le client |
 | `app.resources.pricing.day-hours` | INTEGER | LIVE | `10` | Ressources : durée d'une journée facturée, en heures (décision D2 : 10) |
+| `app.resources.pricing.forfait-start-step-minutes` | INTEGER | LIVE | `60` | Ressources, prix : pas en minutes auquel un forfait peut commencer dans une combinaison (15 au minimum) |
 | `app.resources.pricing.half-day-hours` | INTEGER | LIVE | `5` | Ressources : durée d'une demi-journée facturée, en heures (décision D2 : 5) |
+| `app.resources.pricing.invoice-detail` | ENUM | LIVE | `SEGMENTS` | Ressources, prix : facture d'une réservation, SEGMENTS (une ligne par morceau : heures, forfaits, créneaux) ou SINGLE (une ligne au total) |
+| `app.resources.pricing.missing-price-order` | ENUM | LIVE | `UNIT_REFERENCE_FIRST` | Ressources, prix : sans prix pour un créneau, UNIT_REFERENCE_FIRST (prix de référence de l'unité) ou DERIVED_FIRST (déduit d'une unité voisine, au prorata) |
+| `app.resources.pricing.slice-forfaits` | BOOLEAN | LIVE | `true` | Ressources, prix : découper un forfait aux heures des règles (chaque part au prix de son créneau) ; sinon tout au prix du début |
 | `bokati.resource.availability.generation.saturday-hours` | TIME_RANGE | LIVE | `08:00-12:00` | Horaires du samedi |
 | `bokati.resource.availability.generation.sunday-hours` | TIME_RANGE | LIVE | `` | Horaires du dimanche |
 | `bokati.resource.availability.generation.weekday-hours` | TIME_RANGE | LIVE | `08:00-18:00` | Horaires de semaine |
@@ -339,7 +344,7 @@ Paiement et caisses · SUPER_ADMIN seul · 44 réglage(s)
 
 ## ACCOUNTING
 
-Comptabilité · ouvert à ADMIN · 190 réglage(s)
+Comptabilité · ouvert à ADMIN · 192 réglage(s)
 
 | Clé | Type | Effet | Défaut | Libellé |
 | --- | --- | --- | --- | --- |
@@ -373,6 +378,7 @@ Comptabilité · ouvert à ADMIN · 190 réglage(s)
 | `accounting.closing.opening-journal` | TEXT | LIVE | `AN` | Journal des a-nouveaux de l'exercice suivant |
 | `accounting.closing.profit-account` | TEXT | LIVE | `131` | Compte du resultat en benefice repris en a-nouveau |
 | `accounting.closing.suspense-accounts` | TEXT | LIVE | `471,585` | Comptes d'attente a solder avant la cloture (prefixes separes par des virgules) |
+| `accounting.closing.suspense-exclusions` | TEXT | LIVE | `4711` | Comptes exclus du contrôle des comptes d'attente à la clôture (débours 4711 : créances sur les clients, pas une attente) |
 | `accounting.commitment.alert-days` | INTEGER | LIVE | `30` | Hors bilan : alerte avant echeance, preavis et renouvellement (jours ; aussi a 7 et 1 jour) |
 | `accounting.commitment.given-account` | TEXT | LIVE | `901` | Compte des engagements donnes |
 | `accounting.commitment.given-counter-account` | TEXT | LIVE | `902` | Compte de contrepartie des engagements donnes |
@@ -381,6 +387,7 @@ Comptabilité · ouvert à ADMIN · 190 réglage(s)
 | `accounting.commitment.received-counter-account` | TEXT | LIVE | `906` | Compte de contrepartie des engagements recus |
 | `accounting.confirmation.threshold` | DECIMAL | LIVE | `1000000` | Confirmations de solde : tout solde au-dela de ce montant est circularise |
 | `accounting.confirmation.top-count` | INTEGER | LIVE | `20` | Confirmations de solde : nombre des plus gros soldes circularises |
+| `accounting.correction.journal` | TEXT | LIVE | `OD` | Journal des reclassements et des pièces justes d'une correction (lot K1) |
 | `accounting.currencies` | TEXT | LIVE | `EUR,USD,GBP,CHF,CNY,JPY,CAD,ZAR` | Devises suivies (taux recuperes et proposes), separees par des virgules |
 | `accounting.deferral.analytic-axis` | TEXT | LIVE | `` | Constatations d'avance : axe analytique des sections reprises sur les ecritures (vide : celui des achats) |
 | `accounting.deferral.cron` | CRON | LIVE | `0 0 4 * * *` | Constatations d'avance : planification (echeanciers chaque nuit, fin de periode le 1er du mois) |
@@ -450,13 +457,13 @@ Comptabilité · ouvert à ADMIN · 190 réglage(s)
 | `accounting.partner.dividend-account` | TEXT | LIVE | `465` | Compte des dividendes a payer affectes en compte courant |
 | `accounting.partner.interest-account` | TEXT | LIVE | `671` | Compte de charge des interets des comptes courants |
 | `accounting.partner.journal` | TEXT | LIVE | `OD` | Journal des interets et mouvements sans tresorerie des comptes courants |
+| `accounting.payment.CASH.account` | TEXT | LIVE | `` | Compte de caisse d'un paiement en espèces sans session de caisse retrouvée ; vide : le fait passe en échec avec son motif au lieu d'aller en 4719 |
 | `accounting.payroll.journal` | TEXT | LIVE | `PA` | Journal de paie |
 | `accounting.payroll.section-required` | BOOLEAN | LIVE | `false` | Paie : refuser un salarie sans section analytique |
 | `accounting.period.billing-closure-sync` | ENUM | LIVE | `PROPOSE` | Clore un mois de facturation : PROPOSE (notifier les comptables), LOCK (verrouiller la periode comptable) ou NONE |
 | `accounting.posting.batch-size` | INTEGER | LIVE | `50` | Nombre d'evenements comptables traites par passage du moteur d'imputation |
 | `accounting.posting.disabled-families` | TEXT | LIVE | `` | Familles d'evenements non comptabilisees pour l'instant (CASH, SALES, PAYMENT...), separees par des virgules |
 | `accounting.posting.worker-delay-ms` | INTEGER | RESTART | `30000` | Intervalle du moteur d'imputation (millisecondes) |
-| `accounting.posting.worker-delay-ms` | INTEGER | LIVE | `30000` | Intervalle du moteur d'imputation (millisecondes) |
 | `accounting.provision.journal` | TEXT | LIVE | `OD` | Provisions : journal des dotations, reprises et reclassements |
 | `accounting.provision.short-term-account` | TEXT | LIVE | `4991` | Provisions : compte des provisions pour risques a court terme |
 | `accounting.provision.short-term-expense-account` | TEXT | LIVE | `6591` | Provisions : compte de dotation a court terme |
@@ -499,7 +506,7 @@ Comptabilité · ouvert à ADMIN · 190 réglage(s)
 | `accounting.sales.client-account` | TEXT | LIVE | `411` | Compte collectif des clients |
 | `accounting.sales.deposit-account` | TEXT | LIVE | `4191` | Compte des acomptes recus des clients (factures d'acompte, soldé par la facture finale) |
 | `accounting.sales.deposit-retention-account` | TEXT | LIVE | `758` | Compte de produit d'une caution retenue (dégâts, impayés) |
-| `accounting.sales.disbursement-account` | TEXT | LIVE | `4718` | Compte des débours refacturés aux clients (frais avancés pour leur compte, hors TVA et hors chiffre d'affaires) |
+| `accounting.sales.disbursement-account` | TEXT | LIVE | `4711` | Compte des débours refacturés aux clients (frais avancés pour leur compte, hors TVA et hors chiffre d'affaires) |
 | `accounting.sales.discount-account` | TEXT | LIVE | `709` | Compte des remises accordees sur facture |
 | `accounting.sales.extra-tax-account` | TEXT | LIVE | `4431` | Compte du centime additionnel facture |
 | `accounting.sales.journal` | TEXT | LIVE | `VT` | Journal des factures et avoirs |

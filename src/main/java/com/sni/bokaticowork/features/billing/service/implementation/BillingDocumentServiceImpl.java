@@ -1518,13 +1518,39 @@ public class BillingDocumentServiceImpl implements BillingDocumentService {
         return createManualQuote(request);
     }
 
-    @Override
-    public BillingDocumentResponse createInvoiceFromBillableItems(CreateInvoiceFromBillableItemsRequest request) {
-        List<BillableItem> billableItems = resolveBillableItems(request.billableNumbers());
-        BillableItem firstItem = billableItems.get(0);
-        String currency = billableItems.get(0).getCurrency();
-        List<CreateBillingDocumentLineRequest> lines = billableItems.stream()
-                .map(item -> new CreateBillingDocumentLineRequest(
+    /**
+     * Lignes de facture d'un element facturable. Reservation (04/12/2026) : une ligne par morceau du
+     * prix (heures, forfaits, creneaux) quand l'element les porte et que leur somme donne son montant ;
+     * sinon une seule ligne au montant, comme avant.
+     */
+    private java.util.stream.Stream<CreateBillingDocumentLineRequest> invoiceLinesOf(BillableItem item) {
+        List<com.sni.bokaticowork.features.booking.service.support.BookingInvoiceSegments.Segment> segments =
+                com.sni.bokaticowork.features.booking.service.support.BookingInvoiceSegments.read(item.getInvoiceLinesJson(), item.getAmount());
+        if (segments.isEmpty()) {
+            return java.util.stream.Stream.of(singleLineOf(item));
+        }
+        return segments.stream().map(segment -> new CreateBillingDocumentLineRequest(
+                null,
+                lineTypeFromBillable(item),
+                item.getBillableNumber(),
+                segment.description(),
+                null,
+                segment.quantity(),
+                segment.unitPrice(),
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                !"DEPOSIT".equalsIgnoreCase(item.getSourceType()),
+                !"DEPOSIT".equalsIgnoreCase(item.getSourceType()),
+                null,
+                null,
+                item.getSourceType(),
+                item.getSourceId(),
+                segment.unit(), null, null, null, null
+        ));
+    }
+
+    private CreateBillingDocumentLineRequest singleLineOf(BillableItem item) {
+        return new CreateBillingDocumentLineRequest(
                         null,
                         lineTypeFromBillable(item),
                         item.getBillableNumber(),
@@ -1542,7 +1568,16 @@ public class BillingDocumentServiceImpl implements BillingDocumentService {
                         item.getSourceType(),
                         item.getSourceId(),
                         null, null, null, null, null
-                ))
+        );
+    }
+
+    @Override
+    public BillingDocumentResponse createInvoiceFromBillableItems(CreateInvoiceFromBillableItemsRequest request) {
+        List<BillableItem> billableItems = resolveBillableItems(request.billableNumbers());
+        BillableItem firstItem = billableItems.get(0);
+        String currency = billableItems.get(0).getCurrency();
+        List<CreateBillingDocumentLineRequest> lines = billableItems.stream()
+                .flatMap(this::invoiceLinesOf)
                 .toList();
         CreateBillingDocumentRequest createRequest = new CreateBillingDocumentRequest(
                 BillingDocumentType.INVOICE,

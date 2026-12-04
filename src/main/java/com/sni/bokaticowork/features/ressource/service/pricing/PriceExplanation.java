@@ -43,9 +43,10 @@ public final class PriceExplanation {
         if (result.alternatives() != null && result.alternatives().size() > 1) {
             List<String> costs = new ArrayList<>();
             for (PriceResult.Alternative alternative : result.alternatives()) {
-                costs.add(unitName(alternative.unit()) + " " + money(alternative.amount()) + (alternative.chosen() ? " (retenue)" : ""));
+                costs.add((alternative.unit() == null ? "combinaison" : unitName(alternative.unit())) + " " + money(alternative.amount())
+                        + (alternative.chosen() ? " (retenue)" : ""));
             }
-            text.add("Unités comparées, la moins chère est retenue : " + String.join(", ", costs) + ".");
+            text.add("Unités comparées (une seule unité, ou combinaison d'heures et de forfaits), la moins chère est retenue : " + String.join(", ", costs) + ".");
         }
         text.add("Total : " + money(result.amount()) + ".");
         return List.copyOf(text);
@@ -53,7 +54,7 @@ public final class PriceExplanation {
 
     private static String line(PriceResult result, PriceResult.Line line) {
         StringBuilder text = new StringBuilder(range(line.from(), line.to())).append(" : ")
-                .append(quantity(result.unit(), line.units())).append(" à ").append(money(line.unitPrice()))
+                .append(quantity(line.unit() != null ? line.unit() : result.unit(), line.units())).append(" à ").append(money(line.unitPrice()))
                 .append(" = ").append(money(line.amount())).append(". Base : ");
         if (StringUtils.hasText(line.baseRuleLabel())) {
             text.append(line.baseRuleLabel());

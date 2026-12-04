@@ -47,22 +47,35 @@ class PriceExplanationTest {
     }
 
     @Test
-    @DisplayName("Vendredi 15 h-18 h : le detail dit que l'heure est deduite de la journee (105 014 pour 10 h)")
-    void fridayHourIsExplainedAsDerivedFromTheDay() {
+    @DisplayName("Vendredi 15 h-18 h : le detail dit que le prix horaire de reference s'applique hors de ses jours")
+    void fridayHourIsExplainedAsTheReferencePrice() {
         operatorRoom();
 
         BookingAvailabilityResponse.PriceDetail detail = BookingAvailabilityResponse.PriceDetail.of(price(FRIDAY.withHour(15), FRIDAY.withHour(18)));
 
         assertThat(detail.lines()).singleElement().satisfies(line -> {
-            assertThat(line.baseRuleId()).isEqualTo(12L);
-            assertThat(line.unitPrice()).isEqualByComparingTo("10501.4");
+            assertThat(line.baseRuleId()).isEqualTo(11L);
+            assertThat(line.unitPrice()).isEqualByComparingTo("15000");
             assertThat(line.adjustments()).isEmpty();
         });
         assertThat(detail.explanation().get(0))
-                .isEqualTo("De 15:00 à 18:00 : 3 h à 10 501,4 XAF = 31 504,2 XAF. Base : Déduit du prix à la journée n° 12"
-                        + " (105014 XAF pour 10 h, ramené à l'heure).");
+                .isEqualTo("De 15:00 à 18:00 : 3 h à 15 000 XAF = 45 000 XAF. Base : Prix de référence « Tarif heures ouvrables »"
+                        + " appliqué hors de ses jours ou heures : aucun prix ne couvre ce créneau (règle n° 11).");
         assertThat(detail.explanation()).anySatisfy(text -> assertThat(text).startsWith("Unités comparées"));
-        assertThat(detail.explanation()).last().isEqualTo("Total : 31 504,2 XAF.");
+        assertThat(detail.explanation()).last().isEqualTo("Total : 45 000 XAF.");
+    }
+
+    @Test
+    @DisplayName("Combinaison : chaque ligne dit son unite et l'alternative retenue est la combinaison")
+    void aCombinationIsExplained() {
+        operatorRoom();
+
+        BookingAvailabilityResponse.PriceDetail detail = BookingAvailabilityResponse.PriceDetail.of(price(FRIDAY.withHour(8), FRIDAY.withHour(20)));
+
+        // 2 h a 15000 puis une journee de 10 h (105014) : 135014 (12 h : 180000 ; deux journees : 210028).
+        assertThat(detail.explanation().get(0)).startsWith("De 08:00 à 10:00 : 2 h à 15 000 XAF");
+        assertThat(detail.explanation().get(1)).startsWith("De 10:00 à 20:00 : 1 journée à 105 014 XAF");
+        assertThat(detail.explanation()).anySatisfy(text -> assertThat(text).contains("combinaison 135 014 XAF (retenue)"));
     }
 
     @Test
@@ -72,7 +85,7 @@ class PriceExplanationTest {
 
         BookingAvailabilityResponse.PriceDetail detail = BookingAvailabilityResponse.PriceDetail.of(price(SATURDAY.withHour(12), SATURDAY.withHour(14)));
 
-        assertThat(detail.explanation().get(0)).contains("2 h à 12 601,68 XAF", "majoration +20 % (règle n° 13)");
+        assertThat(detail.explanation().get(0)).contains("2 h à 18 000 XAF", "majoration +20 % (règle n° 13)");
     }
 
     @Test

@@ -253,8 +253,13 @@ app.resources.holidays.hours	RESOURCES	TEXT	LIVE	NORMAL	Ressources : horaires de
 app.resources.holidays.national	RESOURCES	BOOLEAN	LIVE	true	Ressources : jours fériés nationaux du Congo calculés (créneaux, prix, calendrier)
 app.resources.ical.public-feed-enabled	RESOURCES	BOOLEAN	LIVE	false	Ressources : flux iCalendar public par lien à jeton (« Occupé » et « Fermé » seulement)
 app.resources.peak-hours	RESOURCES	TEXT	LIVE	09:00-12:00,14:00-17:00	Ressources : heures pleines du lundi au vendredi, pour le pilotage (plages HH:mm-HH:mm séparées par des virgules)
+app.resources.pricing.combine-units	RESOURCES	BOOLEAN	LIVE	true	Ressources, prix : combiner heures et forfaits (demi-journée puis une heure) quand c'est moins cher pour le client
 app.resources.pricing.day-hours	RESOURCES	INTEGER	LIVE	10	Ressources : durée d'une journée facturée, en heures (décision D2 : 10)
+app.resources.pricing.forfait-start-step-minutes	RESOURCES	INTEGER	LIVE	60	Ressources, prix : pas en minutes auquel un forfait peut commencer dans une combinaison (15 au minimum)
 app.resources.pricing.half-day-hours	RESOURCES	INTEGER	LIVE	5	Ressources : durée d'une demi-journée facturée, en heures (décision D2 : 5)
+app.resources.pricing.invoice-detail	RESOURCES	ENUM	LIVE	SEGMENTS	Ressources, prix : facture d'une réservation, SEGMENTS (une ligne par morceau : heures, forfaits, créneaux) ou SINGLE (une ligne au total)
+app.resources.pricing.missing-price-order	RESOURCES	ENUM	LIVE	UNIT_REFERENCE_FIRST	Ressources, prix : sans prix pour un créneau, UNIT_REFERENCE_FIRST (prix de référence de l'unité) ou DERIVED_FIRST (déduit d'une unité voisine, au prorata)
+app.resources.pricing.slice-forfaits	RESOURCES	BOOLEAN	LIVE	true	Ressources, prix : découper un forfait aux heures des règles (chaque part au prix de son créneau) ; sinon tout au prix du début
 app.security.bootstrap.secret	SECURITY	SECRET	RESTART		Secret d'initialisation
 app.security.cors.allowed-origins	SECURITY	TEXT	RESTART	*	Origines autorisées
 app.security.failed-login.lock-minutes	SECURITY	INTEGER	LIVE	30	Durée du verrouillage après trop d'échecs de connexion (minutes, 0 : jusqu'au déverrouillage manuel)

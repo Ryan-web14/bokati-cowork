@@ -71,19 +71,19 @@ class BookingPricingCalculatorTest {
 
     @Test
     void shouldBillHourlyBetweenHalfDayAndDay() {
-        // Lot R1 : l'unite la moins chere pour le client. Six heures : 30000 a l'heure comme a la
-        // journee, l'heure (unite de la duree) l'emporte a egalite. Huit heures : 40000 a l'heure,
-        // 30000 a la journee, la journee est retenue.
-        assertUnit(hours(8, 14), ResourceBookingUnit.HOUR, "5000", "6.0000", "30000.0000");
+        // Combinaison (04/12/2026) : six heures = une demi-journee (18000) et une heure (5000), 23000,
+        // moins cher que 30000 a l'heure ou a la journee ; facture en heures au prix moyen. Huit heures :
+        // 40000 a l'heure, 33000 en demi-journee et trois heures, 30000 a la journee, retenue.
+        assertUnit(hours(8, 14), ResourceBookingUnit.HOUR, "3833.3333", "6.0000", "23000.0000");
         assertUnit(hours(8, 16), ResourceBookingUnit.DAY, "30000", "1.0000", "30000.0000");
     }
 
     @Test
     void shouldBillHourlyJustAboveFiveHours() {
-        // 5h30 · le forfait ne couvre pas la tranche, seulement la duree exacte.
+        // 5h30 : une demi-journee (18000) et une demi-heure (2500), 20500, moins cher que 27500 a l'heure.
         assertUnit(new LocalDateTime[]{LocalDateTime.of(2026, 4, 27, 8, 0),
                                        LocalDateTime.of(2026, 4, 27, 13, 30)},
-                ResourceBookingUnit.HOUR, "5000", "5.5000", "27500.0000");
+                ResourceBookingUnit.HOUR, "3727.2727", "5.5000", "20500.0000");
     }
 
     @Test

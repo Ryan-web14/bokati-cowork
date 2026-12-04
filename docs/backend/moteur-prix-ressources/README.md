@@ -74,3 +74,41 @@ On voit ainsi quelle règle a donné le prix, ou qu'il a été déduit d'une aut
 Exemple relevé le 04/12 sur la salle de réunion : vendredi de 15 h à 18 h, aucun prix horaire ne couvre le créneau, car le « Tarif heures ouvrables » ne vaut que le lundi. Le moteur déduit l'heure de la journée : 105 014 / 10 h = 10 501,4 XAF de l'heure.
 
 Tests : `PriceExplanationTest`.
+
+## Règle permanente, découpage des forfaits et combinaison (04/12/2026)
+
+Demande de l'exploitant : cumuler, sur une même réservation, la règle valable en permanence et les règles spéciales qui ne valent qu'à certains jours ou certaines heures.
+
+| Avant | Après |
+|---|---|
+| Hors créneau, la journée ramenée à l'heure (10 501,4) passait avant le prix horaire de l'unité | Le prix de référence de l'unité passe d'abord. La déduction d'une autre unité ne sert plus que pour une unité sans prix de base. |
+| Un forfait était tarifé au prix de son heure de début | Un forfait est découpé aux bornes des règles : chaque tranche paie sa part, au prix et aux ajustements de son créneau |
+| Une seule unité par réservation | Recherche, jour par jour, de la suite d'heures et de forfaits la moins chère ; elle est comparée à chaque unité seule, à la semaine et au mois |
+
+- **Code** : `ResourcePriceEngine` :
+  - `combine` : jour par jour, coupé à minuit ;
+  - `best` : recherche mémorisée par instant ; à coût égal, le moins de morceaux ;
+  - `hours` et `forfait` : les morceaux ;
+  - `bounds` : prend désormais les bornes horaires des règles à l'heure, à la demi-journée et à la journée.
+- **Sur plusieurs jours** : une journée couvre le jour entier, et une demi-journée sa moitié, comme avant.
+- **Unité imposée** : un seul forfait, découpé.
+- **`PriceResult.Line`** gagne `unit`. Dans `Alternative`, `unit = null` désigne la combinaison. Une combinaison est rendue en `HOUR`, avec les heures totales et un prix moyen.
+- **Tests** :
+  - `ResourcePriceEngineTest` : règle permanente, mélange lundi et samedi, combinaison heures et journée, journée découpée, unité avec seulement des ajustements ;
+  - `PriceExplanationTest` : combinaison expliquée ;
+  - `BookingPricingCalculatorTest` : 6 h et 5 h 30 en demi-journée plus des heures.
+
+### Paramètres et facture par morceau (04/12/2026)
+
+- **Paramètres** (`platform-settings.tsv`, domaine `RESOURCES`) :
+  - `combine-units` (`true`) ;
+  - `slice-forfaits` (`true`) ;
+  - `missing-price-order` (`UNIT_REFERENCE_FIRST` ou `DERIVED_FIRST`) ;
+  - `forfait-start-step-minutes` (`60`) : un forfait peut commencer à chaque pas, pas seulement aux bornes des règles ;
+  - `invoice-detail` (`SEGMENTS` ou `SINGLE`).
+- **Exemple de pas** : le lundi de 8 h à 20 h, la facturation retenue est 2 h × 15 000, puis une journée de 10 h à 20 h, soit 135 014.
+- **Facture** :
+  - `BookingBillableBridge` écrit `billable_item.invoice_lines_json` (migration V403 dev / V397 prod) à partir de la trace du prix (`BookingInvoiceSegments`) ;
+  - `BillingDocumentServiceImpl.createInvoiceFromBillableItems` en fait une ligne par morceau, si la somme égale le montant de l'élément, sinon une seule ligne ;
+  - il n'y a qu'une seule ligne pour un prix ajusté par l'équipe, une couverture partielle ou un seul morceau.
+- **Tests** : `BookingInvoiceSegmentsTest`, et `ResourcePriceEngineTest` (pas, paramètres).

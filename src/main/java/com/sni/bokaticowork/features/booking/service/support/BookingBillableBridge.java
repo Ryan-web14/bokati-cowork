@@ -97,6 +97,26 @@ public class BookingBillableBridge {
         this.extras = extras;
     }
 
+    private com.sni.bokaticowork.core.settings.platform.PlatformSettings platformSettings;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setPlatformSettings(com.sni.bokaticowork.core.settings.platform.PlatformSettings platformSettings) {
+        this.platformSettings = platformSettings;
+    }
+
+    /** Facture morceau par morceau (04/12/2026), parametre app.resources.pricing.invoice-detail (SEGMENTS par defaut). */
+    private String invoiceLines(Booking booking, BigDecimal amount, boolean payable) {
+        if (!payable || amount == null || amount.signum() <= 0) {
+            return null;
+        }
+        String mode = platformSettings == null ? "SEGMENTS" : platformSettings.text("app.resources.pricing.invoice-detail", "SEGMENTS");
+        if (mode != null && !mode.isBlank() && !"SEGMENTS".equalsIgnoreCase(mode.trim())) {
+            return null;
+        }
+        return BookingInvoiceSegments.json(booking, booking.getId() == null ? List.of() : lineRepository.findByBookingId(booking.getId()),
+                amount);
+    }
+
     public String ensureBillableItem(Booking booking) {
         if (StringUtils.hasText(booking.getBillableNumber())) {
             return booking.getBillableNumber();
@@ -124,6 +144,7 @@ public class BookingBillableBridge {
                 .billingCompanyCode(booking.getBillingCompanyCode())
                 .description(description)
                 .amount(amount)
+                .invoiceLinesJson(invoiceLines(booking, amount, payable))
                 .currency(booking.getCurrency())
                 .billingPeriodStart(booking.getStartedAt().toLocalDate())
                 .billingPeriodEnd(booking.getEndedAt().toLocalDate())

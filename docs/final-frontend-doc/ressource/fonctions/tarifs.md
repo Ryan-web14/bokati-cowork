@@ -18,12 +18,69 @@ Un seul moteur de prix (lot R1, 18/11/2026) sert la réservation, la vérificati
 
 Règles de calcul :
 
-- **Unité** : imposée par l'équipe (`bookingUnit`, un forfait imposé vaut un forfait), sinon **la moins chère pour le client** parmi les unités qui portent des règles (prix manquant déduit, voir plus bas) ; à égalité, celle de la durée. Exemple : 8 heures à 5000 l'heure (40000) coûtent plus qu'une journée à 30000 : la journée est retenue.
+- **Unité** : imposée par l'équipe (`bookingUnit`, un forfait imposé vaut un forfait), sinon **le moins cher pour le client** entre chaque unité seule et la **combinaison** d'heures et de forfaits (depuis le 04/12/2026, voir plus bas) ; à égalité, une unité seule, puis celle de la durée. Exemple : 8 heures à 5000 l'heure (40000) coûtent plus qu'une journée à 30000 : la journée est retenue.
 - **Durées** : demi-journée 5 h, journée 10 h (paramètres `app.resources.pricing.half-day-hours`, `app.resources.pricing.day-hours`) ; sur plusieurs jours, un forfait journée par jour touché (deux demi-journées par jour) ; semaine par tranche de 7 jours ; mois calendaire.
-- **À l'heure**, la réservation est découpée aux bornes horaires des règles et à minuit : heures creuses et heures pleines au prorata (`lines`). Un forfait est tarifé à l'heure de début.
+- **Découpage** : la réservation est découpée aux bornes horaires des règles (toutes unités) et à minuit. À l'heure, heures creuses et heures pleines au prorata (`lines`). Un forfait est découpé de même depuis le 04/12/2026 (avant : tarifé à l'heure de début).
 - **Quantité** : une salle louée entière se facture une fois ; un poste partagé, par place ; une règle `perParticipant`, par participant.
 - **Client** : le portail et la réservation appliquent le segment du titulaire (membre, abonné et son plan, entreprise, client hors membre) et le canal (`PORTAL` pour l'espace client, `TEAM` pour le back-office).
 - Le détail du calcul est enregistré avec la réservation (`priceTrace`, même forme que le devis) : une facture reste explicable après un changement de grille.
+
+## Règle permanente, découpage des forfaits et combinaison (04/12/2026)
+
+**Règle permanente par unité.** Une règle de base sans jour ni heure vaut tout le temps. Les règles spéciales (jours, heures, priorité) la remplacent sur leurs créneaux ; hors de ces créneaux, la règle permanente s'applique. Il est conseillé d'en poser une par unité proposée.
+
+| Règle | Exemple |
+|---|---|
+| Permanente | heure 25 000 |
+| Spéciale | heure 15 000 le lundi de 8 h à 18 h (priorité 10) |
+| Spéciale | heure 35 000 le samedi de 11 h à 23 h |
+
+Lundi de 16 h à 20 h : 2 h × 15 000 + 2 h × 25 000 = **80 000**. Samedi de 10 h à 13 h : 1 h × 25 000 + 2 h × 35 000 = **95 000**.
+
+**Sans règle permanente**, hors créneau : le **prix de référence de l'unité** (sa règle la plus générale qui vise ce client) passe avant la déduction d'une autre unité. Avant le 04/12, la journée ramenée à l'heure l'emportait : 10 501,4 XAF au lieu de 15 000. La déduction ne sert plus que pour une unité qui n'a que des ajustements.
+
+**Découpage des forfaits.** Une demi-journée ou une journée est découpée aux bornes des règles de son unité. Chaque tranche paie sa part du forfait, au prix et aux ajustements de son créneau. Dans `lines`, `units` vaut alors la part : 0,5 journée.
+
+Exemple : une journée à 100 000, avec +20 % le samedi après 14 h, réservée le samedi de 9 h à 19 h, coûte 5/10 × 100 000 + 5/10 × 120 000 = **110 000**. Avant, elle coûtait 100 000, le prix du début.
+
+**Combinaison.** Sur chaque jour, le moteur cherche la suite d'heures et de forfaits la moins chère, par exemple une demi-journée puis une heure, ou des heures puis une journée. Il la compare à chaque unité seule.
+
+Exemple, la salle ci-dessus avec une journée à 105 014, samedi de 9 h à 21 h :
+
+| Façon de facturer | Montant |
+|---|---|
+| 12 heures | 400 000 |
+| Une journée puis 2 h | 175 014 |
+| **2 h (25 000) puis une journée** | **155 014, retenu** |
+
+Une combinaison est facturée en heures, au prix moyen : `bookingUnit = HOUR` et `unitPrice` = montant / heures. Le détail est dans `lines`, où chaque ligne porte son `unit`. Dans `alternatives`, la combinaison a `unit = null`.
+
+**Paramètres** (`GET/PUT /sni/api/v1/admin/settings`, domaine `RESOURCES`), modifiables à chaud :
+
+| Clé | Défaut | Effet |
+|---|---|---|
+| `app.resources.pricing.combine-units` | `true` | Combiner heures et forfaits ; `false` : une seule unité, la moins chère |
+| `app.resources.pricing.slice-forfaits` | `true` | Découper un forfait aux heures des règles ; `false` : tout le forfait au prix de son début |
+| `app.resources.pricing.missing-price-order` | `UNIT_REFERENCE_FIRST` | Sans prix pour un créneau : prix de référence de l'unité d'abord, ou `DERIVED_FIRST` (déduit d'une unité voisine d'abord, comportement du 23/11) |
+| `app.resources.pricing.forfait-start-step-minutes` | `60` | Pas auquel un forfait peut commencer dans une combinaison (15 au minimum) |
+| `app.resources.pricing.invoice-detail` | `SEGMENTS` | Facture d'une réservation : une ligne par morceau, ou `SINGLE` (une ligne au total) |
+| `app.resources.pricing.half-day-hours`, `...day-hours` | `5`, `10` | Durées de la demi-journée et de la journée |
+
+**Facture morceau par morceau.** Avec `SEGMENTS`, la facture d'une réservation porte une ligne par morceau du prix, par exemple :
+- « Salle de réunion, le 07/12 de 08:00 à 10:00 (Tarif heures ouvrables) » : 2 h × 15 000 ;
+- « Salle de réunion, le 07/12 de 10:00 à 20:00 » : 1 journée × 105 014.
+
+Une majoration ou une remise de règle est écrite dans le libellé du morceau. La part d'un forfait découpé est une ligne de quantité 1, et la part est écrite dans le libellé (« 0,5 journée à 126 016,8 XAF »). Les remises de la réservation forment chacune une ligne.
+
+Le moteur garde **une seule ligne**, comme avant, dans ces cas :
+- un seul morceau ;
+- un prix ajusté par l'équipe ;
+- une couverture partielle par un abonnement ou un pass ;
+- une somme des morceaux différente du montant facturé.
+
+Les lignes sont figées sur l'élément facturable au moment de la réservation (`billable_item.invoice_lines_json`).
+
+Un **prix enregistré sur une règle d'ajustement** (majoration, remise) est ignoré : seule la valeur de l'ajustement compte. Pour un prix différent sur un créneau (35 000 le samedi), créer une règle de base sur ce créneau, ou un ajustement « prix fixe ».
 
 ## Prix manquant et superposition des règles (23/11/2026)
 
@@ -36,7 +93,7 @@ Correctif du moteur, d'après les règles réelles d'une salle : un prix horaire
 
 Une unité sans aucune règle n'est jamais inventée, même imposée par l'équipe (`400`, comme avant).
 
-Exemple, la salle ci-dessus, samedi 12 h-14 h : 105014 / 10 = 10501,40 l'heure, +20 % = 12601,68, deux heures = **25203,36 XAF**, à l'heure (moins cher que la journée). Lundi 17 h-19 h : 15000 (heure ouvrable) + 10501,40 (heure suivante) = 25501,40.
+Exemple, la salle ci-dessus, samedi 12 h-14 h : 105014 / 10 = 10501,40 l'heure, +20 % = 12601,68, deux heures = **25203,36 XAF**, à l'heure (moins cher que la journée). Lundi 17 h-19 h : 15000 (heure ouvrable) + 10501,40 (heure suivante) = 25501,40. **Depuis le 04/12/2026**, l'ordre est inversé (prix de référence de l'unité d'abord) : samedi 12 h-14 h = 15000 + 20 % = 18000 l'heure, soit 36000 ; lundi 17 h-19 h = 30000.
 
 **Plus de réservation gratuite par erreur.** Une ressource sans aucun prix de base reste gratuite. Une ressource qui a des prix, mais aucun pour ce client (prix réservés aux membres, à un plan, à des clients désignés), répond `400` « Aucun prix de la ressource … ne s'applique à ce client pour ce créneau » au lieu d'un prix nul. Les suggestions de créneaux montrent alors le créneau sans montant (`amount = null`).
 

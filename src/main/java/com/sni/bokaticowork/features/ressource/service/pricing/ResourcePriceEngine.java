@@ -49,10 +49,18 @@ import java.util.TreeSet;
  *   <li>Conditions d'une regle, toutes facultatives : validite, jours, plage horaire, segment de
  *   client, plan d'abonnement, participants, duree, delai avant le debut (anticipe, dernier
  *   moment), canal.</li>
- *   <li>A l'heure, la reservation est decoupee en tranches (minuit et bornes horaires des regles) :
- *   heures pleines et creuses au prorata. Un forfait est tarife au debut de la reservation.</li>
- *   <li>Unite : celle imposee par l'equipe, sinon la moins chere pour le client parmi celles qui ont
- *   un prix (sept heures au prix d'une journee si c'est moins cher).</li>
+ *   <li>Regle permanente par unite (04/12/2026) : une regle de base sans jour ni heure vaut tout le
+ *   temps ; les regles speciales (jours, heures) la remplacent sur leurs creneaux. Hors creneau et
+ *   sans regle permanente, le prix de reference de l'unite (sa regle la plus generale) passe avant
+ *   la deduction d'une autre unite.</li>
+ *   <li>Decoupage (04/12/2026) : la reservation est decoupee en tranches (minuit et bornes horaires
+ *   de toutes les regles). A l'heure, chaque tranche prend son prix. Un forfait (demi-journee,
+ *   journee) est decoupe de meme : chaque tranche paie sa part du forfait, au prix et aux
+ *   ajustements de son creneau (avant : tout le forfait au prix du debut).</li>
+ *   <li>Combinaison (04/12/2026) : sur chaque jour, le moteur cherche la suite d'heures et de
+ *   forfaits la moins chere (une demi-journee puis une heure, une journee puis deux heures) ; elle
+ *   est comparee a chaque unite seule, a la semaine et au mois. Unite imposee par l'equipe : elle
+ *   seule.</li>
  * </ol>
  */
 @Component
@@ -61,6 +69,14 @@ public class ResourcePriceEngine {
 
     static final String HALF_DAY_HOURS = "app.resources.pricing.half-day-hours";
     static final String DAY_HOURS = "app.resources.pricing.day-hours";
+    /** Combinaison d'heures et de forfaits (04/12/2026), active par defaut. */
+    static final String COMBINE_UNITS = "app.resources.pricing.combine-units";
+    /** Decoupage des forfaits aux bornes des regles (04/12/2026), actif par defaut. */
+    static final String SLICE_FORFAITS = "app.resources.pricing.slice-forfaits";
+    /** Prix manquant : UNIT_REFERENCE_FIRST (defaut, prix de reference de l'unite) ou DERIVED_FIRST (unite voisine d'abord). */
+    static final String MISSING_PRICE_ORDER = "app.resources.pricing.missing-price-order";
+    /** Pas, en minutes, auquel un forfait peut commencer dans une combinaison (60 par defaut). */
+    static final String FORFAIT_START_STEP = "app.resources.pricing.forfait-start-step-minutes";
     private static final String CURRENCY = "XAF";
     private static final List<ResourceBookingUnit> ORDER = List.of(ResourceBookingUnit.HOUR, ResourceBookingUnit.HALF_DAY,
             ResourceBookingUnit.DAY, ResourceBookingUnit.WEEK, ResourceBookingUnit.MONTH);
@@ -94,6 +110,22 @@ public class ResourcePriceEngine {
         return 60L * (settings == null ? 10 : Math.max(1, settings.integer(DAY_HOURS, 10)));
     }
 
+    boolean combineUnits() {
+        return settings == null || settings.bool(COMBINE_UNITS, true);
+    }
+
+    boolean sliceForfaits() {
+        return settings == null || settings.bool(SLICE_FORFAITS, true);
+    }
+
+    boolean derivedFirst() {
+        return settings != null && "DERIVED_FIRST".equalsIgnoreCase(settings.text(MISSING_PRICE_ORDER, "UNIT_REFERENCE_FIRST"));
+    }
+
+    long forfaitStartStep() {
+        return settings == null ? 60 : Math.max(15, settings.integer(FORFAIT_START_STEP, 60));
+    }
+
     public PriceResult price(Resource resource, LocalDateTime start, LocalDateTime end, int quantity,
                              ResourceBookingUnit forcedUnit, PriceContext context) {
         if (start == null || end == null || !end.isAfter(start)) {
@@ -117,10 +149,16 @@ public class ResourcePriceEngine {
 
         Map<ResourceBookingUnit, Candidate> candidates = new EnumMap<>(ResourceBookingUnit.class);
         for (ResourceBookingUnit unit : ORDER) {
-            Candidate candidate = cost(resource, rules, unit, start, end, participants, minutes, ctx, false);
+            Candidate candidate = DAY_UNITS.contains(unit)
+                    ? combine(resource, rules, java.util.EnumSet.of(unit), start, end, participants, minutes, ctx)
+                    : cost(resource, rules, unit, start, end, participants, minutes, ctx, false);
             if (candidate != null) {
                 candidates.put(unit, candidate);
             }
+        }
+        Candidate mixed = combineUnits() ? combine(resource, rules, DAY_UNITS, start, end, participants, minutes, ctx) : null;
+        if (mixed != null && !mixed.mixed) {
+            mixed = null;
         }
         if (candidates.isEmpty()) {
             // Une ressource sans aucun prix de base est gratuite. Une ressource qui en a, mais dont
@@ -133,13 +171,18 @@ public class ResourcePriceEngine {
             return PriceResult.free(ResourceBookingUnit.HOUR, multiplier(resource, null, participants));
         }
         ResourceBookingUnit intended = intended(minutes);
-        Candidate best = candidates.values().stream()
+        List<Candidate> all = new ArrayList<>(candidates.values());
+        if (mixed != null) {
+            all.add(mixed);
+        }
+        Candidate best = all.stream()
                 .min(Comparator.comparing((Candidate c) -> c.amount)
+                        .thenComparing(c -> c.mixed ? 1 : 0)
                         .thenComparing(c -> c.unit == intended ? 0 : 1)
                         .thenComparing(c -> ORDER.indexOf(c.unit)))
                 .orElseThrow();
-        List<PriceResult.Alternative> alternatives = candidates.values().stream()
-                .map(c -> new PriceResult.Alternative(c.unit, c.amount, c == best))
+        List<PriceResult.Alternative> alternatives = all.stream()
+                .map(c -> new PriceResult.Alternative(c.mixed ? null : c.unit, c.amount, c == best))
                 .toList();
         return best.result(alternatives);
     }
@@ -173,13 +216,21 @@ public class ResourcePriceEngine {
         final int multiplier;
         final BigDecimal amount;
         final List<PriceResult.Line> lines;
+        /** Combinaison de plusieurs unites (heures et forfaits). */
+        final boolean mixed;
 
         Candidate(ResourceBookingUnit unit, BigDecimal units, int multiplier, BigDecimal amount, List<PriceResult.Line> lines) {
+            this(unit, units, multiplier, amount, lines, false);
+        }
+
+        Candidate(ResourceBookingUnit unit, BigDecimal units, int multiplier, BigDecimal amount, List<PriceResult.Line> lines,
+                  boolean mixed) {
             this.unit = unit;
             this.units = units;
             this.multiplier = multiplier;
             this.amount = amount;
             this.lines = lines;
+            this.mixed = mixed;
         }
 
         PriceResult result(List<PriceResult.Alternative> alternatives) {
@@ -196,6 +247,15 @@ public class ResourcePriceEngine {
         // n'est jamais inventee, meme imposee : on facturerait autre chose que ce qui a ete demande.
         if (rules.stream().noneMatch(rule -> unit == rule.getResourceBookingUnit())) {
             return null;
+        }
+        if (DAY_UNITS.contains(unit) && unit != ResourceBookingUnit.HOUR) {
+            // Forfait impose : un seul forfait sur toute la reservation, decoupe par creneau.
+            Segment forfait = forfait(resource, rules, bounds(rules, start, end), unit, start, end, start, minutes, participants, ctx);
+            if (forfait == null) {
+                return null;
+            }
+            return new Candidate(unit, BigDecimal.ONE.setScale(4), forfait.multiplier(), forfait.amount().setScale(4, RoundingMode.HALF_UP),
+                    forfait.lines());
         }
         if (unit != ResourceBookingUnit.HOUR) {
             Rate rate = rate(rules, unit, start, start, minutes, participants, ctx);
@@ -309,9 +369,13 @@ public class ResourcePriceEngine {
             value = BigDecimal.valueOf(baseRule.getPrice());
             label = baseRule.getLabel();
         } else {
-            Derived derived = derive(rules, unit, at, start, minutes, participants, ctx);
+            // Regle permanente par unite (04/12/2026) : le prix de reference de l'unite passe avant
+            // la deduction d'une autre unite (avant : la journee ramenee a l'heure l'emportait).
+            Derived derived = derivedFirst() ? derive(rules, unit, at, start, minutes, participants, ctx)
+                    : reference(rules, unit, at, participants, ctx);
             if (derived == null) {
-                derived = reference(rules, unit, at, participants, ctx);
+                derived = derivedFirst() ? reference(rules, unit, at, participants, ctx)
+                        : derive(rules, unit, at, start, minutes, participants, ctx);
             }
             if (derived == null) {
                 return null;
@@ -586,7 +650,7 @@ public class ResourcePriceEngine {
         return count;
     }
 
-    /** Bornes des tranches horaires : debut, fin, minuits, et bornes horaires des regles a l'heure. */
+    /** Bornes des tranches : debut, fin, minuits, et bornes horaires des regles a l'heure, a la demi-journee et a la journee. */
     private static List<LocalDateTime> bounds(List<ResourcePricingRule> rules, LocalDateTime start, LocalDateTime end) {
         TreeSet<LocalDateTime> points = new TreeSet<>();
         points.add(start);
@@ -594,7 +658,7 @@ public class ResourcePriceEngine {
         List<LocalTime> times = new ArrayList<>();
         times.add(LocalTime.MIDNIGHT);
         for (ResourcePricingRule rule : rules) {
-            if (rule.getResourceBookingUnit() != ResourceBookingUnit.HOUR) continue;
+            if (!DAY_UNITS.contains(rule.getResourceBookingUnit())) continue;
             if (rule.getStartsAt() != null) times.add(rule.getStartsAt());
             if (rule.getEndsAt() != null) times.add(rule.getEndsAt());
         }
@@ -607,6 +671,192 @@ public class ResourcePriceEngine {
             }
         }
         return new ArrayList<>(points);
+    }
+
+    // ------------------------------------------------------------ combinaison (04/12/2026)
+
+    /** Unites d'une journee, combinables entre elles. */
+    private static final java.util.Set<ResourceBookingUnit> DAY_UNITS = java.util.Collections.unmodifiableSet(
+            java.util.EnumSet.of(ResourceBookingUnit.HOUR, ResourceBookingUnit.HALF_DAY, ResourceBookingUnit.DAY));
+
+    /** Morceau facture : des heures, ou un forfait decoupe ; ses lignes et sa fin. */
+    private record Segment(ResourceBookingUnit unit, LocalDateTime to, BigDecimal amount, int multiplier, List<PriceResult.Line> lines) {
+    }
+
+    /** Suite de morceaux d'un jour, et son cout. */
+    private record Path(BigDecimal amount, List<Segment> segments) {
+    }
+
+    /**
+     * Suite la moins chere d'heures et de forfaits parmi {@code allowed}, jour par jour (coupe a
+     * minuit). Un forfait couvre sa duree (demi-journee 5 h, journee 10 h) ou le reste du jour ; sur
+     * plusieurs jours, une journee couvre le jour entier et une demi-journee sa moitie, comme avant.
+     */
+    private Candidate combine(Resource resource, List<ResourcePricingRule> rules, java.util.Set<ResourceBookingUnit> allowed,
+                              LocalDateTime start, LocalDateTime end, int participants, long minutes, PriceContext ctx) {
+        List<ResourceBookingUnit> units = ORDER.stream().filter(allowed::contains)
+                .filter(unit -> rules.stream().anyMatch(rule -> unit == rule.getResourceBookingUnit()))
+                .toList();
+        if (units.isEmpty()) {
+            return null;
+        }
+        List<LocalDateTime> points = bounds(rules, start, end);
+        boolean multiDay = !start.toLocalDate().equals(end.minusNanos(1).toLocalDate());
+        List<Segment> segments = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+        LocalDateTime pieceStart = start;
+        while (pieceStart.isBefore(end)) {
+            LocalDateTime midnight = pieceStart.toLocalDate().plusDays(1).atStartOfDay();
+            LocalDateTime pieceEnd = midnight.isBefore(end) ? midnight : end;
+            Path path = best(resource, rules, units, points, pieceStart, pieceStart, pieceEnd, multiDay, start, minutes, participants, ctx,
+                    new java.util.HashMap<>());
+            if (path == null) {
+                return null;
+            }
+            segments.addAll(path.segments());
+            total = total.add(path.amount());
+            pieceStart = pieceEnd;
+        }
+        java.util.Set<ResourceBookingUnit> used = java.util.EnumSet.noneOf(ResourceBookingUnit.class);
+        segments.forEach(segment -> used.add(segment.unit()));
+        int multiplier = segments.stream().mapToInt(Segment::multiplier).max().orElse(1);
+        List<PriceResult.Line> lines = new ArrayList<>();
+        for (Segment segment : segments) {
+            for (PriceResult.Line line : segment.lines()) {
+                PriceResult.Line previous = lines.isEmpty() ? null : lines.get(lines.size() - 1);
+                if (previous != null && line.unit() == ResourceBookingUnit.HOUR && previous.unit() == ResourceBookingUnit.HOUR
+                        && previous.to().equals(line.from()) && Objects.equals(previous.baseRuleId(), line.baseRuleId())
+                        && Objects.equals(previous.baseRuleLabel(), line.baseRuleLabel())
+                        && previous.unitPrice().compareTo(line.unitPrice()) == 0 && previous.adjustments().equals(line.adjustments())) {
+                    lines.set(lines.size() - 1, new PriceResult.Line(previous.from(), line.to(), previous.units().add(line.units()),
+                            previous.unitPrice(), previous.baseRuleId(), previous.baseRuleLabel(), previous.adjustments(),
+                            previous.amount().add(line.amount()), ResourceBookingUnit.HOUR));
+                } else {
+                    lines.add(line);
+                }
+            }
+        }
+        BigDecimal hours = BigDecimal.valueOf(minutes).divide(BigDecimal.valueOf(60), 4, RoundingMode.HALF_UP);
+        boolean mixed = used.size() > 1;
+        ResourceBookingUnit unit = mixed ? ResourceBookingUnit.HOUR : used.iterator().next();
+        BigDecimal count = unit == ResourceBookingUnit.HOUR ? hours
+                : BigDecimal.valueOf(segments.size()).setScale(4, RoundingMode.HALF_UP);
+        return new Candidate(unit, count, multiplier, total.setScale(4, RoundingMode.HALF_UP), List.copyOf(lines), mixed);
+    }
+
+    /** Meilleure suite de morceaux de {@code from} a la fin du jour (memoisee par instant). */
+    private Path best(Resource resource, List<ResourcePricingRule> rules, List<ResourceBookingUnit> units, List<LocalDateTime> points,
+                      LocalDateTime pieceStart, LocalDateTime from, LocalDateTime pieceEnd, boolean multiDay, LocalDateTime start,
+                      long minutes, int participants, PriceContext ctx, Map<LocalDateTime, Optional<Path>> memo) {
+        if (!from.isBefore(pieceEnd)) {
+            return new Path(BigDecimal.ZERO, List.of());
+        }
+        Optional<Path> known = memo.get(from);
+        if (known != null) {
+            return known.orElse(null);
+        }
+        Path bestPath = null;
+        for (ResourceBookingUnit unit : units) {
+            Segment segment;
+            if (unit == ResourceBookingUnit.HOUR) {
+                // Tranche d'heures jusqu'a la prochaine borne, au plus un pas : un forfait peut ainsi
+                // commencer a chaque pas (une heure par defaut), pas seulement aux bornes des regles.
+                LocalDateTime to = points.stream().filter(point -> point.isAfter(from)).findFirst().orElse(pieceEnd);
+                LocalDateTime step = from.plusMinutes(forfaitStartStep());
+                if (units.size() > 1 && step.isBefore(to)) {
+                    to = step;
+                }
+                segment = hours(resource, rules, from, to.isAfter(pieceEnd) ? pieceEnd : to, start, minutes, participants, ctx);
+            } else {
+                long length = multiDay
+                        ? (unit == ResourceBookingUnit.DAY ? Duration.between(pieceStart, pieceEnd).toMinutes()
+                        : ceil(Duration.between(pieceStart, pieceEnd).toMinutes(), 2))
+                        : (unit == ResourceBookingUnit.DAY ? dayMinutes() : halfDayMinutes());
+                LocalDateTime to = from.plusMinutes(Math.max(1, length));
+                segment = forfait(resource, rules, points, unit, from, to.isAfter(pieceEnd) ? pieceEnd : to, start, minutes,
+                        participants, ctx);
+            }
+            if (segment == null) {
+                continue;
+            }
+            Path rest = best(resource, rules, units, points, pieceStart, segment.to(), pieceEnd, multiDay, start, minutes, participants,
+                    ctx, memo);
+            if (rest == null) {
+                continue;
+            }
+            List<Segment> segments = new ArrayList<>();
+            segments.add(segment);
+            segments.addAll(rest.segments());
+            Path candidate = new Path(segment.amount().add(rest.amount()), segments);
+            if (bestPath == null || candidate.amount().compareTo(bestPath.amount()) < 0
+                    || (candidate.amount().compareTo(bestPath.amount()) == 0 && candidate.segments().size() < bestPath.segments().size())) {
+                bestPath = candidate;
+            }
+        }
+        memo.put(from, Optional.ofNullable(bestPath));
+        return bestPath;
+    }
+
+    /** Heures de {@code from} a {@code to} (une tranche : meme regle de bout en bout). */
+    private Segment hours(Resource resource, List<ResourcePricingRule> rules, LocalDateTime from, LocalDateTime to, LocalDateTime start,
+                          long minutes, int participants, PriceContext ctx) {
+        Rate rate = rate(rules, ResourceBookingUnit.HOUR, from, start, minutes, participants, ctx);
+        if (rate == null) {
+            return null;
+        }
+        int multiplier = multiplier(resource, rate.base, participants);
+        BigDecimal hours = BigDecimal.valueOf(Duration.between(from, to).toMinutes()).divide(BigDecimal.valueOf(60), 4, RoundingMode.HALF_UP);
+        BigDecimal amount = rate.value.multiply(hours).multiply(BigDecimal.valueOf(multiplier)).setScale(4, RoundingMode.HALF_UP);
+        return new Segment(ResourceBookingUnit.HOUR, to, amount, multiplier, List.of(new PriceResult.Line(from.toString(), to.toString(),
+                hours, rate.value, rate.base.getShortId(), rate.label, rate.adjustments, amount, ResourceBookingUnit.HOUR)));
+    }
+
+    /**
+     * Un forfait de {@code from} a {@code to}, decoupe aux bornes des regles : chaque tranche paie sa
+     * part du forfait (sa duree sur celle du forfait) au prix et aux ajustements de son creneau.
+     */
+    private Segment forfait(Resource resource, List<ResourcePricingRule> rules, List<LocalDateTime> points, ResourceBookingUnit unit,
+                            LocalDateTime from, LocalDateTime to, LocalDateTime start, long minutes, int participants, PriceContext ctx) {
+        List<LocalDateTime> cuts = new ArrayList<>();
+        cuts.add(from);
+        if (sliceForfaits()) {
+            points.stream().filter(point -> point.isAfter(from) && point.isBefore(to)).forEach(cuts::add);
+        }
+        cuts.add(to);
+        BigDecimal length = BigDecimal.valueOf(Duration.between(from, to).toMinutes());
+        List<PriceResult.Line> lines = new ArrayList<>();
+        BigDecimal amount = BigDecimal.ZERO;
+        int multiplier = 1;
+        for (int i = 0; i + 1 < cuts.size(); i++) {
+            LocalDateTime a = cuts.get(i);
+            LocalDateTime b = cuts.get(i + 1);
+            Rate rate = rate(rules, unit, a, start, minutes, participants, ctx);
+            if (rate == null) {
+                return null;
+            }
+            multiplier = multiplier(resource, rate.base, participants);
+            BigDecimal share = BigDecimal.valueOf(Duration.between(a, b).toMinutes()).divide(length, 4, RoundingMode.HALF_UP);
+            BigDecimal lineAmount = rate.value.multiply(BigDecimal.valueOf(Duration.between(a, b).toMinutes()))
+                    .multiply(BigDecimal.valueOf(multiplier)).divide(length, 4, RoundingMode.HALF_UP);
+            PriceResult.Line previous = lines.isEmpty() ? null : lines.get(lines.size() - 1);
+            if (previous != null && Objects.equals(previous.baseRuleId(), rate.base.getShortId())
+                    && Objects.equals(previous.baseRuleLabel(), rate.label)
+                    && previous.unitPrice().compareTo(rate.value) == 0 && previous.adjustments().equals(rate.adjustments)) {
+                lines.set(lines.size() - 1, new PriceResult.Line(previous.from(), b.toString(), previous.units().add(share),
+                        previous.unitPrice(), previous.baseRuleId(), previous.baseRuleLabel(), previous.adjustments(),
+                        previous.amount().add(lineAmount), unit));
+            } else {
+                lines.add(new PriceResult.Line(a.toString(), b.toString(), share, rate.value, rate.base.getShortId(), rate.label,
+                        rate.adjustments, lineAmount, unit));
+            }
+            amount = amount.add(lineAmount);
+        }
+        if (lines.size() == 1) {
+            PriceResult.Line only = lines.get(0);
+            lines.set(0, new PriceResult.Line(only.from(), only.to(), BigDecimal.ONE.setScale(4), only.unitPrice(), only.baseRuleId(),
+                    only.baseRuleLabel(), only.adjustments(), only.amount(), unit));
+        }
+        return new Segment(unit, to, amount, multiplier, List.copyOf(lines));
     }
 
     private static long ceil(long value, long divisor) {
