@@ -37,14 +37,29 @@ public class SubscriberKycLevelGuard {
             return;
         }
         OwnerKyc ownerKyc = resolveOwnerKyc(owner);
-        int currentLevel = kycCaseRepository
-                .findFirstByOwnerTypeAndOwnerIdOrderByStartedAtDesc(ownerKyc.ownerType(), ownerKyc.ownerId())
-                .filter(kycCase -> kycCase.getStatus() == KycCaseStatus.APPROVED)
-                .map(kycCase -> kycCase.getKycLevel() == null ? DEFAULT_LEVEL : kycCase.getKycLevel())
-                .orElse(DEFAULT_LEVEL);
+        int currentLevel = approvedLevel(ownerKyc.ownerType(), ownerKyc.ownerId());
+        // Client entreprise (04/12/2026) : le dossier de l'entreprise a laquelle il est rattache
+        // compte aussi ; le niveau retenu est le plus haut des deux. Avant, seul le dossier du client
+        // etait lu : un client au niveau 1 se voyait refuser la domiciliation alors que son
+        // entreprise etait verifiee au niveau 3.
+        if (owner.customer() != null && owner.customer().getBusinessEntity() != null
+                && owner.customer().getBusinessEntity().getId() != null) {
+            currentLevel = Math.max(currentLevel, approvedLevel(DocumentOwnerType.BUSINESS, owner.customer().getBusinessEntity().getId()));
+        }
         if (currentLevel < requiredLevel) {
             throw new BadRequestException("KYC level " + requiredLevel + " required for this " + subject);
         }
+    }
+
+    /** Niveau du dernier dossier approuve d'un titulaire ; 1 sans dossier approuve. */
+    public int approvedLevel(DocumentOwnerType ownerType, Long ownerId) {
+        if (ownerType == null || ownerId == null) {
+            return DEFAULT_LEVEL;
+        }
+        return kycCaseRepository.findFirstByOwnerTypeAndOwnerIdOrderByStartedAtDesc(ownerType, ownerId)
+                .filter(kycCase -> kycCase.getStatus() == KycCaseStatus.APPROVED)
+                .map(kycCase -> kycCase.getKycLevel() == null ? DEFAULT_LEVEL : kycCase.getKycLevel())
+                .orElse(DEFAULT_LEVEL);
     }
 
     private OwnerKyc resolveOwnerKyc(SubscriptionOwnerResolver.Owner owner) {

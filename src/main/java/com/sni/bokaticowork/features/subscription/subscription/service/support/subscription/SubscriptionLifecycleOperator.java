@@ -770,8 +770,17 @@ public class SubscriptionLifecycleOperator {
 
             int currentLevel = kycCaseRepository.findFirstByOwnerTypeAndOwnerIdOrderByStartedAtDesc(ownerType, ownerId)
                     .filter(kycCase -> kycCase.getStatus() == KycCaseStatus.APPROVED)
-                    .map(KycCase::getKycLevel)
+                    .map(kycCase -> kycCase.getKycLevel() == null ? 1 : kycCase.getKycLevel())
                     .orElse(1);
+            // Client entreprise (04/12/2026) : le dossier de l'entreprise rattachee compte aussi.
+            if (subscription.getCustomer() != null && subscription.getCustomer().getBusinessEntity() != null
+                    && subscription.getCustomer().getBusinessEntity().getId() != null) {
+                currentLevel = Math.max(currentLevel, kycCaseRepository.findFirstByOwnerTypeAndOwnerIdOrderByStartedAtDesc(
+                                DocumentOwnerType.BUSINESS, subscription.getCustomer().getBusinessEntity().getId())
+                        .filter(kycCase -> kycCase.getStatus() == KycCaseStatus.APPROVED)
+                        .map(kycCase -> kycCase.getKycLevel() == null ? 1 : kycCase.getKycLevel())
+                        .orElse(1));
+            }
 
             boolean compliant = currentLevel >= requiredLevel;
             subscription.setKycCompliant(compliant);

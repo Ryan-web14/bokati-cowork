@@ -188,6 +188,8 @@ Statuts HTTP : `BadRequestException` donne `400` (`BAD_REQUEST`), `ConflictExcep
 | Contrat déjà en cours sur l'abonnement | 409 | un contrat est déjà en cours sur cet abonnement · DOM-... |
 | Membre sans `legalName` | 400 | La dénomination du domicilié est requise |
 | KYC sous le niveau 2 à l'ouverture (souscription du service) | 400 | `KYC level 2 required for this service « Domiciliation d entreprise »` (anglais) |
+
+Le niveau KYC retenu est **le plus haut du profil** (depuis le 04/12/2026) : celui du dossier approuvé du titulaire ou, pour un client rattaché à une entreprise, celui du dossier approuvé de cette entreprise. Un client au niveau 1 dont l'entreprise est au niveau 3 souscrit donc la domiciliation. Avant, seul le dossier du client était lu.
 | Même adresse et même `suiteNumber` qu'un contrat en cours | 500 probable | non vérifié : violation de l'index unique, non traitée par `GlobalExceptionHandler`, donc message générique. Contrôler côté écran avant l'envoi. |
 | Étape hors de son statut | 409 | cette étape n'est pas possible · le contrat est <STATUT> |
 | KYC insuffisant au `prepare` | 409 | les pièces d'identité du représentant légal doivent être vérifiées (niveau 2)... |
