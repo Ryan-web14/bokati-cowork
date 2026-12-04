@@ -7025,6 +7025,9 @@
      "items": {
       "$ref": "#/components/schemas/com.sni.bokaticowork.features.booking.dto.response.BookingAvailabilityResponse.OccupiedRange"
      }
+    },
+    "priceDetail": {
+     "$ref": "#/components/schemas/com.sni.bokaticowork.features.booking.dto.response.BookingAvailabilityResponse.PriceDetail"
     }
    }
   },
@@ -11426,6 +11429,36 @@
     }
    }
   },
+  "BookingAvailabilityResponse.PriceDetail": {
+   "type": "object",
+   "properties": {
+    "units": {
+     "type": "number"
+    },
+    "multiplier": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "lines": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/com.sni.bokaticowork.features.ressource.service.pricing.PriceResult.Line"
+     }
+    },
+    "alternatives": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/com.sni.bokaticowork.features.ressource.service.pricing.PriceResult.Alternative"
+     }
+    },
+    "explanation": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
   "BookingOperations.ChecklistAnswer": {
    "type": "object",
    "properties": {
@@ -13259,6 +13292,7 @@
   "BookingParticipantResponse": "com.sni.bokaticowork.features.booking.dto.response.BookingParticipantResponse",
   "BookingParticipantRequest": "com.sni.bokaticowork.features.booking.dto.request.BookingParticipantRequest",
   "BookingAvailabilityResponse.OccupiedRange": "com.sni.bokaticowork.features.booking.dto.response.BookingAvailabilityResponse.OccupiedRange",
+  "BookingAvailabilityResponse.PriceDetail": "com.sni.bokaticowork.features.booking.dto.response.BookingAvailabilityResponse.PriceDetail",
   "BookingOperations.ChecklistAnswer": "com.sni.bokaticowork.features.booking.service.support.BookingOperations.ChecklistAnswer",
   "ClientPlanSummaryResponse.HighlightedBenefit": "com.sni.bokaticowork.features.portal.subscription.dto.response.ClientPlanSummaryResponse.HighlightedBenefit",
   "PlanPriceResponse": "com.sni.bokaticowork.features.subscription.subscription.dto.response.PlanPriceResponse",

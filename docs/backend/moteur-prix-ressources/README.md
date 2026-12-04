@@ -61,3 +61,16 @@ Doc frontend : [tarifs.md](../../final-frontend-doc/ressource/fonctions/tarifs.m
 - La règle 12 garde en base son prix 35000, sans effet. Il disparaît à la prochaine modification de la règle.
 - Si le samedi doit avoir son propre prix horaire, il faut créer un prix de base HOUR le samedi. La majoration de +20 % s'appliquera alors sur ce prix au lieu du prix déduit de la journée.
 - Les réservations déjà enregistrées gardent leur prix ; une modification de créneau les recalcule avec le nouveau moteur.
+
+## Détail du prix dans la vérification de disponibilité (04/12/2026)
+
+`POST /bookings/check-availability` renvoie maintenant `priceDetail` :
+- les tranches du moteur (`PriceResult.lines`) ;
+- les unités comparées ;
+- `explanation`, des phrases en français produites par `PriceExplanation`.
+
+On voit ainsi quelle règle a donné le prix, ou qu'il a été déduit d'une autre unité.
+
+Exemple relevé le 04/12 sur la salle de réunion : vendredi de 15 h à 18 h, aucun prix horaire ne couvre le créneau, car le « Tarif heures ouvrables » ne vaut que le lundi. Le moteur déduit l'heure de la journée : 105 014 / 10 h = 10 501,4 XAF de l'heure.
+
+Tests : `PriceExplanationTest`.

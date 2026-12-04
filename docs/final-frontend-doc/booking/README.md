@@ -85,7 +85,13 @@ Liste d'attente (`BookingWaitlistStatus`) : `WAITING` à l'inscription ; `OFFERE
 3. Pour abonnement ou pass, la vérification contrôle aussi qu'un droit utilisable existe ; pour le portefeuille, le solde n'est **pas** vérifié ici.
 4. Si indisponible, la réponse porte `occupiedRanges` : les plages occupées qui chevauchent le créneau, chacune en entier (`startedAt`, `endedAt`), avec `reason` (`BOOKED` : réservations, `UNAVAILABLE` : fermeture, option, créneau fermé) et `bookingNumbers` (réservations en cause ; `null` sur le portail, qui ne montre pas les réservations des autres). Liste vide si le créneau est disponible. Afficher par exemple « Occupé de 08:00 à 16:00 ».
 5. Proposer des alternatives : `POST /sni/api/v1/bookings/suggestions` avec le même corps. Rend jusqu'à 10 fenêtres libres de même durée, de la plus proche à la plus éloignée de l'heure demandée : d'abord à 4 heures près, puis sur toute la journée s'il y en a moins de cinq, puis sur les 7 jours suivants. `reason` : `nearby_available_slot`, `same_day_slot` ou `later_day_slot`. Liste vide seulement si rien n'est libre sur cette durée.
-5. Le montant à afficher est `estimatedAmount` : c'est le calcul qui sera facturé. Le devis du module ressource (`/resource-pricing-rules/quote`) peut différer (voir [ressource](../ressource/README.md#règles-et-erreurs-à-refléter-dans-lécran)).
+5. **D'où vient le prix** (04/12/2026) : si disponible, `priceDetail` détaille le calcul ; `null` sinon.
+   - `explanation` : des phrases à afficher telles quelles, par exemple « De 15:00 à 18:00 : 3 h à 10 501,4 XAF = 31 504,2 XAF. Base : Déduit du prix à la journée n° 12 (105014 XAF pour 10 h, ramené à l'heure). », puis les unités comparées et le total.
+   - `lines` : les tranches facturées. Chacune porte `from`, `to`, `units`, `unitPrice`, la règle de base (`baseRuleId`, le numéro court de la règle, et `baseRuleLabel`), `adjustments` (`ruleId`, `label`, `type`, `value`) et `amount`. Quand aucune règle de l'unité ne couvre le créneau, `baseRuleLabel` commence par « Déduit du prix… » ou « Prix de référence… ».
+   - `alternatives` : le coût de chaque unité possible ; `chosen` marque l'unité retenue, la moins chère.
+   - `units` et `multiplier` : nombre d'unités, et quantité facturée (postes, ou participants pour une règle par participant).
+   - Le portail renvoie aussi ce détail.
+6. Le montant à afficher est `estimatedAmount` : c'est le calcul qui sera facturé. Le devis du module ressource (`/resource-pricing-rules/quote`) peut différer (voir [ressource](../ressource/README.md#règles-et-erreurs-à-refléter-dans-lécran)).
 
 ### Désigner le titulaire
 

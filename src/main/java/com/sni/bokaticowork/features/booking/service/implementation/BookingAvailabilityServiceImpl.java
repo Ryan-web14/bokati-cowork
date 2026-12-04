@@ -128,7 +128,9 @@ public class BookingAvailabilityServiceImpl implements BookingAvailabilityServic
                     price.unitPrice(),
                     price.amount(),
                     price.currency(),
-                    message
+                    message,
+                    List.of(),
+                    BookingAvailabilityResponse.PriceDetail.of(price.result())
             );
         } catch (Exception ex) {
             return unavailableResponse(resource, request, quantity, ex.getMessage());

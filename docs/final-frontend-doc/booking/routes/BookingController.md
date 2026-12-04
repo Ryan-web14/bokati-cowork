@@ -808,6 +808,7 @@ Les champs JSON de chaque type cité plus haut, et des types qu'ils contiennent.
 | `currency` | texte |  |  |
 | `message` | texte |  |  |
 | `occupiedRanges` | [BookingAvailabilityResponse.OccupiedRange](#m-BookingAvailabilityResponse-OccupiedRange)[] |  |  |
+| `priceDetail` | [BookingAvailabilityResponse.PriceDetail](#m-BookingAvailabilityResponse-PriceDetail) |  |  |
 
 <a id="m-BookingAvailabilityRequest"></a>
 #### BookingAvailabilityRequest
@@ -1228,3 +1229,47 @@ Les champs JSON de chaque type cité plus haut, et des types qu'ils contiennent.
 | `endedAt` | date-heure locale sans fuseau |  |  |
 | `reason` | texte |  |  |
 | `bookingNumbers` | texte[] |  |  |
+
+<a id="m-BookingAvailabilityResponse-PriceDetail"></a>
+#### BookingAvailabilityResponse.PriceDetail
+
+| Champ | Type | Requis | Contraintes |
+| --- | --- | --- | --- |
+| `units` | nombre décimal |  |  |
+| `multiplier` | entier |  |  |
+| `lines` | [PriceResult.Line](#m-PriceResult-Line)[] |  |  |
+| `alternatives` | [PriceResult.Alternative](#m-PriceResult-Alternative)[] |  |  |
+| `explanation` | texte[] |  |  |
+
+<a id="m-PriceResult-Line"></a>
+#### PriceResult.Line
+
+| Champ | Type | Requis | Contraintes |
+| --- | --- | --- | --- |
+| `from` | texte |  |  |
+| `to` | texte |  |  |
+| `units` | nombre décimal |  |  |
+| `unitPrice` | nombre décimal |  |  |
+| `baseRuleId` | code identifiant (texte) |  |  |
+| `baseRuleLabel` | texte |  |  |
+| `adjustments` | [PriceResult.Adjustment](#m-PriceResult-Adjustment)[] |  |  |
+| `amount` | nombre décimal |  |  |
+
+<a id="m-PriceResult-Alternative"></a>
+#### PriceResult.Alternative
+
+| Champ | Type | Requis | Contraintes |
+| --- | --- | --- | --- |
+| `unit` | enum : `HOUR`, `HALF_DAY`, `DAY`, `WEEK`, `MONTH` |  |  |
+| `amount` | nombre décimal |  |  |
+| `chosen` | booléen |  |  |
+
+<a id="m-PriceResult-Adjustment"></a>
+#### PriceResult.Adjustment
+
+| Champ | Type | Requis | Contraintes |
+| --- | --- | --- | --- |
+| `ruleId` | code identifiant (texte) |  |  |
+| `label` | texte |  |  |
+| `type` | texte |  |  |
+| `value` | entier |  |  |

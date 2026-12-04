@@ -4092,6 +4092,9 @@
      "items": {
       "$ref": "#/components/schemas/com.sni.bokaticowork.features.booking.dto.response.BookingAvailabilityResponse.OccupiedRange"
      }
+    },
+    "priceDetail": {
+     "$ref": "#/components/schemas/com.sni.bokaticowork.features.booking.dto.response.BookingAvailabilityResponse.PriceDetail"
     }
    }
   },
@@ -6278,6 +6281,36 @@
     }
    }
   },
+  "BookingAvailabilityResponse.PriceDetail": {
+   "type": "object",
+   "properties": {
+    "units": {
+     "type": "number"
+    },
+    "multiplier": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "lines": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/com.sni.bokaticowork.features.ressource.service.pricing.PriceResult.Line"
+     }
+    },
+    "alternatives": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/com.sni.bokaticowork.features.ressource.service.pricing.PriceResult.Alternative"
+     }
+    },
+    "explanation": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
   "BookingDeskService.PlanningResource": {
    "type": "object",
    "properties": {
@@ -6538,6 +6571,60 @@
     }
    }
   },
+  "PriceResult.Line": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "type": "string"
+    },
+    "to": {
+     "type": "string"
+    },
+    "units": {
+     "type": "number"
+    },
+    "unitPrice": {
+     "type": "number"
+    },
+    "baseRuleId": {
+     "type": "integer",
+     "format": "int64"
+    },
+    "baseRuleLabel": {
+     "type": "string"
+    },
+    "adjustments": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/com.sni.bokaticowork.features.ressource.service.pricing.PriceResult.Adjustment"
+     }
+    },
+    "amount": {
+     "type": "number"
+    }
+   }
+  },
+  "PriceResult.Alternative": {
+   "type": "object",
+   "properties": {
+    "unit": {
+     "type": "string",
+     "enum": [
+      "HOUR",
+      "HALF_DAY",
+      "DAY",
+      "WEEK",
+      "MONTH"
+     ]
+    },
+    "amount": {
+     "type": "number"
+    },
+    "chosen": {
+     "type": "boolean"
+    }
+   }
+  },
   "BookingDeskService.PlanningItem": {
    "type": "object",
    "properties": {
@@ -6626,6 +6713,25 @@
     },
     "selectable": {
      "type": "boolean"
+    }
+   }
+  },
+  "PriceResult.Adjustment": {
+   "type": "object",
+   "properties": {
+    "ruleId": {
+     "type": "integer",
+     "format": "int64"
+    },
+    "label": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string"
+    },
+    "value": {
+     "type": "integer",
+     "format": "int32"
     }
    }
   }
@@ -6739,6 +6845,7 @@
   "BookingBatchResponse.BatchInvoice": "com.sni.bokaticowork.features.booking.dto.response.BookingBatchResponse.BatchInvoice",
   "CreateBookingBatchRequest.Line": "com.sni.bokaticowork.features.booking.dto.request.CreateBookingBatchRequest.Line",
   "BookingAvailabilityResponse.OccupiedRange": "com.sni.bokaticowork.features.booking.dto.response.BookingAvailabilityResponse.OccupiedRange",
+  "BookingAvailabilityResponse.PriceDetail": "com.sni.bokaticowork.features.booking.dto.response.BookingAvailabilityResponse.PriceDetail",
   "BookingDeskService.PlanningResource": "com.sni.bokaticowork.features.booking.service.support.BookingDeskService.PlanningResource",
   "LocalTime": "java.time.LocalTime",
   "BookingInsights.ChannelLine": "com.sni.bokaticowork.features.booking.service.support.BookingInsights.ChannelLine",
@@ -6749,7 +6856,10 @@
   "BookingIdentityLookup": "com.sni.bokaticowork.features.booking.dto.request.BookingIdentityLookup",
   "ResourceAnalytics.MarginRow": "com.sni.bokaticowork.features.booking.service.support.ResourceAnalytics.MarginRow",
   "ResourceAnalytics.OccupancyRow": "com.sni.bokaticowork.features.booking.service.support.ResourceAnalytics.OccupancyRow",
+  "PriceResult.Line": "com.sni.bokaticowork.features.ressource.service.pricing.PriceResult.Line",
+  "PriceResult.Alternative": "com.sni.bokaticowork.features.ressource.service.pricing.PriceResult.Alternative",
   "BookingDeskService.PlanningItem": "com.sni.bokaticowork.features.booking.service.support.BookingDeskService.PlanningItem",
-  "ReferenceDtos.EnumValue": "com.sni.bokaticowork.core.reference.dto.ReferenceDtos.EnumValue"
+  "ReferenceDtos.EnumValue": "com.sni.bokaticowork.core.reference.dto.ReferenceDtos.EnumValue",
+  "PriceResult.Adjustment": "com.sni.bokaticowork.features.ressource.service.pricing.PriceResult.Adjustment"
  }
 }
