@@ -352,6 +352,23 @@ class CashSessionLifecycleServiceImplTest {
     }
 
     @Test
+    @DisplayName("Un administrateur confirme l'ouverture d'une session de caissier, meme sans motif d'ecart ; un autre utilisateur non")
+    void adminConfirmsCashierOpening() {
+        session.setStatus(CashSessionStatus.OPENING);
+        session.setOpeningVariance(new BigDecimal("-1000"));
+        loggedInAs("autre@elleaose.com");
+        assertThatThrownBy(() -> service.confirmOpening("CSS-1", new CashReasonRequest("CHANGE_ERROR", null, null)))
+                .isInstanceOf(com.sni.bokaticowork.core.exception.customs.ForbiddenException.class);
+
+        loggedInAs("admin@elleaose.com", "ROLE_ADMIN");
+        service.confirmOpening("CSS-1", null);
+
+        assertThat(session.getStatus()).isEqualTo(CashSessionStatus.OPEN);
+        assertThat(session.getOpeningVarianceReason()).contains("admin@elleaose.com");
+        assertThat(reviews).anySatisfy(review -> assertThat(review.getKind()).isEqualTo(CashVarianceKind.OPENING));
+    }
+
+    @Test
     @DisplayName("Ecart d'ouverture : confirme avec un motif, signale, la session s'ouvre")
     void openingVarianceIsConfirmed() {
         loggedInAs(CASHIER);

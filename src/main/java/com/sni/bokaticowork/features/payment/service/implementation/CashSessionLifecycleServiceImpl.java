@@ -179,13 +179,21 @@ public class CashSessionLifecycleServiceImpl implements CashSessionLifecycleServ
         CashSession session = session(sessionNumber);
         requireStatus(session, CashSessionStatus.OPENING);
         String actor = actors.resolve(null);
-        requireCashier(session, actor, "confirmer l'ouverture");
+        // Un administrateur confirme l'ouverture de n'importe quelle session, la sienne ou non.
+        boolean admin = actors.isAdmin();
+        if (!admin) {
+            requireCashier(session, actor, "confirmer l'ouverture");
+        }
         BigDecimal variance = session.getOpeningVariance() == null ? BigDecimal.ZERO : session.getOpeningVariance();
         CashVarianceReview review = null;
         List<String> messages = new ArrayList<>();
         if (variance.signum() != 0) {
-            String reason = varianceReason(request == null ? null : request.reasonCode(), request == null ? null : request.reasonText(),
-                    "Indiquez le motif de l'ecart d'ouverture");
+            String code = request == null ? null : request.reasonCode();
+            String text = request == null ? null : request.reasonText();
+            // Administrateur (04/12/2026) : la confirmation passe meme sans motif ; l'ecart part en revue.
+            String reason = admin && !StringUtils.hasText(code) && !StringUtils.hasText(text)
+                    ? "Ecart d'ouverture confirme par l'administrateur " + actor + ", sans motif"
+                    : varianceReason(code, text, "Indiquez le motif de l'ecart d'ouverture");
             session.setOpeningVarianceReason(reason);
             review = review(session, CashVarianceKind.OPENING, variance, null, reason, CashVarianceStatus.PENDING);
             notifyReviewers("Ecart d'ouverture a revoir · " + session.getSessionNumber(),
