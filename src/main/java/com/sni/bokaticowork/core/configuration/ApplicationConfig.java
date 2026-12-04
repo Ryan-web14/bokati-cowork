@@ -85,6 +85,12 @@ public class ApplicationConfig {
             @Override
             public void addFormatters(FormatterRegistry registry) {
                 registry.addConverter(new FrontendInstantConverter(appTimeZone));
+                // Dates de filtre (04/12/2026) : un parametre LocalDate accepte aussi un instant ISO,
+                // ramene a la date du fuseau de l'application (avant : 400 TYPE_MISMATCH).
+                FrontendLocalDateFormatterFactory localDates = new FrontendLocalDateFormatterFactory(
+                        appTimeZone == null ? java.time.ZoneId.of("Africa/Brazzaville") : java.time.ZoneId.of(appTimeZone));
+                registry.addFormatterForFieldAnnotation(localDates);
+                registry.addFormatterForFieldType(java.time.LocalDate.class, localDates.formatter());
                 // Identifiants lisibles (17/11/2026) : un Long de chemin ou de parametre accepte le
                 // code public (VR-6BK2Q9F0ZD1HM) comme l'ancien nombre.
                 registry.addConverter(String.class, Long.class, source -> {

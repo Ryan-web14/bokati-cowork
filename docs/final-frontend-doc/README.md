@@ -100,6 +100,7 @@ Règles pour le frontend :
 - Dans un **paramètre de requête**, une date-heure sans fuseau est acceptée et lue dans le fuseau de l'application (`app.time-zone`).
 - Un champ « date-heure locale sans fuseau » (`LocalDateTime`, par exemple les plages de réservation) s'écrit `2026-11-08T10:15:00`, sans `Z` ni décalage : c'est l'heure du lieu, à afficher telle quelle.
 - Un champ « date AAAA-MM-JJ » (`LocalDate`) est une date sans heure, par exemple `2026-11-08`.
+- Dans un **paramètre de requête** de type date (`from`, `to`…), envoyer de préférence `2026-11-28`. Depuis le 04/12/2026, un instant ISO est aussi accepté : il est ramené à la date du fuseau de l'application. Ainsi, `2026-11-27T23:00:00.000Z` donne le 28/11 et `2026-12-04T22:59:59.999Z` le 04/12. Avant, ces valeurs étaient refusées en `400 TYPE_MISMATCH`.
 - Une heure seule (`LocalTime`, horaires d'ouverture) s'écrit `HH:mm` ou `HH:mm:ss`.
 
 ## Corps des requêtes
