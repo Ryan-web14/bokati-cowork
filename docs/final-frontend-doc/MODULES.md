@@ -2,11 +2,11 @@
 
 > Fichier généré par `tools/frontend-doc` depuis le code. Ne pas le modifier à la main : relancer la génération.
 
-2449 routes dans 274 contrôleurs.
+2453 routes dans 274 contrôleurs.
 
 | Module | Routes | Back-office | Portail membre | Publiques | Fonctionnement |
 | --- | --- | --- | --- | --- | --- |
-| [accounting](accounting/routes.md) | 357 | 357 | 0 | 0 | [README](accounting/README.md) |
+| [accounting](accounting/routes.md) | 361 | 361 | 0 | 0 | [README](accounting/README.md) |
 | [portal](portal/routes.md) | 222 | 0 | 220 | 2 | [README](portal/README.md) |
 | [document](document/routes.md) | 216 | 214 | 0 | 1 | [README](document/README.md) |
 | [payment](payment/routes.md) | 212 | 203 | 0 | 9 | [README](payment/README.md) |

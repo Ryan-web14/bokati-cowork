@@ -68,6 +68,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -219,11 +220,12 @@ public class CashOperationsServiceImpl implements CashOperationsService {
             throw new BadRequestException("Ce mouvement n'attend pas de visa");
         }
         String actor = actors.resolve(null);
-        if (CashActorResolver.samePerson(actor, movement.getCreatedBy())
-                || CashActorResolver.samePerson(actor, movement.getCashSession().getOpenedBy())) {
+        boolean admin = actors.isAdmin();
+        if (!admin && (CashActorResolver.samePerson(actor, movement.getCreatedBy())
+                || CashActorResolver.samePerson(actor, movement.getCashSession().getOpenedBy()))) {
             throw new ForbiddenException("Le second visa est donne par une autre personne que celle qui a saisi l'operation");
         }
-        if (!actors.hasAuthority(APPROVE)) {
+        if (!admin && !actors.hasAuthority(APPROVE)) {
             throw new ForbiddenException("Le visa des operations en attente demande le droit CASH_MOVEMENT:APPROVE");
         }
         confirm(movement, actor);
@@ -420,6 +422,9 @@ public class CashOperationsServiceImpl implements CashOperationsService {
                 .currency("XAF").sentAmount(amount).status(CashTransferStatus.IN_TRANSIT)
                 .carrier(StringUtils.hasText(carrier) ? carrier.trim().toLowerCase(Locale.ROOT) : null)
                 .sentBy(actor).fromSession(session.getSessionNumber()).outMovement(out.getMovementNumber()).note(trim(note)).build());
+        if (autoReceive(order, to, actor)) {
+            return toResponse(order);
+        }
         emailNotifier.notifyRegisterManager(to, "Transfert de caisse a recevoir · " + number,
                 actor + " envoie " + plain(amount) + " XAF de " + from.getName() + " a " + to.getName()
                         + ". Comptez a la reception et confirmez.", number, "/payments/cash-registers/transfers");
@@ -433,7 +438,7 @@ public class CashOperationsServiceImpl implements CashOperationsService {
             throw new BadRequestException("Ce transfert n'est plus en transit");
         }
         String actor = actors.resolve(null);
-        if (CashActorResolver.samePerson(actor, order.getSentBy())) {
+        if (!actors.isAdmin() && CashActorResolver.samePerson(actor, order.getSentBy())) {
             throw new ForbiddenException("Le receptionnaire d'un transfert ne peut pas en etre l'emetteur");
         }
         CashRegister to = register(order.getToRegister());
@@ -582,11 +587,58 @@ public class CashOperationsServiceImpl implements CashOperationsService {
                 .toRegister(parent.getRegisterCode()).currency("XAF").sentAmount(amount.setScale(4, RoundingMode.HALF_UP))
                 .status(CashTransferStatus.IN_TRANSIT).sentBy(actor).fromSession(session.getSessionNumber())
                 .outMovement(out.getMovementNumber()).note("Remise a la cloture").build());
+        if (autoReceive(order, parent, actor)) {
+            return toResponse(order);
+        }
         emailNotifier.notifyRegisterManager(parent, "Remise de caisse a recevoir · " + number,
                 actor + " remet " + plain(amount) + " XAF de " + from.getName() + " a la cloture de sa session. Comptez a la reception.",
                 number, "/payments/cash-registers/transfers");
         return toResponse(order);
     }
+
+    /**
+     * Reception automatique (04/12/2026) : un transfert vers la caisse par defaut, ou envoye par un
+     * administrateur, est recu aussitot pour le montant envoye, sans comptage ni second intervenant.
+     * La caisse par defaut recoit par sa session systeme (receptionnaire SYSTEM), un coffre par sa
+     * session technique, une autre caisse par sa session ouverte ; sans session ouverte, le transfert
+     * reste en transit et se recoit comme d'habitude.
+     */
+    private boolean autoReceive(CashTransferOrder order, CashRegister to, String actor) {
+        boolean defaultRegister = Boolean.TRUE.equals(to.getDefaultRegister());
+        if (!defaultRegister && !actors.isAdmin()) {
+            return false;
+        }
+        Optional<CashSession> target = to.getRegisterType() == CashRegisterType.SAFE ? Optional.of(writer.safeSession(to))
+                : sessionRepository.findBlockingSessionByCashRegisterId(to.getId())
+                .filter(session -> session.getStatus() == CashSessionStatus.OPEN);
+        if (target.isEmpty()) {
+            return false;
+        }
+        CashSession session = target.get();
+        String receiver = defaultRegister ? AUTO_RECEIVER : actor;
+        CashMovement in = writer.write(CashMovementWriter.Spec.builder()
+                .session(session).type(CashMovementType.TRANSFER_IN).amount(order.getSentAmount()).currency(order.getCurrency())
+                .documentType(CashDocumentType.TRANSFER_NOTE).documentNumber(order.getTransferNumber())
+                .flowCategory(order.getKind().name()).referenceType("CASH_TRANSFER_ORDER").referenceCode(order.getTransferNumber())
+                .counterpartyType("CASH_REGISTER").counterpartyCode(order.getFromRegister())
+                .reason("Reception automatique du transfert " + order.getTransferNumber()).createdBy(receiver)
+                .transferOrderNumber(order.getTransferNumber()).build());
+        order.setInMovement(in.getMovementNumber());
+        order.setReceivedAmount(order.getSentAmount());
+        order.setReceivedBy(receiver);
+        order.setReceivedAt(Instant.now());
+        order.setToSession(session.getSessionNumber());
+        order.setStatus(CashTransferStatus.RECEIVED);
+        transferRepository.save(order);
+        emailNotifier.notifyRegisterManager(to, "Transfert de caisse recu automatiquement · " + order.getTransferNumber(),
+                actor + " a transfere " + plain(order.getSentAmount()) + " XAF de " + order.getFromRegister() + " a " + to.getName()
+                        + " : le transfert est recu automatiquement, sans comptage.", order.getTransferNumber(),
+                "/payments/cash-registers/transfers");
+        return true;
+    }
+
+    /** Receptionnaire inscrit quand la caisse par defaut recoit automatiquement un transfert. */
+    static final String AUTO_RECEIVER = "SYSTEM";
 
     // -------------------------------------------------------- traitement periodique
 
@@ -660,6 +712,14 @@ public class CashOperationsServiceImpl implements CashOperationsService {
         if (register.getRegisterType() == CashRegisterType.SAFE) {
             return writer.safeSession(register);
         }
+        // Caisse par defaut (03/12/2026) : sa session est tenue par le systeme ; un administrateur y
+        // envoie ou y recoit un transfert sans session a son nom.
+        if (Boolean.TRUE.equals(register.getDefaultRegister())) {
+            return sessionRepository.findBlockingSessionByCashRegisterId(register.getId())
+                    .filter(session -> session.getStatus() == CashSessionStatus.OPEN)
+                    .orElseThrow(() -> new BadRequestException("La caisse par defaut " + register.getRegisterCode()
+                            + " n'a pas de session ouverte : levez sa suspension pour envoyer un transfert"));
+        }
         return sessionRepository.findBlockingSessionByOpenedBy(actor)
                 .filter(session -> session.getCashRegister().getRegisterCode().equals(register.getRegisterCode())
                         && session.getStatus() == CashSessionStatus.OPEN)
@@ -670,6 +730,14 @@ public class CashOperationsServiceImpl implements CashOperationsService {
     private CashSession receiverSession(CashRegister register, String actor) {
         if (register.getRegisterType() == CashRegisterType.SAFE) {
             return writer.safeSession(register);
+        }
+        // Caisse par defaut (03/12/2026) : sa session est tenue par le systeme ; un administrateur y
+        // envoie ou y recoit un transfert sans session a son nom.
+        if (Boolean.TRUE.equals(register.getDefaultRegister())) {
+            return sessionRepository.findBlockingSessionByCashRegisterId(register.getId())
+                    .filter(session -> session.getStatus() == CashSessionStatus.OPEN)
+                    .orElseThrow(() -> new BadRequestException("La caisse par defaut " + register.getRegisterCode()
+                            + " n'a pas de session ouverte : levez sa suspension pour recevoir ce transfert"));
         }
         return sessionRepository.findBlockingSessionByOpenedBy(actor)
                 .filter(session -> session.getCashRegister().getRegisterCode().equals(register.getRegisterCode())

@@ -227,7 +227,9 @@ public class CashRequestServiceImpl implements CashRequestService {
      */
     private String reviewer(CashRequest cashRequest, ReviewCashRequestRequest request) {
         String reviewer = actors.resolve(request.reviewedBy());
-        if (com.sni.bokaticowork.features.payment.service.support.CashActorResolver.samePerson(reviewer, cashRequest.getRequestedBy())) {
+        // Administrateur (04/12/2026) : il decide aussi de sa propre demande.
+        if (!actors.isAdmin()
+                && com.sni.bokaticowork.features.payment.service.support.CashActorResolver.samePerson(reviewer, cashRequest.getRequestedBy())) {
             throw new com.sni.bokaticowork.core.exception.customs.ForbiddenException(
                     "Le demandeur ne peut pas decider de sa propre demande de caisse");
         }

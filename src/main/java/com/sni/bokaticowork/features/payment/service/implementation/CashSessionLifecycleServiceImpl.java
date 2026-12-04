@@ -207,6 +207,23 @@ public class CashSessionLifecycleServiceImpl implements CashSessionLifecycleServ
         return step(session, null, toResponse(review), messages);
     }
 
+    @Override
+    public void recordAdminOpeningVariance(CashSession session, String reason) {
+        BigDecimal variance = session.getOpeningVariance() == null ? BigDecimal.ZERO : session.getOpeningVariance();
+        if (variance.signum() == 0) {
+            return;
+        }
+        String resolved = StringUtils.hasText(reason) ? reason.trim()
+                : "Ecart constate a l'ouverture par un administrateur, sans confirmation";
+        session.setOpeningVarianceReason(resolved);
+        sessionRepository.save(session);
+        review(session, CashVarianceKind.OPENING, variance, null, resolved, CashVarianceStatus.PENDING);
+        notifyReviewers("Ecart d'ouverture a revoir · " + session.getSessionNumber(),
+                "La caisse " + session.getCashRegister().getName() + " a ete ouverte par l'administrateur " + session.getOpenedBy()
+                        + " avec un fonds different du dernier comptage : ecart de " + plain(variance) + " XAF. Motif : " + resolved + ".",
+                session.getSessionNumber());
+    }
+
     // ------------------------------------------------------- pause et suspension
 
     @Override
@@ -516,10 +533,11 @@ public class CashSessionLifecycleServiceImpl implements CashSessionLifecycleServ
         String actor = actors.resolve(null);
         CashSession session = review.getSessionNumber() == null ? null
                 : sessionRepository.findBySessionNumber(review.getSessionNumber()).orElse(null);
-        if (CashActorResolver.samePerson(actor, review.getCashier())
+        // Administrateur (04/12/2026) : il decide aussi de l'ecart d'une session qu'il a tenue.
+        if (!actors.isAdmin() && (CashActorResolver.samePerson(actor, review.getCashier())
                 || (session != null && (CashActorResolver.samePerson(actor, session.getOpenedBy())
                 || (session.getClosedBy() != null && !Boolean.TRUE.equals(session.getForcedClose())
-                && CashActorResolver.samePerson(actor, session.getClosedBy()))))) {
+                && CashActorResolver.samePerson(actor, session.getClosedBy())))))) {
             throw new ForbiddenException("Un caissier ne peut pas decider de l'ecart de sa propre session : la decision revient a une autre personne");
         }
         Instant now = Instant.now();
