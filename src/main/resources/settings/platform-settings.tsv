@@ -311,6 +311,7 @@ app.security.registration.blocked-domains	SECURITY	TEXT	LIVE		Domaines d'e-mail 
 app.security.registration.dns-timeout-ms	SECURITY	INTEGER	LIVE	3000	Délai de vérification DNS (ms)
 app.security.registration.mx-check-enabled	SECURITY	BOOLEAN	LIVE	true	Vérification du domaine d'e-mail
 app.security.staff.code-login-enabled	SECURITY	BOOLEAN	LIVE	false	Sécurité : connexion par code reçu par courriel pour les comptes de l'équipe (fermée par défaut : mot de passe obligatoire)
+app.security.staff.require-staff-token	SECURITY	BOOLEAN	LIVE	true	Sécurité : l'API d'administration n'accepte qu'un jeton obtenu par la connexion au back-office (/auth/admin/login ou space=BACK_OFFICE), jamais un jeton du portail client
 app.security.token-hash.secret	SECURITY	SECRET	RESTART		Secret d'empreinte des jetons
 app.time-zone	LOCALE	TEXT	RESTART	Africa/Lagos	Fuseau horaire
 app.verify-base-url	ENVIRONMENT	TEXT	LIVE	https://api.elleaose.com	Adresse de vérification

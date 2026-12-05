@@ -42,6 +42,15 @@ public class AuthenticationController {
         return ResponseEntity.ok(authenticationService.refreshToken(request, httpRequest));
     }
 
+    /**
+     * Connexion a l'espace d'administration (05/12/2026) : seule route qui donne un jeton d'equipe,
+     * le seul accepte par l'API d'administration. Un compte sans role d'equipe recoit 403.
+     */
+    @PostMapping("/admin/login")
+    public ResponseEntity<LoginResponse> adminLogin(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+        return ResponseEntity.ok(authenticationService.loginBackOffice(request, httpRequest));
+    }
+
     @PostMapping("/ott/request")
     public ResponseEntity<OttResponse> requestOtt(@Valid @RequestBody EmailRequest request) {
         return ResponseEntity.ok(authenticationService.ottLogin(request.getEmail()));

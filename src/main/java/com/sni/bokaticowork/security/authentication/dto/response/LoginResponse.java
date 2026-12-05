@@ -24,4 +24,6 @@ public class LoginResponse {
      * aujourd'hui, la creation du super-administrateur.
      */
     String redirectUrl;
+    /** Espace de la session (05/12/2026) : STAFF (back-office) ou CLIENT (portail). */
+    String space;
 }

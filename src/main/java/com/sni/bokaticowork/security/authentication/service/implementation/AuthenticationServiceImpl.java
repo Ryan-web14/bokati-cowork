@@ -167,6 +167,18 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
     }
 
     /**
+     * Connexion a l'espace d'administration (05/12/2026) : la seule qui donne un jeton d'equipe.
+     * Un compte sans role d'equipe est refuse ; un jeton client n'ouvre jamais l'administration.
+     */
+    @Override
+    @Transactional(noRollbackFor = {BadCredentialException.class, AccountLockedException.class})
+    public LoginResponse loginBackOffice(LoginRequest request, HttpServletRequest httpReq) {
+        UsernamePasswordAuthenticationToken token = UsernamePasswordAuthenticationToken.unauthenticated(
+                request.getEmail(), request.getPassword());
+        return authenticationAndCreateSesison(token, httpReq, true);
+    }
+
+    /**
      * Echange un jeton de rafraichissement contre une nouvelle paire.
      *
      * <p>Les refus ne defont pas ce qu'ils ont revoque · d'ou le {@code noRollbackFor}. Sans lui,
@@ -220,7 +232,8 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
             throw new BadCredentialException(INVALID_CREDENTIALS_MESSAGE);
         }
 
-        String newAccessToken = jwtService.generateAccesToken(freshUser, sessionId);
+        // Meme espace que la session (05/12/2026) : un jeton client ne devient jamais un jeton d'equipe.
+        String newAccessToken = jwtService.generateAccessToken(freshUser, sessionId, sessionService.spaceOf(sessionId));
         String newRefreshToken = jwtService.generateRefreshToken(freshUser, sessionId);
 
         refreshTokenService.rotateToken(oldRefreshToken, newRefreshToken);
@@ -471,7 +484,9 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
             }
             SecurityContextHolder.getContext().setAuthentication(authentication);
             sessionService.invalidateOldestSessionByUser(principal.getUser());
-            return createSessionAndResponse(request, principal, "PASSWORD");
+            return createSessionAndResponse(request, principal, "PASSWORD", backOffice
+                    ? com.sni.bokaticowork.security.service.tokenService.implementation.JWTService.SPACE_STAFF
+                    : com.sni.bokaticowork.security.service.tokenService.implementation.JWTService.SPACE_CLIENT);
         } catch (LockedException e) {
             log.warn("Login attempt on locked account: {}", token.getPrincipal());
             event(com.sni.bokaticowork.core.audit.security.SecurityEventType.LOGIN_REFUSED_LOCKED, null, String.valueOf(token.getPrincipal()), "method", "PASSWORD");
@@ -504,7 +519,8 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
         authToken.setDetails((new WebAuthenticationDetailsSource().buildDetails(request)));
         SecurityContextHolder.getContext().setAuthentication(authToken);
 
-        return createSessionAndResponse(request, principal, "ONE_TIME_CODE");
+        return createSessionAndResponse(request, principal, "ONE_TIME_CODE",
+                com.sni.bokaticowork.security.service.tokenService.implementation.JWTService.SPACE_CLIENT);
     }
 
     private com.sni.bokaticowork.security.authentication.service.support.NewLoginNotifier newLoginNotifier;
@@ -524,8 +540,8 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
         return !enabled && com.sni.bokaticowork.security.authorization.SecurityRoles.hasAdminRealmRole(authorities);
     }
 
-    private LoginResponse createSessionAndResponse(HttpServletRequest request, UserPrincipal principal, String method) {
-        UserSessionToken tokens = sessionService.createSession(request, principal);
+    private LoginResponse createSessionAndResponse(HttpServletRequest request, UserPrincipal principal, String method, String space) {
+        UserSessionToken tokens = sessionService.createSession(request, principal, space);
         userService.recordLoginSuccess(principal.getUser().getEmail());
         event(com.sni.bokaticowork.core.audit.security.SecurityEventType.LOGIN_SUCCESS, principal.getUser(), principal.getUsername(), "method", method);
         if (newLoginNotifier != null) {
@@ -545,6 +561,7 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
                 .accessToken(tokens.getAccessToken())
                 .refreshToken(tokens.getRefreshToken())
                 .emailVerified(principal.getUser().emailVerified())
+                .space(space)
                 .roles(principal.getAuthorities().stream().map(Object::toString).sorted().toList())
                 .superAdminSetupUrl(setupUrl)
                 .redirectUrl(setupUrl)

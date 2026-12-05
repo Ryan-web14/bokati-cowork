@@ -77,8 +77,10 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
             if (!principal.isEnabled()) {
                 throw new MessagingException("Account disabled");
             }
-            accessor.setUser(new UsernamePasswordAuthenticationToken(
-                    principal, null, principal.getAuthorities()));
+            // Espace du jeton (05/12/2026) : les sujets de l'equipe demandent un jeton du back-office.
+            java.util.List<org.springframework.security.core.GrantedAuthority> authorities = new java.util.ArrayList<>(principal.getAuthorities());
+            authorities.add(new org.springframework.security.core.authority.SimpleGrantedAuthority("SPACE:" + jwtService.extractSpace(token)));
+            accessor.setUser(new UsernamePasswordAuthenticationToken(principal, null, authorities));
         } catch (MessagingException ex) {
             log.warn("CONNECT WebSocket refuse · {}", ex.getMessage());
             throw ex;

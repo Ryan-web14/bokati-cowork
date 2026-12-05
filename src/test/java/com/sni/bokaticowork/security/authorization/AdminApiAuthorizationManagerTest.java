@@ -350,6 +350,14 @@ class AdminApiAuthorizationManagerTest {
         assertThat(granted(List.of("ROLE_MEMBER"), "DELETE", BASE + "/billing/documents/INV-001")).isFalse();
     }
 
+    @org.junit.jupiter.api.Test
+    @org.junit.jupiter.api.DisplayName("Separation equipe et clients : un jeton du portail (espace CLIENT) n'ouvre pas l'administration, super-administrateur compris")
+    void aClientTokenNeverOpensTheAdministration() {
+        assertThat(granted(List.of("ROLE_SUPER_ADMIN", "SPACE:CLIENT"), "GET", BASE + "/admin/users")).isFalse();
+        assertThat(granted(List.of("ROLE_ADMIN", "SYSTEM:USERS", "SPACE:CLIENT"), "GET", BASE + "/admin/users")).isFalse();
+        assertThat(granted(List.of("ROLE_SUPER_ADMIN", "SPACE:STAFF"), "GET", BASE + "/admin/users")).isTrue();
+    }
+
     private boolean granted(String method, String uri) {
         return granted(ADMIN_AUTHORITIES, method, uri);
     }
@@ -363,9 +371,13 @@ class AdminApiAuthorizationManagerTest {
     }
 
     private Authentication authentication(Collection<String> authorities) {
-        List<GrantedAuthority> granted = authorities.stream()
+        // Jeton du back-office (05/12/2026) : l'espace STAFF, sauf si le test en pose un autre.
+        java.util.List<GrantedAuthority> granted = new java.util.ArrayList<>(authorities.stream()
                 .map(authority -> (GrantedAuthority) new SimpleGrantedAuthority(authority))
-                .toList();
+                .toList());
+        if (authorities.stream().noneMatch(authority -> authority.startsWith("SPACE:"))) {
+            granted.add(new SimpleGrantedAuthority("SPACE:STAFF"));
+        }
         return new TestingAuthentication(granted);
     }
 

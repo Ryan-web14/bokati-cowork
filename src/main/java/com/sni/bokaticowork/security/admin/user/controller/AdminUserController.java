@@ -43,8 +43,10 @@ public class AdminUserController {
                                                                      @RequestParam(required = false) Boolean enabled,
                                                                      @RequestParam(required = false) Boolean locked,
                                                                      @RequestParam(required = false) Boolean deleted,
+                                                                     @RequestParam(required = false) String kind,
                                                                      Pageable pageable) {
-        return ResponseEntity.ok(userAdminService.list(email, enabled, locked, deleted, pageable));
+        // kind : STAFF (equipe) ou CLIENT ; vide : tous (05/12/2026).
+        return ResponseEntity.ok(userAdminService.list(email, enabled, locked, deleted, kind, pageable));
     }
 
     @GetMapping("/search/by-name")

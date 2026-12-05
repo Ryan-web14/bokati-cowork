@@ -9,7 +9,12 @@ import org.springframework.data.domain.Pageable;
 
 public interface UserAdminService {
     AdminUserResponse createUser(AdminCreateUserRequest request, String assignedBy);
-    PaginatedResponse<AdminUserResponse> list(String email, Boolean enabled, Boolean locked, Boolean deleted, Pageable pageable);
+    default PaginatedResponse<AdminUserResponse> list(String email, Boolean enabled, Boolean locked, Boolean deleted, Pageable pageable) {
+        return list(email, enabled, locked, deleted, null, pageable);
+    }
+
+    /** {@code kind} (05/12/2026) : STAFF (comptes de l'equipe), CLIENT (les autres), vide : tous. */
+    PaginatedResponse<AdminUserResponse> list(String email, Boolean enabled, Boolean locked, Boolean deleted, String kind, Pageable pageable);
     java.util.List<AdminUserResponse> searchByName(String query);
     AdminUserResponse getByCode(String userCode);
     AdminUserResponse getByEmail(String email);

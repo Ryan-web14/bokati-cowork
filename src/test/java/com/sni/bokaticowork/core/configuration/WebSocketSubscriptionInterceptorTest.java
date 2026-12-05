@@ -39,7 +39,19 @@ class WebSocketSubscriptionInterceptorTest {
 
     private Authentication cashier() {
         return new UsernamePasswordAuthenticationToken("caisse@elleaose.com", null,
-                List.of(new SimpleGrantedAuthority("ROLE_CASHIER")));
+                List.of(new SimpleGrantedAuthority("ROLE_CASHIER"), new SimpleGrantedAuthority("SPACE:STAFF")));
+    }
+
+    /** Caissier connecte au portail (jeton CLIENT, 05/12/2026) : pas d'acces aux sujets de l'equipe. */
+    private Authentication cashierOnPortal() {
+        return new UsernamePasswordAuthenticationToken("caisse@elleaose.com", null,
+                List.of(new SimpleGrantedAuthority("ROLE_CASHIER"), new SimpleGrantedAuthority("SPACE:CLIENT")));
+    }
+
+    @org.junit.jupiter.api.Test
+    @DisplayName("Un jeton du portail ne s'abonne pas aux sujets de l'equipe, meme pour un membre de l'equipe")
+    void aPortalTokenCannotListenToStaffTopics() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> interceptor.preSend(subscribe(cashierOnPortal(), "/topic/admin/alerts"), null));
     }
 
     private Message<byte[]> subscribe(Authentication user, String destination) {

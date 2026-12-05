@@ -50,7 +50,8 @@ public final class WebSocketDestinations {
             return false;
         }
         if (isAdminOnly(destination)) {
-            return SecurityRoles.hasAdminRealmRole(user);
+            return SecurityRoles.hasAdminRealmRole(user)
+                    && user.getAuthorities().stream().anyMatch(authority -> "SPACE:STAFF".equals(authority.getAuthority()));
         }
         return true;
     }

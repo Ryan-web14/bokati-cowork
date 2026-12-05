@@ -22,7 +22,15 @@ public interface UserSessionService {
      *
      *
      */
-    UserSessionToken createSession(HttpServletRequest request, UserPrincipal user);
+    default UserSessionToken createSession(HttpServletRequest request, UserPrincipal user) {
+        return createSession(request, user, com.sni.bokaticowork.security.service.tokenService.implementation.JWTService.SPACE_CLIENT);
+    }
+
+    /** Session d'un espace (05/12/2026) : STAFF pour le back-office, CLIENT pour le portail. */
+    UserSessionToken createSession(HttpServletRequest request, UserPrincipal user, String space);
+
+    /** Espace d'une session ; CLIENT pour une session inconnue ou anterieure. */
+    String spaceOf(String sessionId);
 
     void deleteSessionByToken(String token);
     void deleteAllSessions(Users user);

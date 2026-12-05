@@ -67,7 +67,7 @@ class RefreshTokenReuseTest {
         when(jwtService.extractSessionId(TOKEN)).thenReturn(SESSION);
         when(sessionService.isSessionRevoked(SESSION)).thenReturn(false);
         when(userDetailService.loadUserByUsername(user.getEmail())).thenReturn(new UserPrincipal(user));
-        when(jwtService.generateAccesToken(any(), anyString())).thenReturn("nouvel.acces");
+        when(jwtService.generateAccessToken(any(), anyString(), any())).thenReturn("nouvel.acces");
         when(jwtService.generateRefreshToken(any(), anyString())).thenReturn("nouveau.rafraichissement");
     }
 

@@ -126,7 +126,7 @@ public class RateLimitRules {
         String path = uri == null ? "" : uri.toLowerCase(Locale.ROOT);
         String verb = method == null ? "GET" : method.toUpperCase(Locale.ROOT);
 
-        if (path.equals(ApiPath.V1 + "/auth/login")) {
+        if (path.equals(ApiPath.V1 + "/auth/login") || path.equals(ApiPath.V1 + "/auth/admin/login")) {
             return new Rule("login:" + clientIp, max("login", loginMax), window("login", loginWindow));
         }
         // Chaque inscription cree un utilisateur, un membre et un client · elle tombait dans le

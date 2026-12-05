@@ -33,7 +33,9 @@ class KycGedRightsKg0Test {
     }
 
     private static TestingAuthenticationToken auth(List<String> authorities) {
-        TestingAuthenticationToken token = new TestingAuthenticationToken("awa@example.com", null, authorities.toArray(String[]::new));
+        java.util.List<String> all = new java.util.ArrayList<>(authorities);
+        all.add("SPACE:STAFF");
+        TestingAuthenticationToken token = new TestingAuthenticationToken("awa@example.com", null, all.toArray(String[]::new));
         token.setAuthenticated(true);
         return token;
     }

@@ -131,15 +131,18 @@ public class JWTFilter extends OncePerRequestFilter {
             if (!principal.isEnabled()) {
                 throw new JwtException("Account disabled");
             }
-            setAuthenticatedPrincipal(principal);
+            setAuthenticatedPrincipal(principal, jwtService.extractSpace(token));
         }
     }
 
-    private void setAuthenticatedPrincipal(UserPrincipal userPrincipal) {
+    /** L'espace du jeton (05/12/2026) devient l'autorite SPACE:STAFF ou SPACE:CLIENT. */
+    private void setAuthenticatedPrincipal(UserPrincipal userPrincipal, String space) {
+        java.util.List<org.springframework.security.core.GrantedAuthority> authorities = new java.util.ArrayList<>(userPrincipal.getAuthorities());
+        authorities.add(new org.springframework.security.core.authority.SimpleGrantedAuthority("SPACE:" + space));
         UsernamePasswordAuthenticationToken authentification = new UsernamePasswordAuthenticationToken(
                 userPrincipal,
                 null,
-                userPrincipal.getAuthorities());
+                authorities);
         SecurityContextHolder.getContext().setAuthentication(authentification);
     }
 

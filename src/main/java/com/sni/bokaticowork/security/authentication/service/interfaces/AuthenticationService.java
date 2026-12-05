@@ -14,6 +14,10 @@ import org.springframework.security.core.Authentication;
 
 public interface AuthenticationService {
 
+    /** Connexion a l'espace d'administration : jeton d'equipe (05/12/2026). */
+    LoginResponse loginBackOffice(com.sni.bokaticowork.security.authentication.dto.request.LoginRequest request,
+                                  jakarta.servlet.http.HttpServletRequest httpReq);
+
     LoginResponse login(LoginRequest request, HttpServletRequest httpReq);
     LoginResponse refreshToken(RefreshTokenRequest request, HttpServletRequest httpReq);
     void logout(String token);

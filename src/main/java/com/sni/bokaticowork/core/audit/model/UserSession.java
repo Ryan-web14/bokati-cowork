@@ -63,6 +63,10 @@ public class UserSession {
     @Column(name = "revoked", nullable = false)
     private boolean revoked;
 
+    /** Espace de la session (05/12/2026) : STAFF ou CLIENT ; vide pour une session plus ancienne (CLIENT). */
+    @Column(name = "space", length = 10)
+    private String space;
+
     @Column(name = "role_snapshot")
     private String roleSnapshot;
 

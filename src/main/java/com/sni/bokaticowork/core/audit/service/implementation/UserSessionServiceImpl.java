@@ -42,9 +42,21 @@ public class UserSessionServiceImpl implements UserSessionService {
     private final RefreshTokenService tokenService;
     private final TokenHashService tokenHashService;
 
+    @Override
+    @Transactional(readOnly = true)
+    public String spaceOf(String sessionId) {
+        try {
+            return sessionRepo.findBySessionId(java.util.UUID.fromString(sessionId))
+                    .map(session -> JWTService.SPACE_STAFF.equals(session.getSpace()) ? JWTService.SPACE_STAFF : JWTService.SPACE_CLIENT)
+                    .orElse(JWTService.SPACE_CLIENT);
+        } catch (RuntimeException ex) {
+            return JWTService.SPACE_CLIENT;
+        }
+    }
+
     @Transactional
     @Override
-    public UserSessionToken createSession(HttpServletRequest request, UserPrincipal user) {
+    public UserSessionToken createSession(HttpServletRequest request, UserPrincipal user, String space) {
 
         String clientIp = getClientIp(request);
         String userAgent = request.getHeader("User-Agent");
@@ -54,7 +66,8 @@ public class UserSessionServiceImpl implements UserSessionService {
         UUID sessionId = UUID.randomUUID();
         Instant now = Instant.now();
 
-        String accessToken = jwtService.generateAccessToken(user.getUser(), sessionId.toString());
+        String sessionSpace = JWTService.SPACE_STAFF.equals(space) ? JWTService.SPACE_STAFF : JWTService.SPACE_CLIENT;
+        String accessToken = jwtService.generateAccessToken(user.getUser(), sessionId.toString(), sessionSpace);
         String refreshToken = jwtService.generateRefreshToken(user.getUser(), sessionId.toString());
 
         String refreshTokenHash = tokenHashService.hash(refreshToken);
@@ -75,6 +88,7 @@ public class UserSessionServiceImpl implements UserSessionService {
                 .isActive(true)
                 .revoked(false)
                 .roleSnapshot(buildRoleSnapshot(user))
+                .space(sessionSpace)
                 .locationGuess(location)
                 .build();
 

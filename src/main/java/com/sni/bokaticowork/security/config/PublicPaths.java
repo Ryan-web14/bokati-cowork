@@ -27,6 +27,7 @@ public final class PublicPaths {
     /** Ouverture et fin de session · le point d'entree, par nature non authentifie. */
     public static final List<String> AUTHENTICATION = List.of(
             ApiPath.V1 + "/auth/login",
+            ApiPath.V1 + "/auth/admin/login",
             ApiPath.V1 + "/auth/refresh",
             ApiPath.V1 + "/auth/register",
             ApiPath.V1 + "/auth/ott/**",

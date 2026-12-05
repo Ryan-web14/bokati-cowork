@@ -57,6 +57,12 @@ public class AdminApiAuthorizationManager implements AuthorizationManager<Reques
         }
 
         Collection<? extends GrantedAuthority> authorities = auth.getAuthorities();
+        // Separation equipe et clients (05/12/2026) : seul un jeton obtenu par la connexion au
+        // back-office (espace STAFF) ouvre l'API d'administration, super-administrateur compris.
+        if (staffTokenRequired() && !has(authorities, "SPACE:STAFF")) {
+            deny(context.getRequest(), auth, null, "jeton du portail client (espace CLIENT) sur l'API d'administration");
+            return new AuthorizationDecision(false);
+        }
         if (has(authorities, SUPER_ADMIN)) {
             return new AuthorizationDecision(true);
         }
@@ -624,6 +630,18 @@ public class AdminApiAuthorizationManager implements AuthorizationManager<Reques
                     .anyMatch(a -> a.startsWith(prefix) || a.startsWith(underscored));
         }
         return has(authorities, required) || has(authorities, required.replace(':', '_'));
+    }
+
+    private com.sni.bokaticowork.core.settings.platform.PlatformSettings spaceSettings;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setSpaceSettings(com.sni.bokaticowork.core.settings.platform.PlatformSettings spaceSettings) {
+        this.spaceSettings = spaceSettings;
+    }
+
+    /** Parametre app.security.staff.require-staff-token (vrai par defaut). */
+    private boolean staffTokenRequired() {
+        return spaceSettings == null || spaceSettings.bool("app.security.staff.require-staff-token", true);
     }
 
     private String permission(String module, String action) {

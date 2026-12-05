@@ -35,6 +35,11 @@ public class ClientPortalAuthorizationManager implements AuthorizationManager<Re
         if (!has(auth.getAuthorities(), ROLE_MEMBER)) {
             return new AuthorizationDecision(false);
         }
+        // Separation equipe et clients (05/12/2026) : le portail ne prend pas un jeton d'equipe ;
+        // un membre de l'equipe qui est aussi client se connecte au portail par /auth/login.
+        if (has(auth.getAuthorities(), "SPACE:STAFF")) {
+            return new AuthorizationDecision(false);
+        }
 
         if (!(auth.getPrincipal() instanceof UserPrincipal principal)) {
             return new AuthorizationDecision(false);

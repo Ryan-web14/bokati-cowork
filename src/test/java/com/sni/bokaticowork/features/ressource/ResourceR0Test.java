@@ -141,7 +141,7 @@ class ResourceR0Test {
 
     private String required(String method, String uri) {
         MockHttpServletRequest request = new MockHttpServletRequest(method, uri);
-        TestingAuthenticationToken token = new TestingAuthenticationToken("a@b.c", null, "ROLE_ADMIN");
+        TestingAuthenticationToken token = new TestingAuthenticationToken("a@b.c", null, "ROLE_ADMIN", "SPACE:STAFF");
         token.setAuthenticated(true);
         new AdminApiAuthorizationManager().authorize(() -> token, new RequestAuthorizationContext(request));
         return (String) request.getAttribute(AdminApiAuthorizationManager.REQUIRED_PERMISSION_ATTRIBUTE);

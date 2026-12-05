@@ -25,6 +25,10 @@ public class JWTService {
     private static final String CLAIM_SESSION_ID = "sessionId";
     private static final String CLAIM_ROLES = "roles";
     private static final String CLAIM_TYPE = "type";
+    /** Espace de la session (05/12/2026) : STAFF (back-office) ou CLIENT (portail). */
+    private static final String CLAIM_SPACE = "space";
+    public static final String SPACE_STAFF = "STAFF";
+    public static final String SPACE_CLIENT = "CLIENT";
 
     private static final String TOKEN_TYPE_ACCESS = "access";
     private static final String TOKEN_TYPE_REFRESH = "refresh";
@@ -90,7 +94,19 @@ public class JWTService {
     }
 
     public String generateAccessToken(Users user, String sessionId) {
-        return buildAccessToken(user, sessionId);
+        return buildAccessToken(user, sessionId, SPACE_CLIENT);
+    }
+
+    /** Jeton d'acces d'un espace : seul un jeton STAFF ouvre l'API d'administration. */
+    public String generateAccessToken(Users user, String sessionId, String space) {
+        return buildAccessToken(user, sessionId, SPACE_STAFF.equals(space) ? SPACE_STAFF : SPACE_CLIENT);
+    }
+
+    /** Espace porte par un jeton d'acces ; un jeton sans espace (avant le 05/12/2026) vaut CLIENT. */
+    public String extractSpace(String token) {
+        Claims claims = extractAllClaims(token);
+        Object space = claims.get(CLAIM_SPACE);
+        return SPACE_STAFF.equals(space) ? SPACE_STAFF : SPACE_CLIENT;
     }
 
     public String generateRefreshToken(Users user, String sessionId) {
@@ -188,7 +204,7 @@ public class JWTService {
         }
     }
 
-    private String buildAccessToken(Users user, String sessionId) {
+    private String buildAccessToken(Users user, String sessionId, String space) {
         Date now = new Date();
         Date expirationDate = new Date(now.getTime() + accessTokenExpiration());
 
@@ -198,6 +214,7 @@ public class JWTService {
                 .subject(user.getEmail())
                 .claim(CLAIM_SESSION_ID, sessionId)
                 .claim(CLAIM_TYPE, TOKEN_TYPE_ACCESS)
+                .claim(CLAIM_SPACE, space)
                 .claim(CLAIM_ROLES, principal.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .toList())

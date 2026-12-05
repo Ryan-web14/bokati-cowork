@@ -117,8 +117,20 @@ public class UserAdminServiceImpl implements UserAdminService {
 
     @Override
     @Transactional(readOnly = true)
-    public PaginatedResponse<AdminUserResponse> list(String email, Boolean enabled, Boolean locked, Boolean deleted, Pageable pageable) {
+    public PaginatedResponse<AdminUserResponse> list(String email, Boolean enabled, Boolean locked, Boolean deleted, String kind, Pageable pageable) {
         Specification<Users> spec = (root, query, cb) -> cb.conjunction();
+        // Separation equipe et clients (05/12/2026) : un compte de l'equipe porte un role du back-office.
+        if (StringUtils.hasText(kind)) {
+            boolean staff = "STAFF".equalsIgnoreCase(kind.trim());
+            java.util.Set<String> realm = com.sni.bokaticowork.security.authorization.SecurityRoles.ADMIN_REALM.stream()
+                    .map(role -> role.startsWith("ROLE_") ? role.substring(5) : role).collect(java.util.stream.Collectors.toSet());
+            spec = spec.and((root, query, cb) -> {
+                var sub = query.subquery(Long.class);
+                var link = sub.from(com.sni.bokaticowork.security.admin.role.model.RoleUser.class);
+                sub.select(cb.literal(1L)).where(cb.equal(link.get("users"), root), link.get("role").get("name").in(realm));
+                return staff ? cb.exists(sub) : cb.not(cb.exists(sub));
+            });
+        }
         if (StringUtils.hasText(email)) {
             spec = spec.and((root, query, cb) -> cb.like(cb.lower(root.get("email")), "%" + email.trim().toLowerCase(Locale.ROOT) + "%"));
         }
