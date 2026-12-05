@@ -270,7 +270,9 @@ app.security.jwt.refresh-reuse-grace-seconds	SECURITY	INTEGER	LIVE	30	Grâce de 
 app.security.jwt.refresh-token-expiration-ms	SECURITY	INTEGER	LIVE	604800000	Durée d'un jeton de rafraîchissement (ms)
 app.security.jwt.secret	SECURITY	SECRET	RESTART		Secret des jetons
 app.security.jwt.verification-token-expiration-ms	SECURITY	INTEGER	LIVE	900000	Durée d'un jeton de vérification (ms)
+app.security.one-time-token.cooldown-seconds	SECURITY	INTEGER	LIVE	60	Sécurité : délai minimal entre deux codes envoyés au même compte, en secondes ; une demande plus proche n'envoie rien (le code précédent reste valable)
 app.security.one-time-token.expiration-ms	SECURITY	INTEGER	LIVE	900000	Durée d'un jeton à usage unique (ms)
+app.security.password-reset.cooldown-seconds	SECURITY	INTEGER	LIVE	900	Sécurité : délai minimal entre deux liens de réinitialisation envoyés au même compte, en secondes (contre le harcèlement par courriel)
 app.security.password-reset.expiration-ms	SECURITY	INTEGER	LIVE	900000	Durée d'un lien de mot de passe oublié (ms)
 app.security.rate-limit.admin.max-requests	SECURITY	INTEGER	LIVE	600	Plafond de requêtes · administration
 app.security.rate-limit.admin.window-seconds	SECURITY	INTEGER	LIVE	60	Fenêtre · administration (secondes)

@@ -365,8 +365,17 @@ public class PaymentReceiptServiceImpl implements PaymentReceiptService {
         }
     }
 
+    private com.sni.bokaticowork.features.verify.PublicVerificationKey verificationKey;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setVerificationKey(com.sni.bokaticowork.features.verify.PublicVerificationKey verificationKey) {
+        this.verificationKey = verificationKey;
+    }
+
     private String buildQrContent(PaymentReceiptResponse receipt) {
-        return verifyBaseUrl().stripTrailing() + "/verify/receipt/" + receipt.receiptNumber();
+        // Le QR porte la cle de verification (05/12/2026) : sans elle, la page ne dit rien.
+        String url = verifyBaseUrl().stripTrailing() + "/verify/receipt/" + receipt.receiptNumber();
+        return verificationKey == null ? url : url + "?k=" + verificationKey.of("receipt", receipt.receiptNumber());
     }
 
     private String clean(String value) {

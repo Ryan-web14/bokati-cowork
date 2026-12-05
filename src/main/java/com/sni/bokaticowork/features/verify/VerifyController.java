@@ -52,25 +52,37 @@ public class VerifyController {
     private final PaymentReceiptService paymentReceiptService;
     private final BillingDocumentPdfService billingDocumentPdfService;
     private final Locale appLocale;
+    private final PublicVerificationKey verificationKey;
 
     @GetMapping("/doc/{documentNumber}")
     public String verifyDocument(@PathVariable String documentNumber,
                                  @RequestParam(name = "k", required = false) String signaturePrefix,
                                  Model model, HttpServletResponse response) {
+        // Sans la cle du QR code, la page ne dit rien, pas meme que le numero existe (05/12/2026) :
+        // les numeros se suivent et l'enumeration confirmait les factures emises.
+        if (signaturePrefix == null || signaturePrefix.isBlank()) {
+            return unverifiable(model, documentNumber, "document");
+        }
         BillingDocumentResponse document;
         try {
             document = billingDocumentService.get(documentNumber);
         } catch (ResourceNotFoundException ex) {
-            return notFound(model, documentNumber, "document");
+            return unverifiable(model, documentNumber, "document");
         } catch (RuntimeException ex) {
             return unavailable(model, response, documentNumber, "document", ex);
+        }
+        // Document scelle : la cle est le debut de sa signature fiscale, detail complet. Document non
+        // scelle (devis, brouillon) : la cle publique du QR, reponse minimale.
+        boolean sealed = matches(document.fiscalSignature(), signaturePrefix);
+        if (!sealed && !verificationKey.matches("doc", document.documentNumber(), signaturePrefix)) {
+            return unverifiable(model, documentNumber, "document");
         }
 
         String label = documentLabel(document);
         String issueDate = format(document.issueDate());
         String status = statusLabel(document.status() == null ? null : document.status().name());
 
-        model.addAttribute("view", matches(document.fiscalSignature(), signaturePrefix)
+        model.addAttribute("view", sealed
                 ? VerificationView.detailed(document.documentNumber(), label, issueDate, status,
                         document.customerName(), amount(document.totalAmount()), document.currency())
                 : VerificationView.minimal(document.documentNumber(), label, issueDate, status));
@@ -109,11 +121,15 @@ public class VerifyController {
     public String verifyReceipt(@PathVariable String receiptNumber,
                                 @RequestParam(name = "k", required = false) String signaturePrefix,
                                 Model model, HttpServletResponse response) {
+        // Cle du QR code exigee (05/12/2026) : sans elle, rien ne dit si le recu existe.
+        if (!verificationKey.matches("receipt", receiptNumber, signaturePrefix)) {
+            return unverifiable(model, receiptNumber, "reçu");
+        }
         PaymentReceiptResponse receipt;
         try {
             receipt = paymentReceiptService.getByReceiptNumber(receiptNumber);
         } catch (ResourceNotFoundException ex) {
-            return notFound(model, receiptNumber, "reçu");
+            return unverifiable(model, receiptNumber, "reçu");
         } catch (RuntimeException ex) {
             return unavailable(model, response, receiptNumber, "reçu", ex);
         }
@@ -127,6 +143,13 @@ public class VerifyController {
     }
 
     // =================================================================================
+
+    /** Reponse unique sans cle valable : meme page qu'il existe ou non une piece de ce numero. */
+    private String unverifiable(Model model, String reference, String type) {
+        model.addAttribute("ref", reference);
+        model.addAttribute("type", type);
+        return "verify/unverifiable";
+    }
 
     private String notFound(Model model, String reference, String type) {
         model.addAttribute("ref", reference);

@@ -28,25 +28,23 @@ class VerifyControllerTest {
     private final BillingDocumentPdfService pdfService = mock(BillingDocumentPdfService.class);
 
     private final VerifyController controller =
-            new VerifyController(billingDocumentService, paymentReceiptService, pdfService, Locale.FRANCE);
+            new VerifyController(billingDocumentService, paymentReceiptService, pdfService, Locale.FRANCE, KEYS);
+
+    private static final PublicVerificationKey KEYS = new PublicVerificationKey("secret-de-test");
 
     @Test
     void shouldRevealNothingBeyondExistenceWithoutTheSignaturePrefix() {
         // Regression : la page rendait le document complet, lignes, coordonnees du client et
         // paiements compris, sur une cle enumerable et sans jeton. Une boucle sur les numeros
         // suffisait a lire la facturation de tous les clients.
+        // 05/12/2026 : sans cle, plus rien du tout, pas meme l'existence (enumeration observee).
         documentExists();
+        Model model = new ConcurrentModel();
 
-        VerificationView view = render(null);
+        String page = controller.verifyDocument("INV-001", null, model, new org.springframework.mock.web.MockHttpServletResponse());
 
-        assertThat(view.authentic()).isTrue();
-        assertThat(view.detailed()).isFalse();
-        assertThat(view.reference()).isEqualTo("INV-001");
-        assertThat(view.documentLabel()).isEqualTo("Facture");
-        // Rien qui ne soit deja connu de celui qui tient le document.
-        assertThat(view.partyName()).isNull();
-        assertThat(view.totalAmount()).isNull();
-        assertThat(view.currency()).isNull();
+        assertThat(page).isEqualTo("verify/unverifiable");
+        assertThat(model.getAttribute("view")).isNull();
     }
 
     @Test
@@ -73,7 +71,7 @@ class VerifyControllerTest {
     void shouldRefuseAWrongPrefix() {
         documentExists();
 
-        assertThat(render("0000000000000000").detailed()).isFalse();
+        assertThat(render("0000000000000000")).isNull();
     }
 
     @Test
@@ -81,7 +79,7 @@ class VerifyControllerTest {
         // Un prefixe plus court ne doit pas passer par correspondance partielle.
         documentExists();
 
-        assertThat(render("a1b2c3d4").detailed()).isFalse();
+        assertThat(render("a1b2c3d4")).isNull();
     }
 
     @Test
@@ -90,7 +88,8 @@ class VerifyControllerTest {
         BillingDocumentResponse quote = document(BillingDocumentType.QUOTE, BillingDocumentStatus.SENT, null);
         when(billingDocumentService.get(anyString())).thenReturn(quote);
 
-        VerificationView view = render(PREFIX);
+        assertThat(render(PREFIX)).isNull();
+        VerificationView view = render(KEYS.of("doc", "INV-001"));
 
         assertThat(view.detailed()).isFalse();
         assertThat(view.documentLabel()).isEqualTo("Devis");
@@ -102,7 +101,7 @@ class VerifyControllerTest {
                 document(BillingDocumentType.INVOICE, BillingDocumentStatus.CANCELLED, SIGNATURE);
         when(billingDocumentService.get(anyString())).thenReturn(cancelled);
 
-        assertThat(render(null).statusLabel()).isEqualTo("Annulé");
+        assertThat(render(PREFIX).statusLabel()).isEqualTo("Annulé");
     }
 
     @Test
@@ -113,7 +112,7 @@ class VerifyControllerTest {
                 document(BillingDocumentType.INVOICE, BillingDocumentStatus.OVERDUE, SIGNATURE);
         when(billingDocumentService.get(anyString())).thenReturn(overdue);
 
-        assertThat(render(null).statusLabel()).isEqualTo("Émis");
+        assertThat(render(PREFIX).statusLabel()).isEqualTo("Émis");
     }
 
     @Test
@@ -123,9 +122,10 @@ class VerifyControllerTest {
         Model model = new ConcurrentModel();
         org.springframework.mock.web.MockHttpServletResponse response = new org.springframework.mock.web.MockHttpServletResponse();
 
-        String view = controller.verifyDocument("INV-999", null, model, response);
+        String view = controller.verifyDocument("INV-999", PREFIX, model, response);
 
-        assertThat(view).isEqualTo("verify/not-found");
+        // Meme page qu'un document existant sans la bonne cle : rien ne se deduit.
+        assertThat(view).isEqualTo("verify/unverifiable");
         assertThat(model.getAttribute("view")).isNull();
         assertThat(response.getStatus()).isEqualTo(200);
     }
@@ -137,7 +137,7 @@ class VerifyControllerTest {
         Model model = new ConcurrentModel();
         org.springframework.mock.web.MockHttpServletResponse response = new org.springframework.mock.web.MockHttpServletResponse();
 
-        String view = controller.verifyDocument("INV-001", null, model, response);
+        String view = controller.verifyDocument("INV-001", PREFIX, model, response);
 
         assertThat(view).isEqualTo("verify/unavailable");
         assertThat(response.getStatus()).isEqualTo(500);

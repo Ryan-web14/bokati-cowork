@@ -54,7 +54,15 @@ public class FiscalQrCodeService {
                 && StringUtils.hasText(doc.fiscalSignature())) {
             return url + "?k=" + abbrev(doc.fiscalSignature(), SIGNATURE_PREFIX_LENGTH);
         }
-        return url;
+        // Document non scelle (05/12/2026) : cle publique, sans laquelle la page ne dit rien.
+        return verificationKey == null ? url : url + "?k=" + verificationKey.of("doc", doc.documentNumber());
+    }
+
+    private com.sni.bokaticowork.features.verify.PublicVerificationKey verificationKey;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setVerificationKey(com.sni.bokaticowork.features.verify.PublicVerificationKey verificationKey) {
+        this.verificationKey = verificationKey;
     }
 
     /**

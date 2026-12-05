@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:insert="~{fragments/page :: pagehead('Vérification · Elle A Osé')}"></head>
+<body>
+<main class="page">
+  <div th:replace="~{fragments/page :: brand}"></div>
+  <div th:replace="~{fragments/page :: brand-rule}"></div>
+  <p class="state ko">Non vérifiable</p>
+  <h1>Scannez le QR code du document</h1>
+  <p class="lede">Cette référence ne peut être vérifiée qu'à partir du lien porté par le QR code imprimé sur le document. Si vous avez saisi la référence à la main, scannez plutôt le QR code. Si le QR code mène à cette page, la pièce n'a pas été émise par nos services.</p>
+  <dl class="rows">
+    <div><dt>Type recherché</dt><dd th:text="${type}">Type</dd></div>
+    <div><dt>Référence</dt><dd class="mono" th:text="${ref}">REF</dd></div>
+  </dl>
+  <div th:replace="~{fragments/page :: foot('Elle A Osé · Pointe-Noire')}"></div>
+</main>
+</body>
+</html>

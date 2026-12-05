@@ -63,6 +63,41 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
     private final JWTService jwtService;
     private final RefreshTokenService refreshTokenService;
     private final com.sni.bokaticowork.security.registration.EmailDomainPolicy emailDomainPolicy;
+    private final com.sni.bokaticowork.security.authentication.service.support.AccountMailGuard mailGuard;
+
+    /** Reponse unique des routes qui envoient un code (05/12/2026) : rien ne dit si le compte existe. */
+    static final String NEUTRAL_CODE_MESSAGE = "Si un compte existe pour cette adresse, un code vient d'y être envoyé.";
+
+    /** Compte de l'adresse, ou nul (sans lever d'erreur : une adresse inconnue ne se revele pas). */
+    private Users accountOrNull(String email) {
+        if (email == null || !userService.userExists(email)) {
+            return null;
+        }
+        try {
+            return userService.getUserByEmailForService(email);
+        } catch (ResourceNotFoundException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Envoie un code au compte et rend le jeton de verification ; pour une adresse inconnue, ou une
+     * demande trop proche de la precedente, rend un jeton de meme forme sans rien envoyer.
+     */
+    private OttResponse neutralCode(String email, String purpose) {
+        Users user = accountOrNull(email);
+        String token;
+        if (user == null) {
+            event(com.sni.bokaticowork.core.audit.security.SecurityEventType.UNKNOWN_ACCOUNT_REQUEST, null, email, "purpose", purpose);
+            token = mailGuard.decoyVerificationToken(email);
+        } else if (mailGuard.codeRecentlySent(user)) {
+            event(com.sni.bokaticowork.core.audit.security.SecurityEventType.ACCOUNT_MAIL_THROTTLED, user, email, "purpose", purpose);
+            token = mailGuard.verificationToken(user);
+        } else {
+            token = oneTimeTokenService.generateOneTimeToken(user);
+        }
+        return OttResponse.builder().verificationToken(token).message(NEUTRAL_CODE_MESSAGE).build();
+    }
     private com.sni.bokaticowork.core.audit.security.SecurityEvents securityEvents;
 
     /** Lot A2 : connexions, refus, deconnexions et alertes enregistres (facultatif dans les tests). */
@@ -230,18 +265,8 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public OttResponse ottLogin(String email) {
-
-        if(!userService.userExists(email)){
-            log.error("No User with email {} exists", email);
-        }
-
-        String verificationToken = oneTimeTokenService.generateOneTimeToken(userService
-                .getUserByEmailForService(email));
-
-        return OttResponse.builder()
-                .verificationToken(verificationToken)
-                .message("OTP sent to email")
-                .build();
+        // Avant le 05/12/2026 : 404 pour une adresse inconnue, ce qui revelait les comptes.
+        return neutralCode(email, "LOGIN_CODE");
     }
 
     @Override
@@ -302,7 +327,17 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public void resetPassword(String email) {
-        Users user = userService.getUserByEmailForService(email);
+        // Reponse identique pour toute adresse (05/12/2026) : avant, 404 pour une adresse inconnue.
+        // Un meme compte recoit au plus un lien par delai de garde (harcelement par courriel).
+        Users user = accountOrNull(email);
+        if (user == null) {
+            event(com.sni.bokaticowork.core.audit.security.SecurityEventType.UNKNOWN_ACCOUNT_REQUEST, null, email, "purpose", "PASSWORD_RESET");
+            return;
+        }
+        if (mailGuard.resetRecentlySent(user)) {
+            event(com.sni.bokaticowork.core.audit.security.SecurityEventType.ACCOUNT_MAIL_THROTTLED, user, email, "purpose", "PASSWORD_RESET");
+            return;
+        }
         passwordResetService.generatePasswordResetToken(user);
         event(com.sni.bokaticowork.core.audit.security.SecurityEventType.PASSWORD_RESET_REQUESTED, user, email);
     }
@@ -368,18 +403,8 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public OttResponse requestUnlockAccount(String email) {
-        if (!userService.userExists(email)) {
-            return OttResponse.builder()
-                    .verificationToken(null)
-                    .message("If an account exists for this email, an unlock code has been sent.")
-                    .build();
-        }
-        Users user = userService.getUserByEmailForService(email);
-        String verificationToken = oneTimeTokenService.generateOneTimeToken(user);
-        return OttResponse.builder()
-                .verificationToken(verificationToken)
-                .message("If an account exists for this email, an unlock code has been sent.")
-                .build();
+        // Avant le 05/12/2026 : jeton nul pour une adresse inconnue, rempli sinon.
+        return neutralCode(email, "UNLOCK");
     }
 
     @Override
@@ -395,18 +420,7 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public OttResponse resendEmailVerification(String email) {
-        if (!userService.userExists(email)) {
-            return OttResponse.builder()
-                    .verificationToken(null)
-                    .message("If an account exists for this email, a verification code has been sent.")
-                    .build();
-        }
-        Users user = userService.getUserByEmailForService(email);
-        String verificationToken = oneTimeTokenService.generateOneTimeToken(user);
-        return OttResponse.builder()
-                .verificationToken(verificationToken)
-                .message("Verification code resent to " + email)
-                .build();
+        return neutralCode(email, "EMAIL_VERIFICATION");
     }
 
     /**

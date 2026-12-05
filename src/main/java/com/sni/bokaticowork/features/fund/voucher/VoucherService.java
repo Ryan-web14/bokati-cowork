@@ -292,7 +292,9 @@ public class VoucherService {
     public View view(String title, Issued issued, List<Section> sections, BigDecimal amount, String commitment, List<Signature> signatures) {
         // Seule une piece enregistree (acc_voucher) se verifie · un brouillon ou un tableau d'emprunt
         // porte un pseudo-numero que /verify/voucher ne connait pas : son QR menait a une erreur 404.
-        String verifyUrl = isRegistered(issued) ? verifyBaseUrl().replaceAll("/+$", "") + "/verify/voucher/" + issued.number() : null;
+        // Le QR porte la cle de verification (05/12/2026) : sans elle, /verify/voucher ne dit rien.
+        String verifyUrl = isRegistered(issued) ? verifyBaseUrl().replaceAll("/+$", "") + "/verify/voucher/" + issued.number()
+                + (verificationKey == null ? "" : "?k=" + verificationKey.of("voucher", issued.number())) : null;
         return new View(title, issued.number(), issuerName(), issuerDetails(), issued.printCount() > 0,
                 STAMP.format(Instant.now()), issued.cancelledBy(), sections,
                 amount == null ? null : money(amount) + " XAF",
@@ -314,6 +316,13 @@ public class VoucherService {
                     issued.issuedAt(), 0, issued.lastPrintedAt(), issued.cancelledBy());
         }
         return new Issued("APERÇU", type, sourceCode, amount, label, actor, Instant.now(), 0, null, null);
+    }
+
+    private com.sni.bokaticowork.features.verify.PublicVerificationKey verificationKey;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setVerificationKey(com.sni.bokaticowork.features.verify.PublicVerificationKey verificationKey) {
+        this.verificationKey = verificationKey;
     }
 
     /** Vrai si le numero figure au registre des pieces, donc si /verify/voucher le connait. */

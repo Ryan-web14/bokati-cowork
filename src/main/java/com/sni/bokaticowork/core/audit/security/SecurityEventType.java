@@ -25,5 +25,9 @@ public enum SecurityEventType {
     /** Refus d'acces (403) a une route. */
     ACCESS_DENIED,
     /** Trop de requetes (429). */
-    RATE_LIMITED
+    RATE_LIMITED,
+    /** Code, reinitialisation ou deverrouillage demande pour une adresse sans compte (05/12/2026). */
+    UNKNOWN_ACCOUNT_REQUEST,
+    /** Courriel de code ou de reinitialisation non envoye : demande trop proche de la precedente. */
+    ACCOUNT_MAIL_THROTTLED
 }

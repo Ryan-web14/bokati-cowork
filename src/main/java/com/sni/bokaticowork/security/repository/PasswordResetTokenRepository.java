@@ -21,4 +21,7 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
     void invalidateAllTokensForUser(Long userId);
 
     void deleteByPasswordToken(String token);
+
+    /** Dernier lien de reinitialisation emis pour un compte (delai de garde, 05/12/2026). */
+    java.util.Optional<com.sni.bokaticowork.security.model.PasswordResetToken> findFirstByUser_IdOrderByCreatedAtDesc(Long userId);
 }

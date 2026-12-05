@@ -21,6 +21,13 @@ public class VoucherController {
     private final FundVoucherService fundVouchers;
     private final VoucherService vouchers;
 
+    private com.sni.bokaticowork.features.verify.PublicVerificationKey verificationKey;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setVerificationKey(com.sni.bokaticowork.features.verify.PublicVerificationKey verificationKey) {
+        this.verificationKey = verificationKey;
+    }
+
     @GetMapping(ApiPath.V1 + "/fund-needs/{number}/pdf")
     public ResponseEntity<byte[]> need(@PathVariable String number) {
         return pdf(number, fundVouchers.need(number));
@@ -46,9 +53,16 @@ public class VoucherController {
     }
 
     @GetMapping("/verify/voucher/{number}")
-    public ResponseEntity<Verification> verify(@PathVariable String number) {
+    public ResponseEntity<Verification> verify(@PathVariable String number,
+                                               @org.springframework.web.bind.annotation.RequestParam(name = "k", required = false) String key) {
+        // Cle du QR code exigee (05/12/2026) : sans elle, la meme reponse 404 qu'une piece inconnue.
+        // Avant, montant, date, impressions et nom de la personne qui avait annule la piece etaient
+        // lisibles par n'importe qui, sur des numeros qui se suivent.
+        if (verificationKey == null || !verificationKey.matches("voucher", number, key)) {
+            throw new ResourceNotFoundException("Pièce non vérifiable : scannez le QR code de la pièce");
+        }
         VoucherService.Issued issued = vouchers.find(number.trim())
-                .orElseThrow(() -> new ResourceNotFoundException("Piece inconnue : " + number));
+                .orElseThrow(() -> new ResourceNotFoundException("Pièce non vérifiable : scannez le QR code de la pièce"));
         return ResponseEntity.ok(new Verification(issued.number(), issued.type(), issued.amount(), issued.issuedAt(), issued.printCount(),
                 issued.cancelledBy() == null ? "VALIDE" : "ANNULEE PAR " + issued.cancelledBy()));
     }

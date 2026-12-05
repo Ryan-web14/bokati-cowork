@@ -22,6 +22,9 @@ public interface OneTimeTokenRepository extends JpaRepository<OneTimeToken, Long
 
     void deleteByToken(String token);
 
+    /** Dernier code emis pour un compte (delai de garde entre deux envois, 05/12/2026). */
+    java.util.Optional<OneTimeToken> findFirstByUsers_IdOrderByCreatedAtDesc(Long userId);
+
     /**
      * Les codes, les plus recents d'abord, filtres sur le titulaire et l'usage.
      *
