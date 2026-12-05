@@ -85,9 +85,9 @@ public class ThreatDetector implements SecurityEventListener {
     // ------------------------------------------------------------------ parametres
 
     public String mode() {
-        String value = settings == null ? "OBSERVE" : settings.text(PREFIX + "mode", "OBSERVE");
-        String mode = value == null ? "OBSERVE" : value.trim().toUpperCase(Locale.ROOT);
-        return List.of("OFF", "OBSERVE", "BLOCK").contains(mode) ? mode : "OBSERVE";
+        String value = settings == null ? "BLOCK" : settings.text(PREFIX + "mode", "BLOCK");
+        String mode = value == null ? "BLOCK" : value.trim().toUpperCase(Locale.ROOT);
+        return List.of("OFF", "OBSERVE", "BLOCK").contains(mode) ? mode : "BLOCK";
     }
 
     public int threshold() {

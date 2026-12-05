@@ -44,6 +44,8 @@ public class AlertMetrics {
                 "SELECT count(*) FROM security_event WHERE event_type = 'IP_BLOCKED' AND details_json LIKE '%\"AUTO\"%' AND created_at > now() - interval '1 hour'"));
         put(measures, AlertRule.IP_SUSPECTS, () -> count(
                 "SELECT count(*) FROM security_event WHERE event_type = 'IP_BLOCK_PROPOSED' AND created_at > now() - interval '1 hour'"));
+        put(measures, AlertRule.CODE_REVEALED, () -> count(
+                "SELECT count(*) FROM security_event WHERE event_type = 'CODE_REVEALED' AND created_at > now() - interval '1 hour'"));
         put(measures, AlertRule.LOCKED_ACCOUNTS, () -> count(
                 "SELECT count(*) FROM security_event WHERE event_type = 'ACCOUNT_LOCKED' AND created_at > now() - interval '1 hour'"));
         put(measures, AlertRule.OUTBOX_DEAD, () -> count(

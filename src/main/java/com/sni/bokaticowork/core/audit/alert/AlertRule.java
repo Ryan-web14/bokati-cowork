@@ -34,7 +34,10 @@ public enum AlertRule {
             "%s adresse(s) IP bloquée(s) automatiquement dans l'heure (seuil %s)"),
     /** Lot S4a, mode observation : adresses qui auraient ete bloquees. */
     IP_SUSPECTS("ip-suspects", 1, "WARNING", "Adresse IP suspecte (attaque probable)",
-            "%s adresse(s) IP au-dessus du seuil de blocage dans l'heure, détection en observation (seuil %s)");
+            "%s adresse(s) IP au-dessus du seuil de blocage dans l'heure, détection en observation (seuil %s)"),
+    /** Code a usage unique affiche au support. */
+    CODE_REVEALED("code-revealed", 1, "WARNING", "Code de connexion affiché au support",
+            "%s code(s) à usage unique affiché(s) dans l'heure (seuil %s)");
 
     private final String key;
     private final long defaultThreshold;

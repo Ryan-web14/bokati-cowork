@@ -24,8 +24,25 @@ public class OneTimeToken {
     @Column(name = "id")
     private Long id;
 
+    /**
+     * Empreinte du code (05/12/2026, lot S0-ter) : HMAC du code et du compte, jamais le code en clair.
+     * Le code n'existe en clair que dans le courriel envoye au titulaire.
+     */
     @Column(name = "token")
     private String token;
+
+    /**
+     * Code chiffre (AES-256-GCM), pour l'affichage controle au support : motif obligatoire, droit
+     * SECURITY:REVEAL_CODE, trace et alerte. Jamais renvoye par une liste.
+     */
+    @jakarta.persistence.Convert(converter = com.sni.bokaticowork.core.crypto.EncryptedTextConverter.class)
+    @Column(name = "code_encrypted", columnDefinition = "text")
+    private String codeEncrypted;
+
+    /** Essais faux sur ce code ; au-dela du maximum, le code est invalide. */
+    @Column(name = "attempts", nullable = false)
+    @lombok.Builder.Default
+    private int attempts = 0;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "one_time_token_user_fk"))

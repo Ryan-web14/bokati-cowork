@@ -99,8 +99,21 @@ public class VerifyController {
      */
     @PostMapping("/doc/{documentNumber}/compare")
     public String compareDocument(@PathVariable String documentNumber,
+                                  @RequestParam(name = "k", required = false) String signaturePrefix,
                                   @RequestParam("file") MultipartFile file,
                                   Model model, HttpServletResponse response) {
+        // Cle du QR exigee (05/12/2026) : sans elle, la comparaison confirmait qu'un numero existe.
+        try {
+            BillingDocumentResponse document = billingDocumentService.get(documentNumber);
+            if (!matches(document.fiscalSignature(), signaturePrefix)
+                    && !verificationKey.matches("doc", document.documentNumber(), signaturePrefix)) {
+                return unverifiable(model, documentNumber, "document");
+            }
+        } catch (ResourceNotFoundException ex) {
+            return unverifiable(model, documentNumber, "document");
+        } catch (RuntimeException ex) {
+            return unavailable(model, response, documentNumber, "document", ex);
+        }
         BillingDocumentPdfService.PdfComparison comparison;
         try {
             comparison = billingDocumentPdfService.compare(documentNumber, file.getBytes());

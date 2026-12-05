@@ -81,8 +81,9 @@ class ThreatDetectorTest {
     }
 
     @Test
-    @DisplayName("Mode OBSERVE (defaut) : rien n'est bloque, un blocage propose est trace")
+    @DisplayName("Mode OBSERVE : rien n'est bloque, un blocage propose est trace (BLOCK par defaut depuis le 05/12)")
     void observeModeOnlyProposes() {
+        values.put("app.security.ip-block.mode", "OBSERVE");
         ThreatDetector detector = detector();
 
         replayAttack(detector);

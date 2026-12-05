@@ -68,6 +68,14 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
     /** Reponse unique des routes qui envoient un code (05/12/2026) : rien ne dit si le compte existe. */
     static final String NEUTRAL_CODE_MESSAGE = "Si un compte existe pour cette adresse, un code vient d'y être envoyé.";
 
+    private boolean staffAccount(String email) {
+        try {
+            return staffCodeLoginRefused(userDetailService.loadUserByUsername(email).getAuthorities());
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
     /** Compte de l'adresse, ou nul (sans lever d'erreur : une adresse inconnue ne se revele pas). */
     private Users accountOrNull(String email) {
         if (email == null || !userService.userExists(email)) {
@@ -90,6 +98,11 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
         if (user == null) {
             event(com.sni.bokaticowork.core.audit.security.SecurityEventType.UNKNOWN_ACCOUNT_REQUEST, null, email, "purpose", purpose);
             token = mailGuard.decoyVerificationToken(email);
+        } else if ("LOGIN_CODE".equals(purpose) && staffAccount(email)) {
+            // Compte de l'equipe : pas de code de connexion (reponse identique, rien ne se revele).
+            event(com.sni.bokaticowork.core.audit.security.SecurityEventType.LOGIN_FAILURE, user, email,
+                    "method", "ONE_TIME_CODE", "reason", "STAFF_CODE_LOGIN_DISABLED");
+            token = mailGuard.verificationToken(user);
         } else if (mailGuard.codeRecentlySent(user)) {
             event(com.sni.bokaticowork.core.audit.security.SecurityEventType.ACCOUNT_MAIL_THROTTLED, user, email, "purpose", purpose);
             token = mailGuard.verificationToken(user);
@@ -303,6 +316,11 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
             event(com.sni.bokaticowork.core.audit.security.SecurityEventType.LOGIN_REFUSED_LOCKED, principal.getUser(), email, "method", "ONE_TIME_CODE");
             throw locked;
         }
+        if (staffCodeLoginRefused(principal.getAuthorities())) {
+            event(com.sni.bokaticowork.core.audit.security.SecurityEventType.LOGIN_FAILURE, principal.getUser(), email,
+                    "method", "ONE_TIME_CODE", "reason", "STAFF_CODE_LOGIN_DISABLED");
+            throw new BadCredentialException("La connexion par code n'est pas ouverte aux comptes de l'équipe : connectez-vous avec votre mot de passe.");
+        }
 
         userProvisioningService.completePortalVerification(email, "OTT_VERIFICATION");
         principal = (UserPrincipal) userDetailService.loadUserByUsername(email);
@@ -489,10 +507,31 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
         return createSessionAndResponse(request, principal, "ONE_TIME_CODE");
     }
 
+    private com.sni.bokaticowork.security.authentication.service.support.NewLoginNotifier newLoginNotifier;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setNewLoginNotifier(com.sni.bokaticowork.security.authentication.service.support.NewLoginNotifier newLoginNotifier) {
+        this.newLoginNotifier = newLoginNotifier;
+    }
+
+    /**
+     * Connexion par code pour un compte de l'equipe (05/12/2026) : fermee par defaut, parametre
+     * {@code app.security.staff.code-login-enabled}. Un code recu par courriel ne suffit pas a ouvrir
+     * le back-office : la boite mail d'un membre de l'equipe ne doit pas valoir sa session.
+     */
+    private boolean staffCodeLoginRefused(java.util.Collection<? extends org.springframework.security.core.GrantedAuthority> authorities) {
+        boolean enabled = platformSettings != null && platformSettings.bool("app.security.staff.code-login-enabled", false);
+        return !enabled && com.sni.bokaticowork.security.authorization.SecurityRoles.hasAdminRealmRole(authorities);
+    }
+
     private LoginResponse createSessionAndResponse(HttpServletRequest request, UserPrincipal principal, String method) {
         UserSessionToken tokens = sessionService.createSession(request, principal);
         userService.recordLoginSuccess(principal.getUser().getEmail());
         event(com.sni.bokaticowork.core.audit.security.SecurityEventType.LOGIN_SUCCESS, principal.getUser(), principal.getUsername(), "method", method);
+        if (newLoginNotifier != null) {
+            newLoginNotifier.afterLogin(principal.getUser(), com.sni.bokaticowork.core.observability.RequestContext.clientIp(request),
+                    request == null ? null : request.getHeader("User-Agent"), method);
+        }
 
         String setupUrl = null;
         if (superAdminInvitations != null) {

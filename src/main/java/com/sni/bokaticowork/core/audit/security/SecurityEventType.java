@@ -39,5 +39,7 @@ public enum SecurityEventType {
     /** Lot S4a : requete de balayage ou d'injection (detail {@code kind} : SCAN ou INJECTION). */
     SUSPICIOUS_REQUEST,
     /** Lot S4a : piece publique demandee sans cle valable (/verify), signe d'enumeration. */
-    PUBLIC_REFERENCE_PROBE
+    PUBLIC_REFERENCE_PROBE,
+    /** Code a usage unique affiche au support (detail {@code account}, {@code reason}). */
+    CODE_REVEALED
 }

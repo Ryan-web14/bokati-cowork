@@ -18,6 +18,8 @@ Le module ne contient aucun worker planifié.
 
 Sommaire : [Notions](#notions) · [Statuts](#statuts-et-cycle-de-vie) · [Parcours publics](#parcours) · [Gestion des comptes](#gérer-les-comptes-back-office) · [Rôles et droits](#gérer-les-rôles-et-les-droits-back-office) · [Règles et erreurs](#règles-et-erreurs-à-refléter-dans-lécran) · [À prévoir](#à-prévoir-côté-frontend) · [Effets automatiques](#effets-automatiques) · [Écarts](#écarts-relevés)
 
+**Protection des comptes et blocage des adresses IP** (05/12/2026) : routes publiques neutres, codes à usage unique, connexion de l'équipe, courriel « nouvelle connexion », adresse bloquée (`ACCESS_BLOCKED`), écrans de sécurité, rien en clair : [protection-des-comptes.md](protection-des-comptes.md).
+
 Fiche collaborateur (fonction, signature du visa, supérieur direct N+1) : [fiche-collaborateur.md](fiche-collaborateur.md).
 
 Événements de sécurité (connexions, verrouillages, refus d'accès...) et sessions des utilisateurs, avec leur fermeture : [evenements-et-sessions.md](evenements-et-sessions.md).
@@ -32,7 +34,7 @@ Fiche collaborateur (fonction, signature du visa, supérieur direct N+1) : [fich
 | Attribution d'un rôle à un compte (`role_user`) | Le couple `userId` et `roleId`. | Un compte peut porter plusieurs rôles. |
 | Session (`user_session`, module `socle`) | Un identifiant UUID inscrit dans les jetons. Il n'est pas exposé par ce module. | Elle naît à chaque connexion. Elle meurt à la déconnexion, au changement de mot de passe, à la désactivation du compte, ou quand un vol de jeton est détecté. |
 | Jeton d'accès, jeton de rafraîchissement, jeton de vérification | Des JWT opaques pour le frontend. | Seul le jeton d'accès authentifie un appel (`JWTFilter.java:114`). Le jeton de vérification (`verificationToken`) accompagne un code à usage unique. |
-| Code à usage unique (OTT, table `one_time_token`) | Six chiffres envoyés par courriel. | Il sert à la connexion sans mot de passe, à la vérification d'adresse et au déverrouillage. Il vit 15 minutes (`APP_OTT_EXPIRATION_MS`). Un nouveau code annule les précédents du même compte. |
+| Code à usage unique (OTT, table `one_time_token`) | Six chiffres envoyés par courriel. Le serveur n'en garde que l'empreinte (05/12/2026). | Il sert à la connexion sans mot de passe (pas pour l'équipe), à la vérification d'adresse et au déverrouillage. Il vit 15 minutes (`APP_OTT_EXPIRATION_MS`). Un nouveau code annule les précédents du même compte, et cinq essais faux l'invalident ([détail](protection-des-comptes.md#2-codes-à-usage-unique)). |
 | Jeton de réinitialisation (table `password_reset_token`) | Un UUID, présent seulement dans le lien du courriel. Le serveur n'en garde que l'empreinte. | Il vit 15 minutes (`APP_PASSWORD_RESET_EXPIRATION_MS`), ne sert qu'une fois, et une nouvelle demande annule les précédents. |
 
 ### Ce que contient la liste `roles` (ou `authorities`)

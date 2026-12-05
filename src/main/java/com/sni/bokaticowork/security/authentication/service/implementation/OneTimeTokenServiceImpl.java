@@ -27,6 +27,15 @@ public class OneTimeTokenServiceImpl implements OneTimeTokenService {
     private final OneTimeTokenRepository ottRepo;
     private final OttMailService mailService;
     private final JWTService jwtService;
+    private final com.sni.bokaticowork.security.service.tokenService.interfaces.TokenHashService tokenHash;
+
+    /** Essais faux sur un meme code avant son invalidation (05/12/2026). */
+    static final int MAX_ATTEMPTS = 5;
+
+    /** Empreinte d'un code : liee au compte, pour qu'un meme code a deux comptes ne se confonde pas. */
+    private String fingerprint(String code, Long userId) {
+        return tokenHash.hash("ott:" + userId + ":" + (code == null ? "" : code.trim()));
+    }
 
     @Value("${app.security.one-time-token.expiration-ms:900000}")
     private Long expiration;
@@ -55,7 +64,9 @@ public class OneTimeTokenServiceImpl implements OneTimeTokenService {
                 .users(user)
                 .isUsed(false)
                 .createdAt(Instant.now())
-                .token(token)
+                // Seule l'empreinte est gardee : ni la base ni le back-office ne lisent le code.
+                .token(fingerprint(token, user.getId()))
+                .codeEncrypted(token)
                 .expiration(expiration)
                 .expiredAt(Instant.now().plusMillis(expiration))
                 .build();
@@ -70,26 +81,30 @@ public class OneTimeTokenServiceImpl implements OneTimeTokenService {
     public Map<Boolean, String> validateOneTimeToken(String token, String verificationToken) {
 
 
-        if(!ottRepo.isValidToken(token)){
-            log.error("Token is not valid");
-            return Map.of(false,"");
-        }
-
-        OneTimeToken ott = ottRepo.findByToken(token);
+        // 05/12/2026 : le code se verifie contre le dernier code du compte designe par le jeton de
+        // verification, et non plus par une recherche globale du code (deux comptes pouvaient avoir
+        // le meme). Cinq essais faux invalident le code.
         String email = jwtService.extractEmail(verificationToken);
-
-        if(email == null) {
-            log.error("Error while extracting email from verification token");
+        if (email == null || email.isBlank()) {
             return Map.of(false, "");
         }
-
-        if(!ott.getUsers().getEmail() .equalsIgnoreCase(email)){
-            log.warn("Security Alert: Token ownership mismatch. User '{}' attempted to use token belonging to another user.",email);
+        java.util.Optional<OneTimeToken> found = ottRepo.findFirstByUsers_EmailIgnoreCaseAndIsUsedFalseOrderByCreatedAtDesc(email);
+        if (found.isEmpty()) {
             return Map.of(false, "");
         }
-
-        if(ott.isUsed() || ott.getExpiredAt().isBefore(Instant.now())){
-            log.error("Token validation failed: Invalid, expired, or already used.");
+        OneTimeToken ott = found.get();
+        if (ott.getExpiredAt() == null || ott.getExpiredAt().isBefore(Instant.now()) || ott.getAttempts() >= MAX_ATTEMPTS) {
+            ott.setUsed(true);
+            ottRepo.save(ott);
+            return Map.of(false, "");
+        }
+        if (token == null || !tokenHash.matches("ott:" + ott.getUsers().getId() + ":" + token.trim(), ott.getToken())) {
+            ott.setAttempts(ott.getAttempts() + 1);
+            if (ott.getAttempts() >= MAX_ATTEMPTS) {
+                ott.setUsed(true);
+                log.warn("Code a usage unique invalide apres {} essais faux pour {}", MAX_ATTEMPTS, email);
+            }
+            ottRepo.save(ott);
             return Map.of(false, "");
         }
 

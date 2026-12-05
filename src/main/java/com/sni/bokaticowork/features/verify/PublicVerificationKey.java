@@ -25,8 +25,20 @@ public class PublicVerificationKey {
 
     private final byte[] secret;
 
-    public PublicVerificationKey(@Value("${app.security.token-hash.secret:}") String secret) {
-        this.secret = (secret == null || secret.isBlank() ? "verification-publique" : secret).getBytes(StandardCharsets.UTF_8);
+    @org.springframework.beans.factory.annotation.Autowired
+    public PublicVerificationKey(@Value("${app.security.token-hash.secret:}") String secret,
+                                 @Value("${app.security.jwt.secret:}") String jwtSecret) {
+        // Jamais de constante publique : sans secret de hachage, le secret des jetons sert de cle.
+        String key = secret != null && !secret.isBlank() ? secret : jwtSecret;
+        if (key == null || key.isBlank()) {
+            throw new IllegalStateException("app.security.token-hash.secret (TOKEN_HASH_SECRET) doit etre renseigne");
+        }
+        this.secret = ("verification:" + key).getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** Pour les tests. */
+    public PublicVerificationKey(String secret) {
+        this(secret, null);
     }
 
     /** Cle d'une piece : {@code kind} vaut par exemple « receipt » ou « voucher ». */

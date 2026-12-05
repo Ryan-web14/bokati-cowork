@@ -64,23 +64,26 @@ public class EmailConsumer {
         rateLimiter.acquirePermission();
 
         deliveryTracker.markSending(message.emailNumber());
+        // Le texte voyage chiffre dans la file (05/12/2026) ; il n'est dechiffre qu'ici, pour l'envoi.
+        com.sni.bokaticowork.core.crypto.SensitiveDataCipher cipher = com.sni.bokaticowork.core.crypto.SensitiveDataCipher.current();
+        String html = cipher == null ? message.htmlContent() : cipher.decrypt(message.htmlContent());
         try {
             boolean sent;
             if (message.attachmentBytes() != null && message.attachmentBytes().length > 0) {
                 sent = emailSender.sendHtmlEmailWithPdfAttachmentBlocking(
-                        message.from(), message.to(), message.subject(), message.htmlContent(),
+                        message.from(), message.to(), message.subject(), html,
                         message.attachmentName(), message.attachmentBytes());
             } else if (message.inlineImageBytes() != null && message.inlineImageBytes().length > 0) {
                 sent = emailSender.sendWithGraphInlineImageBlocking(
-                        message.from(), message.to(), message.subject(), message.htmlContent(),
+                        message.from(), message.to(), message.subject(), html,
                         message.inlineImageContentId(), message.inlineImageBytes());
             } else {
                 sent = emailSender.sendHtmlEmailBlocking(
-                        message.from(), message.to(), message.subject(), message.htmlContent());
+                        message.from(), message.to(), message.subject(), html);
             }
 
             if (sent) {
-                deliveryTracker.markSent(message.emailNumber());
+                deliveryTracker.markSent(message.emailNumber(), message.priority() == com.sni.bokaticowork.core.communication.mailService.enums.EmailPriority.CRITICAL);
                 log.info("Email {} sent to {} [priority={}]",
                         message.emailNumber(), message.to(), message.priority());
             } else {

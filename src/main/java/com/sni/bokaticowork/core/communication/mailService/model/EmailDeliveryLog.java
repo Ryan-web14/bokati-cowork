@@ -54,6 +54,8 @@ public class EmailDeliveryLog {
     @Column(name = "body_type", nullable = false, length = 20)
     private String bodyType;
 
+    /** Chiffre au repos (05/12/2026) ; efface apres l'envoi d'un courriel de code ou de lien. */
+    @jakarta.persistence.Convert(converter = com.sni.bokaticowork.core.crypto.EncryptedTextConverter.class)
     @Column(name = "body_content", columnDefinition = "text")
     private String bodyContent;
 

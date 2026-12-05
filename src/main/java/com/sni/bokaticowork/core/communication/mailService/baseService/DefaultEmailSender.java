@@ -232,7 +232,7 @@ public class DefaultEmailSender {
                                  String attachmentName, byte[] attachmentBytes,
                                  String inlineImageContentId, byte[] inlineImageBytes) {
         EmailRabbitMessage message = new EmailRabbitMessage(
-                emailNumber, to, from, subject, content, priority,
+                emailNumber, to, from, subject, encrypted(content), priority,
                 null, null, null, null, null,
                 attachmentName, attachmentBytes,
                 inlineImageContentId, inlineImageBytes,
@@ -250,9 +250,15 @@ public class DefaultEmailSender {
      *
      * @return {@code true} si le broker a pris le message cette fois
      */
+    /** Texte chiffre pour la file d'envoi (05/12/2026) : rien ne transite en clair par le broker. */
+    private static String encrypted(String content) {
+        com.sni.bokaticowork.core.crypto.SensitiveDataCipher cipher = com.sni.bokaticowork.core.crypto.SensitiveDataCipher.current();
+        return cipher == null ? content : cipher.encrypt(content);
+    }
+
     public boolean republish(EmailDeliveryLog log) {
         EmailRabbitMessage message = new EmailRabbitMessage(
-                log.getEmailNumber(), log.getRecipientEmail(), log.getFromEmail(), log.getSubject(), log.getBodyContent(),
+                log.getEmailNumber(), log.getRecipientEmail(), log.getFromEmail(), log.getSubject(), encrypted(log.getBodyContent()),
                 EmailPriority.NORMAL,
                 null, null, null, null, null,
                 null, null, null, null,

@@ -93,7 +93,20 @@ public class EmailDeliveryTracker {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void markSent(String emailNumber) {
+        markSent(emailNumber, false);
+    }
+
+    /**
+     * {@code wipeBody} : courriel portant un code, un lien de reinitialisation ou d'invitation
+     * (priorite CRITICAL). Une fois parti, son texte est efface : personne ne peut plus le relire,
+     * pas meme chiffre (05/12/2026).
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void markSent(String emailNumber, boolean wipeBody) {
         EmailDeliveryLog log = getEntity(emailNumber);
+        if (wipeBody) {
+            log.setBodyContent(null);
+        }
         log.setStatus(EmailDeliveryStatus.SENT);
         log.setSentAt(Instant.now());
         log.setLastError(null);
