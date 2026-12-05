@@ -562,6 +562,7 @@ public class   AuthenticationServiceImpl implements AuthenticationService {
                 .refreshToken(tokens.getRefreshToken())
                 .emailVerified(principal.getUser().emailVerified())
                 .space(space)
+                .passwordChangeRequired(Boolean.TRUE.equals(principal.getUser().getMustChangePassword()))
                 .roles(principal.getAuthorities().stream().map(Object::toString).sorted().toList())
                 .superAdminSetupUrl(setupUrl)
                 .redirectUrl(setupUrl)

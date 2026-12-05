@@ -75,6 +75,11 @@ public class Users {
     @Column(name = "locked_until")
     private java.time.Instant lockedUntil;
 
+    /** Mot de passe defini par un administrateur (05/12/2026) : a changer avant toute autre action. */
+    @Column(name = "must_change_password", nullable = false)
+    @Builder.Default
+    private Boolean mustChangePassword = false;
+
     /** Verrou en vigueur : pose, et sans fin ou pas encore echu. */
     public boolean lockActive() {
         return Boolean.TRUE.equals(isAccountLocked) && (lockedUntil == null || lockedUntil.isAfter(java.time.Instant.now()));

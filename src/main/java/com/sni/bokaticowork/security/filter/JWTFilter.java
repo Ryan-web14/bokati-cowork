@@ -70,9 +70,20 @@ public class JWTFilter extends OncePerRequestFilter {
                     return;
                 }
 
-                processToken(token);
+                CURRENT_PATH.set(request.getRequestURI());
+                try {
+                    processToken(token);
+                } finally {
+                    CURRENT_PATH.remove();
+                }
                 filterChain.doFilter(request, response);
 
+            } catch (PasswordChangeRequired e) {
+                SecurityContextHolder.clearContext();
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"errorCode\":\"PASSWORD_CHANGE_REQUIRED\",\"status\":403,"
+                        + "\"message\":\"Changez le mot de passe défini par l'administrateur avant de continuer.\"}");
             } catch (ExpiredJwtException e) {
                 handleJwtAuthenticationFailure(request, response, filterChain, "JWT token expired", "Expired JWT token");
             } catch (JwtException | JWTVerificationException e) {
@@ -131,6 +142,9 @@ public class JWTFilter extends OncePerRequestFilter {
             if (!principal.isEnabled()) {
                 throw new JwtException("Account disabled");
             }
+            if (Boolean.TRUE.equals(principal.getUser().getMustChangePassword()) && !passwordChangeAllowed()) {
+                throw new PasswordChangeRequired();
+            }
             setAuthenticatedPrincipal(principal, jwtService.extractSpace(token));
         }
     }
@@ -144,6 +158,24 @@ public class JWTFilter extends OncePerRequestFilter {
                 null,
                 authorities);
         SecurityContextHolder.getContext().setAuthentication(authentification);
+    }
+
+    /** Mot de passe a changer (05/12/2026) : seules ces routes restent ouvertes. */
+    private static final java.util.Set<String> PASSWORD_CHANGE_PATHS = java.util.Set.of(
+            "/sni/api/v1/auth/password/change", "/sni/api/v1/auth/me", "/sni/api/v1/auth/logout");
+
+    private static final ThreadLocal<String> CURRENT_PATH = new ThreadLocal<>();
+
+    private static boolean passwordChangeAllowed() {
+        String path = CURRENT_PATH.get();
+        return path != null && PASSWORD_CHANGE_PATHS.contains(path);
+    }
+
+    /** Refus : le mot de passe defini par un administrateur doit d'abord etre change. */
+    static final class PasswordChangeRequired extends RuntimeException {
+        PasswordChangeRequired() {
+            super("Password change required");
+        }
     }
 
     public String extractToken(HttpServletRequest request) {

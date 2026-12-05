@@ -109,7 +109,7 @@ public class SecurityConfig {
                         // et retombaient donc sur le repli ADMIN:ACCESS : un compte prive de cette
                         // permission ne pouvait meme plus consulter ses propres droits, ce qui rend
                         // un incident d'habilitation indiagnosticable par l'utilisateur lui-meme.
-                        auth.requestMatchers(ApiPath.V1 + "/auth/me", ApiPath.V1 + "/auth/logout").authenticated();
+                        auth.requestMatchers(ApiPath.V1 + "/auth/me", ApiPath.V1 + "/auth/logout", ApiPath.V1 + "/auth/password/change").authenticated();
                         auth.requestMatchers(ApiPath.V1 + "/**").access(adminApiAuthorizationManager);
                         auth.anyRequest().authenticated();
                 })

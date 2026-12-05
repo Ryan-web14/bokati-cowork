@@ -26,4 +26,10 @@ public class LoginResponse {
     String redirectUrl;
     /** Espace de la session (05/12/2026) : STAFF (back-office) ou CLIENT (portail). */
     String space;
+    /**
+     * Mot de passe defini par un administrateur (05/12/2026) : le changer par
+     * POST /auth/password/change avant toute autre action (les autres routes repondent 403
+     * PASSWORD_CHANGE_REQUIRED).
+     */
+    Boolean passwordChangeRequired;
 }
