@@ -130,7 +130,7 @@
    "domain": "SECURITY",
    "label": "Sécurité",
    "adminEditable": false,
-   "count": 51
+   "count": 53
   },
   {
    "domain": "AUDIT",
@@ -2465,6 +2465,14 @@
    "label": "Durée d'un lien de mot de passe oublié (ms)"
   },
   {
+   "key": "app.security.password.staff-min-length",
+   "domain": "SECURITY",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "10",
+   "label": "Sécurité : longueur minimale du mot de passe d'un compte de l'équipe (8 au minimum), en plus de la règle commune"
+  },
+  {
    "key": "app.security.rate-limit.admin.max-requests",
    "domain": "SECURITY",
    "type": "INTEGER",
@@ -2671,6 +2679,14 @@
    "effect": "LIVE",
    "default": "false",
    "label": "Sécurité : connexion par code reçu par courriel pour les comptes de l'équipe (fermée par défaut : mot de passe obligatoire)"
+  },
+  {
+   "key": "app.security.staff.require-staff-token",
+   "domain": "SECURITY",
+   "type": "BOOLEAN",
+   "effect": "LIVE",
+   "default": "true",
+   "label": "Sécurité : l'API d'administration n'accepte qu'un jeton obtenu par la connexion au back-office (/auth/admin/login ou space=BACK_OFFICE), jamais un jeton du portail client"
   },
   {
    "key": "app.security.token-hash.secret",

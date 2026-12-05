@@ -2,9 +2,18 @@
 
 > Fichier généré par `tools/frontend-doc` depuis le code. Ne pas le modifier à la main : relancer la génération.
 
-Module [securite](../README.md) · 12 route(s).
+Module [securite](../README.md) · 13 route(s).
 
 ## Routes
+
+<a id="r-post-sni-api-v1-auth-admin-login"></a>
+### POST /sni/api/v1/auth/admin/login
+
+- Accès : public, sans jeton
+- Corps JSON (obligatoire) : `LoginRequest`
+- Réponse : `LoginResponse`
+- Modèles : [LoginResponse](#m-LoginResponse), [LoginRequest](#m-LoginRequest)
+- Code : `src/main/java/com/sni/bokaticowork/security/authentication/controller/AuthenticationController.java`, méthode `adminLogin`
 
 <a id="r-post-sni-api-v1-auth-email-verify-resend"></a>
 ### POST /sni/api/v1/auth/email/verify/resend
@@ -119,6 +128,29 @@ Module [securite](../README.md) · 12 route(s).
 
 Les champs JSON de chaque type cité plus haut, et des types qu'ils contiennent.
 
+<a id="m-LoginResponse"></a>
+#### LoginResponse
+
+| Champ | Type | Requis | Contraintes |
+| --- | --- | --- | --- |
+| `accessToken` | texte |  |  |
+| `refreshToken` | texte |  |  |
+| `emailVerified` | booléen |  |  |
+| `roles` | texte[] |  |  |
+| `superAdminSetupUrl` | texte |  |  |
+| `redirectUrl` | texte |  |  |
+| `space` | texte |  |  |
+| `passwordChangeRequired` | booléen |  |  |
+
+<a id="m-LoginRequest"></a>
+#### LoginRequest
+
+| Champ | Type | Requis | Contraintes |
+| --- | --- | --- | --- |
+| `email` | string (email) | oui | longueur min `1` |
+| `password` | texte | oui | longueur min `1` |
+| `space` | texte |  |  |
+
 <a id="m-OttResponse"></a>
 #### OttResponse
 
@@ -133,27 +165,6 @@ Les champs JSON de chaque type cité plus haut, et des types qu'ils contiennent.
 | Champ | Type | Requis | Contraintes |
 | --- | --- | --- | --- |
 | `email` | string (email) | oui | longueur min `1` |
-
-<a id="m-LoginResponse"></a>
-#### LoginResponse
-
-| Champ | Type | Requis | Contraintes |
-| --- | --- | --- | --- |
-| `accessToken` | texte |  |  |
-| `refreshToken` | texte |  |  |
-| `emailVerified` | booléen |  |  |
-| `roles` | texte[] |  |  |
-| `superAdminSetupUrl` | texte |  |  |
-| `redirectUrl` | texte |  |  |
-
-<a id="m-LoginRequest"></a>
-#### LoginRequest
-
-| Champ | Type | Requis | Contraintes |
-| --- | --- | --- | --- |
-| `email` | string (email) | oui | longueur min `1` |
-| `password` | texte | oui | longueur min `1` |
-| `space` | texte |  |  |
 
 <a id="m-CurrentUserResponse"></a>
 #### CurrentUserResponse

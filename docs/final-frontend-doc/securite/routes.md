@@ -2,7 +2,7 @@
 
 > Fichier généré par `tools/frontend-doc` depuis le code. Ne pas le modifier à la main : relancer la génération.
 
-73 routes. Le fonctionnement et les parcours sont dans [README.md](README.md).
+84 routes. Le fonctionnement et les parcours sont dans [README.md](README.md).
 
 | Verbe | Chemin | Accès | Détail |
 | --- | --- | --- | --- |
@@ -20,6 +20,7 @@
 | PATCH | `/sni/api/v1/admin/users/{userCode}/password/reset` | SYSTEM:USERS | [AdminUserController](routes/AdminUserController.md#r-patch-sni-api-v1-admin-users-usercode-password-reset) |
 | POST | `/sni/api/v1/admin/users/{userCode}/reset-password` | SYSTEM:USERS | [AdminUserController](routes/AdminUserController.md#r-post-sni-api-v1-admin-users-usercode-reset-password) |
 | PATCH | `/sni/api/v1/admin/users/{userCode}/unlock` | SYSTEM:USERS | [AdminUserController](routes/AdminUserController.md#r-patch-sni-api-v1-admin-users-usercode-unlock) |
+| POST | `/sni/api/v1/auth/admin/login` | public | [AuthenticationController](routes/AuthenticationController.md#r-post-sni-api-v1-auth-admin-login) |
 | POST | `/sni/api/v1/auth/email/verify/resend` | public | [AuthenticationController](routes/AuthenticationController.md#r-post-sni-api-v1-auth-email-verify-resend) |
 | POST | `/sni/api/v1/auth/login` | public | [AuthenticationController](routes/AuthenticationController.md#r-post-sni-api-v1-auth-login) |
 | POST | `/sni/api/v1/auth/logout` | connecté | [AuthenticationController](routes/AuthenticationController.md#r-post-sni-api-v1-auth-logout) |
@@ -45,6 +46,7 @@
 | POST | `/sni/api/v1/admin/one-time-tokens/{reference}/reveal` | SYSTEM:SETTINGS | [OneTimeTokenAdminController](routes/OneTimeTokenAdminController.md#r-post-sni-api-v1-admin-one-time-tokens-reference-reveal) |
 | GET | `/sni/api/v1/admin/security/one-time-tokens` | SECURITY:READ | [OneTimeTokenAdminController](routes/OneTimeTokenAdminController.md#r-get-sni-api-v1-admin-security-one-time-tokens) |
 | POST | `/sni/api/v1/admin/security/one-time-tokens/{reference}/reveal` | SECURITY:MANAGE | [OneTimeTokenAdminController](routes/OneTimeTokenAdminController.md#r-post-sni-api-v1-admin-security-one-time-tokens-reference-reveal) |
+| POST | `/sni/api/v1/auth/password/change` | ADMIN:ACCESS | [PasswordChangeController](routes/PasswordChangeController.md#r-post-sni-api-v1-auth-password-change) |
 | GET | `/sni/api/v1/auth/password-reset/form` | public | [PasswordResetFormController](routes/PasswordResetFormController.md#r-get-sni-api-v1-auth-password-reset-form) |
 | POST | `/sni/api/v1/auth/password-reset/form` | public | [PasswordResetFormController](routes/PasswordResetFormController.md#r-post-sni-api-v1-auth-password-reset-form) |
 | GET | `/sni/api/v1/admin/permissions` | SYSTEM:PERMISSIONS | [PermissionAdminController](routes/PermissionAdminController.md#r-get-sni-api-v1-admin-permissions) |
@@ -70,6 +72,15 @@
 | GET | `/sni/api/v1/admin/users/{userId}/roles` | SYSTEM:USERS | [RoleAssignmentAdminController](routes/RoleAssignmentAdminController.md#r-get-sni-api-v1-admin-users-userid-roles) |
 | POST | `/sni/api/v1/admin/users/{userId}/roles` | SYSTEM:USERS | [RoleAssignmentAdminController](routes/RoleAssignmentAdminController.md#r-post-sni-api-v1-admin-users-userid-roles) |
 | DELETE | `/sni/api/v1/admin/users/{userId}/roles/{roleId}` | SYSTEM:USERS | [RoleAssignmentAdminController](routes/RoleAssignmentAdminController.md#r-delete-sni-api-v1-admin-users-userid-roles-roleid) |
+| GET | `/sni/api/v1/admin/security/overview` | SECURITY:READ | [SecurityCenterController](routes/SecurityCenterController.md#r-get-sni-api-v1-admin-security-overview) |
+| GET | `/sni/api/v1/admin/security/sessions` | SECURITY:READ | [SecurityCenterController](routes/SecurityCenterController.md#r-get-sni-api-v1-admin-security-sessions) |
+| POST | `/sni/api/v1/admin/security/sessions/revoke-all` | SECURITY:MANAGE | [SecurityCenterController](routes/SecurityCenterController.md#r-post-sni-api-v1-admin-security-sessions-revoke-all) |
+| DELETE | `/sni/api/v1/admin/security/sessions/{sessionId}` | SECURITY:MANAGE | [SecurityCenterController](routes/SecurityCenterController.md#r-delete-sni-api-v1-admin-security-sessions-sessionid) |
+| POST | `/sni/api/v1/admin/security/users/{userCode}/lock` | SECURITY:MANAGE | [SecurityCenterController](routes/SecurityCenterController.md#r-post-sni-api-v1-admin-security-users-usercode-lock) |
+| POST | `/sni/api/v1/admin/security/users/{userCode}/password` | SECURITY:MANAGE | [SecurityCenterController](routes/SecurityCenterController.md#r-post-sni-api-v1-admin-security-users-usercode-password) |
+| GET | `/sni/api/v1/admin/security/users/{userCode}/sessions` | SECURITY:READ | [SecurityCenterController](routes/SecurityCenterController.md#r-get-sni-api-v1-admin-security-users-usercode-sessions) |
+| POST | `/sni/api/v1/admin/security/users/{userCode}/sessions/revoke` | SECURITY:MANAGE | [SecurityCenterController](routes/SecurityCenterController.md#r-post-sni-api-v1-admin-security-users-usercode-sessions-revoke) |
+| POST | `/sni/api/v1/admin/security/users/{userCode}/unlock` | SECURITY:MANAGE | [SecurityCenterController](routes/SecurityCenterController.md#r-post-sni-api-v1-admin-security-users-usercode-unlock) |
 | GET | `/sni/api/v1/admin/users/{userCode}/staff-profile` | SYSTEM:USERS | [StaffProfileController](routes/StaffProfileController.md#r-get-sni-api-v1-admin-users-usercode-staff-profile) |
 | PUT | `/sni/api/v1/admin/users/{userCode}/staff-profile` | SYSTEM:USERS | [StaffProfileController](routes/StaffProfileController.md#r-put-sni-api-v1-admin-users-usercode-staff-profile) |
 | GET | `/sni/api/v1/staff/me/profile` | ADMIN:ACCESS | [StaffProfileController](routes/StaffProfileController.md#r-get-sni-api-v1-staff-me-profile) |

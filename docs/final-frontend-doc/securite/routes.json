@@ -42,6 +42,12 @@
      "type": "Boolean"
     },
     {
+     "in": "query",
+     "name": "kind",
+     "required": false,
+     "type": "String"
+    },
+    {
      "in": "pageable",
      "name": "page, size, sort",
      "type": "Pageable"
@@ -418,6 +424,26 @@
     }
    ],
    "response": "ResponseEntity<com.sni.bokaticowork.security.admin.user.dto.response.AdminUserResponse>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/auth/admin/login",
+   "package": "security.authentication.controller",
+   "controller": "AuthenticationController",
+   "source": "src/main/java/com/sni/bokaticowork/security/authentication/controller/AuthenticationController.java",
+   "handler": "adminLogin",
+   "declaredIn": "AuthenticationController",
+   "access": {
+    "kind": "public"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.authentication.dto.request.LoginRequest",
+    "required": true
+   },
+   "params": [],
+   "response": "ResponseEntity<com.sni.bokaticowork.security.authentication.dto.response.LoginResponse>"
   },
   {
    "methods": [
@@ -1005,6 +1031,27 @@
     }
    ],
    "response": "ResponseEntity<com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.RevealedCode>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/auth/password/change",
+   "package": "security.center",
+   "controller": "PasswordChangeController",
+   "source": "src/main/java/com/sni/bokaticowork/security/center/PasswordChangeController.java",
+   "handler": "change",
+   "declaredIn": "PasswordChangeController",
+   "access": {
+    "kind": "admin",
+    "permission": "ADMIN:ACCESS"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.center.PasswordChangeController.ChangeRequest",
+    "required": true
+   },
+   "params": [],
+   "response": "ResponseEntity<Map<String, Object>>"
   },
   {
    "methods": [
@@ -1737,6 +1784,261 @@
    "methods": [
     "GET"
    ],
+   "path": "/sni/api/v1/admin/security/overview",
+   "package": "security.center",
+   "controller": "SecurityCenterController",
+   "source": "src/main/java/com/sni/bokaticowork/security/center/SecurityCenterController.java",
+   "handler": "overview",
+   "declaredIn": "SecurityCenterController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:READ"
+   },
+   "params": [],
+   "response": "ResponseEntity<Map<String, Object>>"
+  },
+  {
+   "methods": [
+    "GET"
+   ],
+   "path": "/sni/api/v1/admin/security/sessions",
+   "package": "security.center",
+   "controller": "SecurityCenterController",
+   "source": "src/main/java/com/sni/bokaticowork/security/center/SecurityCenterController.java",
+   "handler": "sessions",
+   "declaredIn": "SecurityCenterController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:READ"
+   },
+   "params": [
+    {
+     "in": "query",
+     "name": "space",
+     "required": false,
+     "type": "String"
+    },
+    {
+     "in": "query",
+     "name": "search",
+     "required": false,
+     "type": "String"
+    },
+    {
+     "in": "query",
+     "name": "page",
+     "required": false,
+     "default": "0",
+     "type": "int"
+    },
+    {
+     "in": "query",
+     "name": "size",
+     "required": false,
+     "default": "50",
+     "type": "int"
+    }
+   ],
+   "response": "ResponseEntity<List<com.sni.bokaticowork.security.center.SecurityCenterService.OpenSession>>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/admin/security/sessions/revoke-all",
+   "package": "security.center",
+   "controller": "SecurityCenterController",
+   "source": "src/main/java/com/sni/bokaticowork/security/center/SecurityCenterController.java",
+   "handler": "revokeEverySession",
+   "declaredIn": "SecurityCenterController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.center.SecurityCenterController.EmergencyRequest",
+    "required": true
+   },
+   "params": [],
+   "response": "ResponseEntity<Map<String, Object>>"
+  },
+  {
+   "methods": [
+    "DELETE"
+   ],
+   "path": "/sni/api/v1/admin/security/sessions/{sessionId}",
+   "package": "security.center",
+   "controller": "SecurityCenterController",
+   "source": "src/main/java/com/sni/bokaticowork/security/center/SecurityCenterController.java",
+   "handler": "revokeSession",
+   "declaredIn": "SecurityCenterController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "sessionId",
+     "required": true,
+     "type": "String"
+    },
+    {
+     "in": "query",
+     "name": "reason",
+     "required": false,
+     "type": "String"
+    }
+   ],
+   "response": "ResponseEntity<com.sni.bokaticowork.core.audit.security.SecurityAuditService.SessionView>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/admin/security/users/{userCode}/lock",
+   "package": "security.center",
+   "controller": "SecurityCenterController",
+   "source": "src/main/java/com/sni/bokaticowork/security/center/SecurityCenterController.java",
+   "handler": "lock",
+   "declaredIn": "SecurityCenterController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.center.SecurityCenterController.LockRequest",
+    "required": true
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "userCode",
+     "required": true,
+     "type": "String"
+    }
+   ],
+   "response": "ResponseEntity<Map<String, Object>>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/admin/security/users/{userCode}/password",
+   "package": "security.center",
+   "controller": "SecurityCenterController",
+   "source": "src/main/java/com/sni/bokaticowork/security/center/SecurityCenterController.java",
+   "handler": "setStaffPassword",
+   "declaredIn": "SecurityCenterController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.center.SecurityCenterController.PasswordRequest",
+    "required": true
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "userCode",
+     "required": true,
+     "type": "String"
+    }
+   ],
+   "response": "ResponseEntity<void>"
+  },
+  {
+   "methods": [
+    "GET"
+   ],
+   "path": "/sni/api/v1/admin/security/users/{userCode}/sessions",
+   "package": "security.center",
+   "controller": "SecurityCenterController",
+   "source": "src/main/java/com/sni/bokaticowork/security/center/SecurityCenterController.java",
+   "handler": "userSessions",
+   "declaredIn": "SecurityCenterController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:READ"
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "userCode",
+     "required": true,
+     "type": "String"
+    },
+    {
+     "in": "query",
+     "name": "activeOnly",
+     "required": false,
+     "default": "true",
+     "type": "boolean"
+    }
+   ],
+   "response": "ResponseEntity<List<com.sni.bokaticowork.core.audit.security.SecurityAuditService.SessionView>>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/admin/security/users/{userCode}/sessions/revoke",
+   "package": "security.center",
+   "controller": "SecurityCenterController",
+   "source": "src/main/java/com/sni/bokaticowork/security/center/SecurityCenterController.java",
+   "handler": "revokeUserSessions",
+   "declaredIn": "SecurityCenterController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.center.SecurityCenterController.ReasonRequest",
+    "required": false
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "userCode",
+     "required": true,
+     "type": "String"
+    }
+   ],
+   "response": "ResponseEntity<Map<String, Object>>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/admin/security/users/{userCode}/unlock",
+   "package": "security.center",
+   "controller": "SecurityCenterController",
+   "source": "src/main/java/com/sni/bokaticowork/security/center/SecurityCenterController.java",
+   "handler": "unlock",
+   "declaredIn": "SecurityCenterController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.center.SecurityCenterController.ReasonRequest",
+    "required": false
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "userCode",
+     "required": true,
+     "type": "String"
+    }
+   ],
+   "response": "ResponseEntity<void>"
+  },
+  {
+   "methods": [
+    "GET"
+   ],
    "path": "/sni/api/v1/admin/users/{userCode}/staff-profile",
    "package": "security.admin.user.controller",
    "controller": "StaffProfileController",
@@ -2094,30 +2396,6 @@
     }
    }
   },
-  "OttResponse": {
-   "type": "object",
-   "properties": {
-    "verificationToken": {
-     "type": "string"
-    },
-    "message": {
-     "type": "string"
-    }
-   }
-  },
-  "EmailRequest": {
-   "required": [
-    "email"
-   ],
-   "type": "object",
-   "properties": {
-    "email": {
-     "minLength": 1,
-     "type": "string",
-     "format": "email"
-    }
-   }
-  },
   "LoginResponse": {
    "type": "object",
    "properties": {
@@ -2141,6 +2419,12 @@
     },
     "redirectUrl": {
      "type": "string"
+    },
+    "space": {
+     "type": "string"
+    },
+    "passwordChangeRequired": {
+     "type": "boolean"
     }
    }
   },
@@ -2162,6 +2446,30 @@
     },
     "space": {
      "type": "string"
+    }
+   }
+  },
+  "OttResponse": {
+   "type": "object",
+   "properties": {
+    "verificationToken": {
+     "type": "string"
+    },
+    "message": {
+     "type": "string"
+    }
+   }
+  },
+  "EmailRequest": {
+   "required": [
+    "email"
+   ],
+   "type": "object",
+   "properties": {
+    "email": {
+     "minLength": 1,
+     "type": "string",
+     "format": "email"
     }
    }
   },
@@ -2583,6 +2891,17 @@
     }
    }
   },
+  "PasswordChangeController.ChangeRequest": {
+   "type": "object",
+   "properties": {
+    "currentPassword": {
+     "type": "string"
+    },
+    "newPassword": {
+     "type": "string"
+    }
+   }
+  },
   "PermissionResponse": {
    "type": "object",
    "properties": {
@@ -2722,6 +3041,143 @@
    "properties": {
     "roleName": {
      "minLength": 1,
+     "type": "string"
+    }
+   }
+  },
+  "SecurityCenterService.OpenSession": {
+   "type": "object",
+   "properties": {
+    "sessionId": {
+     "type": "string"
+    },
+    "space": {
+     "type": "string"
+    },
+    "userCode": {
+     "type": "string"
+    },
+    "email": {
+     "type": "string"
+    },
+    "firstname": {
+     "type": "string"
+    },
+    "lastname": {
+     "type": "string"
+    },
+    "createdAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "lastAccessAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "expiresAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "ipAddress": {
+     "type": "string"
+    },
+    "deviceType": {
+     "type": "string"
+    },
+    "userAgent": {
+     "type": "string"
+    }
+   }
+  },
+  "SecurityCenterController.EmergencyRequest": {
+   "type": "object",
+   "properties": {
+    "scope": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string"
+    }
+   }
+  },
+  "SecurityAuditService.SessionView": {
+   "type": "object",
+   "properties": {
+    "sessionId": {
+     "type": "string"
+    },
+    "createdAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "lastAccessAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "expiredAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "active": {
+     "type": "boolean"
+    },
+    "revoked": {
+     "type": "boolean"
+    },
+    "ipAddress": {
+     "type": "string"
+    },
+    "deviceType": {
+     "type": "string"
+    },
+    "userAgent": {
+     "type": "string"
+    },
+    "location": {
+     "type": "string"
+    },
+    "roles": {
+     "type": "string"
+    },
+    "revokedAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "revokedBy": {
+     "type": "string"
+    },
+    "revokedReason": {
+     "type": "string"
+    }
+   }
+  },
+  "SecurityCenterController.LockRequest": {
+   "type": "object",
+   "properties": {
+    "reason": {
+     "type": "string"
+    },
+    "minutes": {
+     "type": "integer",
+     "format": "int32"
+    }
+   }
+  },
+  "SecurityCenterController.PasswordRequest": {
+   "type": "object",
+   "properties": {
+    "newPassword": {
+     "type": "string"
+    },
+    "mustChange": {
+     "type": "boolean"
+    }
+   }
+  },
+  "SecurityCenterController.ReasonRequest": {
+   "type": "object",
+   "properties": {
+    "reason": {
      "type": "string"
     }
    }
@@ -2902,10 +3358,10 @@
   "AdminCreateUserRequest": "com.sni.bokaticowork.security.admin.user.dto.request.AdminCreateUserRequest",
   "AdminUpdateUserRequest": "com.sni.bokaticowork.security.admin.user.dto.request.AdminUpdateUserRequest",
   "AdminResetUserPasswordRequest": "com.sni.bokaticowork.security.admin.user.dto.request.AdminResetUserPasswordRequest",
-  "OttResponse": "com.sni.bokaticowork.security.authentication.dto.response.OttResponse",
-  "EmailRequest": "com.sni.bokaticowork.security.authentication.dto.request.EmailRequest",
   "LoginResponse": "com.sni.bokaticowork.security.authentication.dto.response.LoginResponse",
   "LoginRequest": "com.sni.bokaticowork.security.authentication.dto.request.LoginRequest",
+  "OttResponse": "com.sni.bokaticowork.security.authentication.dto.response.OttResponse",
+  "EmailRequest": "com.sni.bokaticowork.security.authentication.dto.request.EmailRequest",
   "CurrentUserResponse": "com.sni.bokaticowork.security.authentication.dto.response.CurrentUserResponse",
   "ValidateOttRequest": "com.sni.bokaticowork.security.authentication.dto.request.ValidateOttRequest",
   "PasswordResetConfirmationRequest": "com.sni.bokaticowork.security.authentication.dto.request.PasswordResetConfirmationRequest",
@@ -2922,6 +3378,7 @@
   "OneTimeTokenAdminController.OneTimeTokenView": "com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.OneTimeTokenView",
   "OneTimeTokenAdminController.RevealedCode": "com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.RevealedCode",
   "OneTimeTokenAdminController.RevealRequest": "com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.RevealRequest",
+  "PasswordChangeController.ChangeRequest": "com.sni.bokaticowork.security.center.PasswordChangeController.ChangeRequest",
   "PermissionResponse": "com.sni.bokaticowork.security.admin.role.dto.response.PermissionResponse",
   "PermissionRequest": "com.sni.bokaticowork.security.admin.role.dto.request.PermissionRequest",
   "RoleResponse": "com.sni.bokaticowork.security.admin.role.dto.response.RoleResponse",
@@ -2929,6 +3386,12 @@
   "UpdateRolePermissionNamesRequest": "com.sni.bokaticowork.security.admin.role.dto.request.UpdateRolePermissionNamesRequest",
   "UpdateRolePermissionsRequest": "com.sni.bokaticowork.security.admin.role.dto.request.UpdateRolePermissionsRequest",
   "AssignRoleToUserRequest": "com.sni.bokaticowork.security.admin.role.dto.request.AssignRoleToUserRequest",
+  "SecurityCenterService.OpenSession": "com.sni.bokaticowork.security.center.SecurityCenterService.OpenSession",
+  "SecurityCenterController.EmergencyRequest": "com.sni.bokaticowork.security.center.SecurityCenterController.EmergencyRequest",
+  "SecurityAuditService.SessionView": "com.sni.bokaticowork.core.audit.security.SecurityAuditService.SessionView",
+  "SecurityCenterController.LockRequest": "com.sni.bokaticowork.security.center.SecurityCenterController.LockRequest",
+  "SecurityCenterController.PasswordRequest": "com.sni.bokaticowork.security.center.SecurityCenterController.PasswordRequest",
+  "SecurityCenterController.ReasonRequest": "com.sni.bokaticowork.security.center.SecurityCenterController.ReasonRequest",
   "StaffProfileResponse": "com.sni.bokaticowork.security.admin.user.dto.response.StaffProfileResponse",
   "UpdateStaffProfileRequest": "com.sni.bokaticowork.security.admin.user.dto.request.UpdateStaffProfileRequest",
   "UpdateMySignatureRequest": "com.sni.bokaticowork.security.admin.user.dto.request.UpdateMySignatureRequest",

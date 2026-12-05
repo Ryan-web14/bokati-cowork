@@ -20,6 +20,7 @@ Module [securite](../README.md) · 14 route(s).
 | `enabled` | requête | `Boolean` |  |  |
 | `locked` | requête | `Boolean` |  |  |
 | `deleted` | requête | `Boolean` |  |  |
+| `kind` | requête | `String` |  |  |
 | `page, size, sort` | requête (pagination) | `Pageable` |  |  |
 
 <a id="r-post-sni-api-v1-admin-users"></a>

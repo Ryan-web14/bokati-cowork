@@ -29,7 +29,7 @@
 | [`COMPLIANCE`](#compliance) | Conformité | non | 11 |
 | [`DOCUMENTS`](#documents) | Documents | non | 38 |
 | [`LOCALE`](#locale) | Langue et téléphone | non | 5 |
-| [`SECURITY`](#security) | Sécurité | non | 51 |
+| [`SECURITY`](#security) | Sécurité | non | 53 |
 | [`AUDIT`](#audit) | Centre d'audit | oui | 27 |
 | [`NOTIFICATIONS`](#notifications) | Notifications et e-mails | non | 15 |
 | [`WEBHOOKS`](#webhooks) | Webhooks | non | 3 |
@@ -647,7 +647,7 @@ Langue et téléphone · SUPER_ADMIN seul · 5 réglage(s)
 
 ## SECURITY
 
-Sécurité · SUPER_ADMIN seul · 51 réglage(s)
+Sécurité · SUPER_ADMIN seul · 53 réglage(s)
 
 | Clé | Type | Effet | Défaut | Libellé |
 | --- | --- | --- | --- | --- |
@@ -675,6 +675,7 @@ Sécurité · SUPER_ADMIN seul · 51 réglage(s)
 | `app.security.one-time-token.expiration-ms` | INTEGER | LIVE | `900000` | Durée d'un jeton à usage unique (ms) |
 | `app.security.password-reset.cooldown-seconds` | INTEGER | LIVE | `900` | Sécurité : délai minimal entre deux liens de réinitialisation envoyés au même compte, en secondes (contre le harcèlement par courriel) |
 | `app.security.password-reset.expiration-ms` | INTEGER | LIVE | `900000` | Durée d'un lien de mot de passe oublié (ms) |
+| `app.security.password.staff-min-length` | INTEGER | LIVE | `10` | Sécurité : longueur minimale du mot de passe d'un compte de l'équipe (8 au minimum), en plus de la règle commune |
 | `app.security.rate-limit.admin.max-requests` | INTEGER | LIVE | `600` | Plafond de requêtes · administration |
 | `app.security.rate-limit.admin.window-seconds` | INTEGER | LIVE | `60` | Fenêtre · administration (secondes) |
 | `app.security.rate-limit.callback.max-requests` | INTEGER | LIVE | `120` | Plafond de requêtes · rappels des opérateurs |
@@ -701,6 +702,7 @@ Sécurité · SUPER_ADMIN seul · 51 réglage(s)
 | `app.security.registration.dns-timeout-ms` | INTEGER | LIVE | `3000` | Délai de vérification DNS (ms) |
 | `app.security.registration.mx-check-enabled` | BOOLEAN | LIVE | `true` | Vérification du domaine d'e-mail |
 | `app.security.staff.code-login-enabled` | BOOLEAN | LIVE | `false` | Sécurité : connexion par code reçu par courriel pour les comptes de l'équipe (fermée par défaut : mot de passe obligatoire) |
+| `app.security.staff.require-staff-token` | BOOLEAN | LIVE | `true` | Sécurité : l'API d'administration n'accepte qu'un jeton obtenu par la connexion au back-office (/auth/admin/login ou space=BACK_OFFICE), jamais un jeton du portail client |
 | `app.security.token-hash.secret` | SECRET | RESTART | `` | Secret d'empreinte des jetons |
 
 ## AUDIT
