@@ -29,8 +29,8 @@
 | [`COMPLIANCE`](#compliance) | Conformité | non | 11 |
 | [`DOCUMENTS`](#documents) | Documents | non | 38 |
 | [`LOCALE`](#locale) | Langue et téléphone | non | 5 |
-| [`SECURITY`](#security) | Sécurité | non | 37 |
-| [`AUDIT`](#audit) | Centre d'audit | oui | 24 |
+| [`SECURITY`](#security) | Sécurité | non | 51 |
+| [`AUDIT`](#audit) | Centre d'audit | oui | 27 |
 | [`NOTIFICATIONS`](#notifications) | Notifications et e-mails | non | 15 |
 | [`WEBHOOKS`](#webhooks) | Webhooks | non | 3 |
 | [`OUTBOX`](#outbox) | Boîte d'envoi | non | 3 |
@@ -647,20 +647,33 @@ Langue et téléphone · SUPER_ADMIN seul · 5 réglage(s)
 
 ## SECURITY
 
-Sécurité · SUPER_ADMIN seul · 37 réglage(s)
+Sécurité · SUPER_ADMIN seul · 51 réglage(s)
 
 | Clé | Type | Effet | Défaut | Libellé |
 | --- | --- | --- | --- | --- |
 | `app.security.bootstrap.secret` | SECRET | RESTART | `` | Secret d'initialisation |
+| `app.security.client-ip.cloudflare` | BOOLEAN | LIVE | `false` | Sécurité : Cloudflare est devant l'application ; l'adresse réelle du client est lue dans CF-Connecting-IP, seulement pour une requête venue d'une adresse de Cloudflare |
 | `app.security.cors.allowed-origins` | TEXT | RESTART | `*` | Origines autorisées |
+| `app.security.data-encryption.key` | SECRET | RESTART | `` | Sécurité : clé de chiffrement des données sensibles au repos (32 octets en base64) ; vide : dérivée du secret de hachage des jetons |
 | `app.security.failed-login.lock-minutes` | INTEGER | LIVE | `30` | Durée du verrouillage après trop d'échecs de connexion (minutes, 0 : jusqu'au déverrouillage manuel) |
 | `app.security.failed-login.max-attempts` | INTEGER | LIVE | `5` | Essais de connexion avant blocage |
+| `app.security.ip-block.distinct-accounts` | INTEGER | LIVE | `3` | Détection d'attaque : nombre de comptes différents visés depuis une même adresse au-delà duquel chaque compte de plus ajoute des points (DISTINCT_ACCOUNT) |
+| `app.security.ip-block.durations-minutes` | TEXT | LIVE | `60,1440,10080,0` | Détection d'attaque : durée d'un blocage automatique selon la récidive (30 jours), en minutes ; 0 : jusqu'à levée manuelle |
+| `app.security.ip-block.mode` | ENUM | LIVE | `BLOCK` | Détection d'attaque : OFF (rien), OBSERVE (score calculé, blocages seulement proposés et signalés), BLOCK (blocage automatique) ; les blocages manuels s'appliquent sauf en OFF |
+| `app.security.ip-block.scan-paths` | TEXT | LIVE | `/.env,/.git,/wp-admin,/wp-login.php,/xmlrpc.php,/phpmyadmin,/actuator/env,/actuator/heapdump,/server-status,/.aws,/config.json,/vendor/phpunit,/cgi-bin,/boaform,/.DS_Store` | Détection d'attaque : débuts de chemin de balayage (robots) qui ajoutent des points SCAN |
+| `app.security.ip-block.threshold` | INTEGER | LIVE | `30` | Détection d'attaque : score qui déclenche le blocage (ou sa proposition en observation) sur la fenêtre |
+| `app.security.ip-block.weights` | TEXT | LIVE | `` | Détection d'attaque : poids remplaçant ceux par défaut, CLÉ=points séparés par des virgules (LOGIN_FAILURE_UNKNOWN=3, LOGIN_FAILURE=2, INVALID_CODE=5, RATE_LIMITED=5, UNKNOWN_ACCOUNT_REQUEST=3, ACCOUNT_MAIL_THROTTLED=3, PUBLIC_REFERENCE_PROBE=2, SCAN=15, INJECTION=20, DISTINCT_ACCOUNT=5…) |
+| `app.security.ip-block.window-minutes` | INTEGER | LIVE | `15` | Détection d'attaque : fenêtre glissante du score, en minutes |
 | `app.security.jwt.access-token-expiration-ms` | INTEGER | LIVE | `900000` | Durée d'un jeton d'accès (ms) |
 | `app.security.jwt.refresh-reuse-grace-seconds` | INTEGER | LIVE | `30` | Grâce de réutilisation du jeton de rafraîchissement (secondes) |
 | `app.security.jwt.refresh-token-expiration-ms` | INTEGER | LIVE | `604800000` | Durée d'un jeton de rafraîchissement (ms) |
 | `app.security.jwt.secret` | SECRET | RESTART | `` | Secret des jetons |
 | `app.security.jwt.verification-token-expiration-ms` | INTEGER | LIVE | `900000` | Durée d'un jeton de vérification (ms) |
+| `app.security.new-login-alert.days` | INTEGER | LIVE | `180` | Sécurité : période, en jours, sur laquelle une adresse IP déjà vue pour un compte ne déclenche pas le courriel « nouvelle connexion » |
+| `app.security.new-login-alert.enabled` | BOOLEAN | LIVE | `true` | Sécurité : courriel « nouvelle connexion » au titulaire d'un compte qui se connecte depuis une adresse IP inconnue |
+| `app.security.one-time-token.cooldown-seconds` | INTEGER | LIVE | `60` | Sécurité : délai minimal entre deux codes envoyés au même compte, en secondes ; une demande plus proche n'envoie rien (le code précédent reste valable) |
 | `app.security.one-time-token.expiration-ms` | INTEGER | LIVE | `900000` | Durée d'un jeton à usage unique (ms) |
+| `app.security.password-reset.cooldown-seconds` | INTEGER | LIVE | `900` | Sécurité : délai minimal entre deux liens de réinitialisation envoyés au même compte, en secondes (contre le harcèlement par courriel) |
 | `app.security.password-reset.expiration-ms` | INTEGER | LIVE | `900000` | Durée d'un lien de mot de passe oublié (ms) |
 | `app.security.rate-limit.admin.max-requests` | INTEGER | LIVE | `600` | Plafond de requêtes · administration |
 | `app.security.rate-limit.admin.window-seconds` | INTEGER | LIVE | `60` | Fenêtre · administration (secondes) |
@@ -687,19 +700,23 @@ Sécurité · SUPER_ADMIN seul · 37 réglage(s)
 | `app.security.registration.blocked-domains` | TEXT | LIVE | `` | Domaines d'e-mail bloqués à l'inscription |
 | `app.security.registration.dns-timeout-ms` | INTEGER | LIVE | `3000` | Délai de vérification DNS (ms) |
 | `app.security.registration.mx-check-enabled` | BOOLEAN | LIVE | `true` | Vérification du domaine d'e-mail |
+| `app.security.staff.code-login-enabled` | BOOLEAN | LIVE | `false` | Sécurité : connexion par code reçu par courriel pour les comptes de l'équipe (fermée par défaut : mot de passe obligatoire) |
 | `app.security.token-hash.secret` | SECRET | RESTART | `` | Secret d'empreinte des jetons |
 
 ## AUDIT
 
-Centre d'audit · ouvert à ADMIN · 24 réglage(s)
+Centre d'audit · ouvert à ADMIN · 27 réglage(s)
 
 | Clé | Type | Effet | Défaut | Libellé |
 | --- | --- | --- | --- | --- |
 | `bokati.audit.alerts.channels` | TEXT | LIVE | `APP,EMAIL,WHATSAPP` | Canaux des alertes du centre d'audit (APP, EMAIL, WHATSAPP, séparés par des virgules) |
+| `bokati.audit.alerts.code-revealed` | INTEGER | LIVE | `1` | Alerte : codes à usage unique affichés au support dans l'heure (0 : coupée) |
 | `bokati.audit.alerts.email-failures` | INTEGER | LIVE | `5` | Alerte : courriels en échec dans l'heure (0 : coupée) |
 | `bokati.audit.alerts.email-recipients` | TEXT | LIVE | `` | Courriels des administrateurs qui reçoivent les alertes (séparés par des virgules) |
 | `bokati.audit.alerts.error-rate-percent` | INTEGER | LIVE | `5` | Alerte : taux d'erreurs serveur sur 5 minutes (%, 0 : coupée) |
 | `bokati.audit.alerts.failed-logins` | INTEGER | LIVE | `20` | Alerte : échecs de connexion en 15 minutes (0 : coupée) |
+| `bokati.audit.alerts.ip-blocked` | INTEGER | LIVE | `1` | Alerte : adresses IP bloquées automatiquement dans l'heure (0 : coupée) |
+| `bokati.audit.alerts.ip-suspects` | INTEGER | LIVE | `1` | Alerte : adresses IP au-dessus du seuil de blocage dans l'heure, détection en observation (0 : coupée) |
 | `bokati.audit.alerts.locked-accounts` | INTEGER | LIVE | `3` | Alerte : comptes verrouillés dans l'heure (0 : coupée) |
 | `bokati.audit.alerts.outbox-dead` | INTEGER | LIVE | `1` | Alerte : messages abandonnés de la boîte d'envoi dans l'heure (0 : coupée) |
 | `bokati.audit.alerts.outbox-wait-minutes` | INTEGER | LIVE | `15` | Alerte : attente du plus ancien message de la boîte d'envoi (minutes, 0 : coupée) |

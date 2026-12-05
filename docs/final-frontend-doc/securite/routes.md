@@ -2,7 +2,7 @@
 
 > Fichier généré par `tools/frontend-doc` depuis le code. Ne pas le modifier à la main : relancer la génération.
 
-61 routes. Le fonctionnement et les parcours sont dans [README.md](README.md).
+73 routes. Le fonctionnement et les parcours sont dans [README.md](README.md).
 
 | Verbe | Chemin | Accès | Détail |
 | --- | --- | --- | --- |
@@ -32,7 +32,19 @@
 | POST | `/sni/api/v1/auth/register` | public | [AuthenticationController](routes/AuthenticationController.md#r-post-sni-api-v1-auth-register) |
 | POST | `/sni/api/v1/auth/unlock-account` | public | [AuthenticationController](routes/AuthenticationController.md#r-post-sni-api-v1-auth-unlock-account) |
 | POST | `/sni/api/v1/auth/unlock-account/confirm` | public | [AuthenticationController](routes/AuthenticationController.md#r-post-sni-api-v1-auth-unlock-account-confirm) |
+| GET | `/sni/api/v1/admin/security/ip/addresses/{ip}` | SECURITY:READ | [IpSecurityController](routes/IpSecurityController.md#r-get-sni-api-v1-admin-security-ip-addresses-ip) |
+| GET | `/sni/api/v1/admin/security/ip/allowlist` | SECURITY:READ | [IpSecurityController](routes/IpSecurityController.md#r-get-sni-api-v1-admin-security-ip-allowlist) |
+| POST | `/sni/api/v1/admin/security/ip/allowlist` | SECURITY:MANAGE | [IpSecurityController](routes/IpSecurityController.md#r-post-sni-api-v1-admin-security-ip-allowlist) |
+| DELETE | `/sni/api/v1/admin/security/ip/allowlist/{id}` | SECURITY:MANAGE | [IpSecurityController](routes/IpSecurityController.md#r-delete-sni-api-v1-admin-security-ip-allowlist-id) |
+| GET | `/sni/api/v1/admin/security/ip/blocks` | SECURITY:READ | [IpSecurityController](routes/IpSecurityController.md#r-get-sni-api-v1-admin-security-ip-blocks) |
+| POST | `/sni/api/v1/admin/security/ip/blocks` | SECURITY:MANAGE | [IpSecurityController](routes/IpSecurityController.md#r-post-sni-api-v1-admin-security-ip-blocks) |
+| POST | `/sni/api/v1/admin/security/ip/blocks/{id}/lift` | SECURITY:MANAGE | [IpSecurityController](routes/IpSecurityController.md#r-post-sni-api-v1-admin-security-ip-blocks-id-lift) |
+| GET | `/sni/api/v1/admin/security/ip/status` | SECURITY:READ | [IpSecurityController](routes/IpSecurityController.md#r-get-sni-api-v1-admin-security-ip-status) |
+| GET | `/sni/api/v1/admin/security/ip/suspects` | SECURITY:READ | [IpSecurityController](routes/IpSecurityController.md#r-get-sni-api-v1-admin-security-ip-suspects) |
 | GET | `/sni/api/v1/admin/one-time-tokens` | SYSTEM:SETTINGS | [OneTimeTokenAdminController](routes/OneTimeTokenAdminController.md#r-get-sni-api-v1-admin-one-time-tokens) |
+| POST | `/sni/api/v1/admin/one-time-tokens/{reference}/reveal` | SYSTEM:SETTINGS | [OneTimeTokenAdminController](routes/OneTimeTokenAdminController.md#r-post-sni-api-v1-admin-one-time-tokens-reference-reveal) |
+| GET | `/sni/api/v1/admin/security/one-time-tokens` | SECURITY:READ | [OneTimeTokenAdminController](routes/OneTimeTokenAdminController.md#r-get-sni-api-v1-admin-security-one-time-tokens) |
+| POST | `/sni/api/v1/admin/security/one-time-tokens/{reference}/reveal` | SECURITY:MANAGE | [OneTimeTokenAdminController](routes/OneTimeTokenAdminController.md#r-post-sni-api-v1-admin-security-one-time-tokens-reference-reveal) |
 | GET | `/sni/api/v1/auth/password-reset/form` | public | [PasswordResetFormController](routes/PasswordResetFormController.md#r-get-sni-api-v1-auth-password-reset-form) |
 | POST | `/sni/api/v1/auth/password-reset/form` | public | [PasswordResetFormController](routes/PasswordResetFormController.md#r-post-sni-api-v1-auth-password-reset-form) |
 | GET | `/sni/api/v1/admin/permissions` | SYSTEM:PERMISSIONS | [PermissionAdminController](routes/PermissionAdminController.md#r-get-sni-api-v1-admin-permissions) |

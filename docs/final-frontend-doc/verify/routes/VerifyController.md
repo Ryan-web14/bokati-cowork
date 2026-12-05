@@ -28,6 +28,7 @@ Module [verify](../README.md) · 3 route(s).
 | Paramètre | Où | Type | Requis | Défaut |
 | --- | --- | --- | --- | --- |
 | `documentNumber` | chemin | `String` | oui |  |
+| `k` | requête | `String` |  |  |
 | `file` | partie multipart | `MultipartFile` | oui |  |
 
 <a id="r-get-verify-receipt-receiptnumber"></a>

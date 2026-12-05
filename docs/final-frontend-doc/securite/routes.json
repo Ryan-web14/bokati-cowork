@@ -662,6 +662,222 @@
    "methods": [
     "GET"
    ],
+   "path": "/sni/api/v1/admin/security/ip/addresses/{ip}",
+   "package": "security.threat",
+   "controller": "IpSecurityController",
+   "source": "src/main/java/com/sni/bokaticowork/security/threat/IpSecurityController.java",
+   "handler": "address",
+   "declaredIn": "IpSecurityController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:READ"
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "ip",
+     "required": true,
+     "type": "String"
+    }
+   ],
+   "response": "ResponseEntity<com.sni.bokaticowork.security.threat.IpSecurityController.AddressView>"
+  },
+  {
+   "methods": [
+    "GET"
+   ],
+   "path": "/sni/api/v1/admin/security/ip/allowlist",
+   "package": "security.threat",
+   "controller": "IpSecurityController",
+   "source": "src/main/java/com/sni/bokaticowork/security/threat/IpSecurityController.java",
+   "handler": "allowList",
+   "declaredIn": "IpSecurityController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:READ"
+   },
+   "params": [],
+   "response": "ResponseEntity<List<com.sni.bokaticowork.security.threat.IpSecurityController.AllowView>>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/admin/security/ip/allowlist",
+   "package": "security.threat",
+   "controller": "IpSecurityController",
+   "source": "src/main/java/com/sni/bokaticowork/security/threat/IpSecurityController.java",
+   "handler": "allow",
+   "declaredIn": "IpSecurityController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.threat.IpSecurityController.AllowRequest",
+    "required": true
+   },
+   "params": [],
+   "response": "ResponseEntity<com.sni.bokaticowork.security.threat.IpSecurityController.AllowView>"
+  },
+  {
+   "methods": [
+    "DELETE"
+   ],
+   "path": "/sni/api/v1/admin/security/ip/allowlist/{id}",
+   "package": "security.threat",
+   "controller": "IpSecurityController",
+   "source": "src/main/java/com/sni/bokaticowork/security/threat/IpSecurityController.java",
+   "handler": "disallow",
+   "declaredIn": "IpSecurityController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "id",
+     "required": true,
+     "type": "Long"
+    }
+   ],
+   "response": "ResponseEntity<void>"
+  },
+  {
+   "methods": [
+    "GET"
+   ],
+   "path": "/sni/api/v1/admin/security/ip/blocks",
+   "package": "security.threat",
+   "controller": "IpSecurityController",
+   "source": "src/main/java/com/sni/bokaticowork/security/threat/IpSecurityController.java",
+   "handler": "blocks",
+   "declaredIn": "IpSecurityController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:READ"
+   },
+   "params": [
+    {
+     "in": "query",
+     "name": "status",
+     "required": false,
+     "default": "ACTIVE",
+     "type": "String"
+    },
+    {
+     "in": "query",
+     "name": "page",
+     "required": false,
+     "default": "0",
+     "type": "int"
+    },
+    {
+     "in": "query",
+     "name": "size",
+     "required": false,
+     "default": "50",
+     "type": "int"
+    }
+   ],
+   "response": "ResponseEntity<List<com.sni.bokaticowork.security.threat.IpSecurityController.BlockView>>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/admin/security/ip/blocks",
+   "package": "security.threat",
+   "controller": "IpSecurityController",
+   "source": "src/main/java/com/sni/bokaticowork/security/threat/IpSecurityController.java",
+   "handler": "block",
+   "declaredIn": "IpSecurityController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.threat.IpSecurityController.BlockRequest",
+    "required": true
+   },
+   "params": [],
+   "response": "ResponseEntity<com.sni.bokaticowork.security.threat.IpSecurityController.BlockView>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/admin/security/ip/blocks/{id}/lift",
+   "package": "security.threat",
+   "controller": "IpSecurityController",
+   "source": "src/main/java/com/sni/bokaticowork/security/threat/IpSecurityController.java",
+   "handler": "lift",
+   "declaredIn": "IpSecurityController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.threat.IpSecurityController.LiftRequest",
+    "required": false
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "id",
+     "required": true,
+     "type": "Long"
+    }
+   ],
+   "response": "ResponseEntity<com.sni.bokaticowork.security.threat.IpSecurityController.BlockView>"
+  },
+  {
+   "methods": [
+    "GET"
+   ],
+   "path": "/sni/api/v1/admin/security/ip/status",
+   "package": "security.threat",
+   "controller": "IpSecurityController",
+   "source": "src/main/java/com/sni/bokaticowork/security/threat/IpSecurityController.java",
+   "handler": "status",
+   "declaredIn": "IpSecurityController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:READ"
+   },
+   "params": [],
+   "response": "ResponseEntity<com.sni.bokaticowork.security.threat.IpSecurityController.Status>"
+  },
+  {
+   "methods": [
+    "GET"
+   ],
+   "path": "/sni/api/v1/admin/security/ip/suspects",
+   "package": "security.threat",
+   "controller": "IpSecurityController",
+   "source": "src/main/java/com/sni/bokaticowork/security/threat/IpSecurityController.java",
+   "handler": "suspects",
+   "declaredIn": "IpSecurityController",
+   "access": {
+    "kind": "admin",
+    "permission": "SECURITY:READ"
+   },
+   "params": [
+    {
+     "in": "query",
+     "name": "limit",
+     "required": false,
+     "default": "50",
+     "type": "int"
+    }
+   ],
+   "response": "ResponseEntity<List<com.sni.bokaticowork.security.threat.ThreatDetector.Score>>"
+  },
+  {
+   "methods": [
+    "GET"
+   ],
    "path": "/sni/api/v1/admin/one-time-tokens",
    "package": "security.authentication.controller",
    "controller": "OneTimeTokenAdminController",
@@ -694,6 +910,101 @@
     }
    ],
    "response": "ResponseEntity<com.sni.bokaticowork.core.templateResponse.PaginatedResponse<com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.OneTimeTokenView>>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/admin/one-time-tokens/{reference}/reveal",
+   "package": "security.authentication.controller",
+   "controller": "OneTimeTokenAdminController",
+   "source": "src/main/java/com/sni/bokaticowork/security/authentication/controller/OneTimeTokenAdminController.java",
+   "handler": "reveal",
+   "declaredIn": "OneTimeTokenAdminController",
+   "access": {
+    "preAuthorize": "hasAuthority('SECURITY:REVEAL_CODE')",
+    "kind": "admin",
+    "permission": "SYSTEM:SETTINGS"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.RevealRequest",
+    "required": false
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "reference",
+     "required": true,
+     "type": "Long"
+    }
+   ],
+   "response": "ResponseEntity<com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.RevealedCode>"
+  },
+  {
+   "methods": [
+    "GET"
+   ],
+   "path": "/sni/api/v1/admin/security/one-time-tokens",
+   "package": "security.authentication.controller",
+   "controller": "OneTimeTokenAdminController",
+   "source": "src/main/java/com/sni/bokaticowork/security/authentication/controller/OneTimeTokenAdminController.java",
+   "handler": "list",
+   "declaredIn": "OneTimeTokenAdminController",
+   "access": {
+    "preAuthorize": "hasRole('ADMIN') or hasRole('SUPER_ADMIN')",
+    "kind": "admin",
+    "permission": "SECURITY:READ"
+   },
+   "params": [
+    {
+     "in": "query",
+     "name": "email",
+     "required": false,
+     "type": "String"
+    },
+    {
+     "in": "query",
+     "name": "used",
+     "required": false,
+     "type": "Boolean"
+    },
+    {
+     "in": "pageable",
+     "name": "page, size, sort",
+     "default": "size=20",
+     "type": "Pageable"
+    }
+   ],
+   "response": "ResponseEntity<com.sni.bokaticowork.core.templateResponse.PaginatedResponse<com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.OneTimeTokenView>>"
+  },
+  {
+   "methods": [
+    "POST"
+   ],
+   "path": "/sni/api/v1/admin/security/one-time-tokens/{reference}/reveal",
+   "package": "security.authentication.controller",
+   "controller": "OneTimeTokenAdminController",
+   "source": "src/main/java/com/sni/bokaticowork/security/authentication/controller/OneTimeTokenAdminController.java",
+   "handler": "reveal",
+   "declaredIn": "OneTimeTokenAdminController",
+   "access": {
+    "preAuthorize": "hasAuthority('SECURITY:REVEAL_CODE')",
+    "kind": "admin",
+    "permission": "SECURITY:MANAGE"
+   },
+   "body": {
+    "type": "com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.RevealRequest",
+    "required": false
+   },
+   "params": [
+    {
+     "in": "path",
+     "name": "reference",
+     "required": true,
+     "type": "Long"
+    }
+   ],
+   "response": "ResponseEntity<com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.RevealedCode>"
   },
   {
    "methods": [
@@ -1991,9 +2302,226 @@
     }
    }
   },
+  "IpSecurityController.AddressView": {
+   "type": "object",
+   "properties": {
+    "score": {
+     "$ref": "#/components/schemas/com.sni.bokaticowork.security.threat.ThreatDetector.Score"
+    },
+    "blocks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/com.sni.bokaticowork.security.threat.IpSecurityController.BlockView"
+     }
+    },
+    "recentEvents": {
+     "type": "array",
+     "items": {
+      "$ref": "#/components/schemas/com.sni.bokaticowork.security.threat.IpSecurityController.EventView"
+     }
+    }
+   }
+  },
+  "IpSecurityController.AllowView": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer",
+     "format": "int64"
+    },
+    "address": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "createdAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "createdBy": {
+     "type": "string"
+    }
+   }
+  },
+  "IpSecurityController.AllowRequest": {
+   "type": "object",
+   "properties": {
+    "address": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    }
+   }
+  },
+  "IpSecurityController.BlockView": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer",
+     "format": "int64"
+    },
+    "address": {
+     "type": "string"
+    },
+    "source": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string"
+    },
+    "score": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "offenseRank": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "createdAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "createdBy": {
+     "type": "string"
+    },
+    "expiresAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "liftedAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "liftedBy": {
+     "type": "string"
+    },
+    "liftReason": {
+     "type": "string"
+    },
+    "hitCount": {
+     "type": "integer",
+     "format": "int64"
+    },
+    "lastHitAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "active": {
+     "type": "boolean"
+    }
+   }
+  },
+  "IpSecurityController.BlockRequest": {
+   "type": "object",
+   "properties": {
+    "address": {
+     "type": "string"
+    },
+    "minutes": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "reason": {
+     "type": "string"
+    }
+   }
+  },
+  "IpSecurityController.LiftRequest": {
+   "type": "object",
+   "properties": {
+    "reason": {
+     "type": "string"
+    }
+   }
+  },
+  "IpSecurityController.Status": {
+   "type": "object",
+   "properties": {
+    "mode": {
+     "type": "string"
+    },
+    "threshold": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "windowMinutes": {
+     "type": "integer",
+     "format": "int64"
+    },
+    "distinctAccounts": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "durationsMinutes": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "format": "int32"
+     }
+    },
+    "activeBlocks": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "allowListSize": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "yourIp": {
+     "type": "string"
+    },
+    "yourIpAllowed": {
+     "type": "boolean"
+    }
+   }
+  },
+  "ThreatDetector.Score": {
+   "type": "object",
+   "properties": {
+    "ip": {
+     "type": "string"
+    },
+    "score": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "threshold": {
+     "type": "integer",
+     "format": "int32"
+    },
+    "reasons": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "logins": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "blocked": {
+     "type": "boolean"
+    },
+    "allowed": {
+     "type": "boolean"
+    },
+    "lastSeenAt": {
+     "type": "string",
+     "format": "date-time"
+    }
+   }
+  },
   "OneTimeTokenAdminController.OneTimeTokenView": {
    "type": "object",
    "properties": {
+    "reference": {
+     "type": "integer",
+     "format": "int64"
+    },
     "token": {
      "type": "string"
     },
@@ -2024,6 +2552,33 @@
      "type": "boolean"
     },
     "status": {
+     "type": "string"
+    }
+   }
+  },
+  "OneTimeTokenAdminController.RevealedCode": {
+   "type": "object",
+   "properties": {
+    "reference": {
+     "type": "integer",
+     "format": "int64"
+    },
+    "email": {
+     "type": "string"
+    },
+    "code": {
+     "type": "string"
+    },
+    "expiresAt": {
+     "type": "string",
+     "format": "date-time"
+    }
+   }
+  },
+  "OneTimeTokenAdminController.RevealRequest": {
+   "type": "object",
+   "properties": {
+    "reason": {
      "type": "string"
     }
    }
@@ -2318,6 +2873,27 @@
      "type": "string"
     }
    }
+  },
+  "IpSecurityController.EventView": {
+   "type": "object",
+   "properties": {
+    "at": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "type": {
+     "type": "string"
+    },
+    "login": {
+     "type": "string"
+    },
+    "path": {
+     "type": "string"
+    },
+    "details": {
+     "type": "string"
+    }
+   }
   }
  },
  "enums": {},
@@ -2335,7 +2911,17 @@
   "PasswordResetConfirmationRequest": "com.sni.bokaticowork.security.authentication.dto.request.PasswordResetConfirmationRequest",
   "RefreshTokenRequest": "com.sni.bokaticowork.security.authentication.dto.request.RefreshTokenRequest",
   "RegisterMemberRequest": "com.sni.bokaticowork.security.authentication.dto.request.RegisterMemberRequest",
+  "IpSecurityController.AddressView": "com.sni.bokaticowork.security.threat.IpSecurityController.AddressView",
+  "IpSecurityController.AllowView": "com.sni.bokaticowork.security.threat.IpSecurityController.AllowView",
+  "IpSecurityController.AllowRequest": "com.sni.bokaticowork.security.threat.IpSecurityController.AllowRequest",
+  "IpSecurityController.BlockView": "com.sni.bokaticowork.security.threat.IpSecurityController.BlockView",
+  "IpSecurityController.BlockRequest": "com.sni.bokaticowork.security.threat.IpSecurityController.BlockRequest",
+  "IpSecurityController.LiftRequest": "com.sni.bokaticowork.security.threat.IpSecurityController.LiftRequest",
+  "IpSecurityController.Status": "com.sni.bokaticowork.security.threat.IpSecurityController.Status",
+  "ThreatDetector.Score": "com.sni.bokaticowork.security.threat.ThreatDetector.Score",
   "OneTimeTokenAdminController.OneTimeTokenView": "com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.OneTimeTokenView",
+  "OneTimeTokenAdminController.RevealedCode": "com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.RevealedCode",
+  "OneTimeTokenAdminController.RevealRequest": "com.sni.bokaticowork.security.authentication.controller.OneTimeTokenAdminController.RevealRequest",
   "PermissionResponse": "com.sni.bokaticowork.security.admin.role.dto.response.PermissionResponse",
   "PermissionRequest": "com.sni.bokaticowork.security.admin.role.dto.request.PermissionRequest",
   "RoleResponse": "com.sni.bokaticowork.security.admin.role.dto.response.RoleResponse",
@@ -2348,6 +2934,7 @@
   "UpdateMySignatureRequest": "com.sni.bokaticowork.security.admin.user.dto.request.UpdateMySignatureRequest",
   "UserResponse": "com.sni.bokaticowork.security.admin.user.dto.response.UserResponse",
   "UserRequest": "com.sni.bokaticowork.security.admin.user.dto.request.UserRequest",
-  "AddressRequest": "com.sni.bokaticowork.core.baseClasses.dto.request.AddressRequest"
+  "AddressRequest": "com.sni.bokaticowork.core.baseClasses.dto.request.AddressRequest",
+  "IpSecurityController.EventView": "com.sni.bokaticowork.security.threat.IpSecurityController.EventView"
  }
 }

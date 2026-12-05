@@ -62,6 +62,7 @@ Module [fund](../README.md) · 5 route(s).
 | Paramètre | Où | Type | Requis | Défaut |
 | --- | --- | --- | --- | --- |
 | `number` | chemin | `String` | oui |  |
+| `k` | requête | `String` |  |  |
 
 ## Modèles
 

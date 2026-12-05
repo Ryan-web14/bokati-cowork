@@ -2,7 +2,7 @@
 
 > Fichier généré par `tools/frontend-doc` depuis le code. Ne pas le modifier à la main : relancer la génération.
 
-2453 routes dans 274 contrôleurs.
+2465 routes dans 275 contrôleurs.
 
 | Module | Routes | Back-office | Portail membre | Publiques | Fonctionnement |
 | --- | --- | --- | --- | --- | --- |
@@ -16,8 +16,8 @@
 | [ressource](ressource/routes.md) | 121 | 119 | 0 | 2 | [README](ressource/README.md) |
 | [booking](booking/routes.md) | 117 | 102 | 0 | 15 | [README](booking/README.md) |
 | [socle](socle/routes.md) | 81 | 79 | 0 | 2 | [README](socle/README.md) |
+| [securite](securite/routes.md) | 73 | 56 | 0 | 15 | [README](securite/README.md) |
 | [contract](contract/routes.md) | 65 | 63 | 0 | 2 | [README](contract/README.md) |
-| [securite](securite/routes.md) | 61 | 44 | 0 | 15 | [README](securite/README.md) |
 | [company](company/routes.md) | 58 | 56 | 2 | 0 | [README](company/README.md) |
 | [reporting](reporting/routes.md) | 50 | 50 | 0 | 0 | [README](reporting/README.md) |
 | [support](support/routes.md) | 49 | 35 | 13 | 1 | [README](support/README.md) |

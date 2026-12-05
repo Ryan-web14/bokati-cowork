@@ -130,13 +130,13 @@
    "domain": "SECURITY",
    "label": "Sécurité",
    "adminEditable": false,
-   "count": 37
+   "count": 51
   },
   {
    "domain": "AUDIT",
    "label": "Centre d'audit",
    "adminEditable": true,
-   "count": 24
+   "count": 27
   },
   {
    "domain": "NOTIFICATIONS",
@@ -2281,12 +2281,28 @@
    "label": "Secret d'initialisation"
   },
   {
+   "key": "app.security.client-ip.cloudflare",
+   "domain": "SECURITY",
+   "type": "BOOLEAN",
+   "effect": "LIVE",
+   "default": "false",
+   "label": "Sécurité : Cloudflare est devant l'application ; l'adresse réelle du client est lue dans CF-Connecting-IP, seulement pour une requête venue d'une adresse de Cloudflare"
+  },
+  {
    "key": "app.security.cors.allowed-origins",
    "domain": "SECURITY",
    "type": "TEXT",
    "effect": "RESTART",
    "default": "*",
    "label": "Origines autorisées"
+  },
+  {
+   "key": "app.security.data-encryption.key",
+   "domain": "SECURITY",
+   "type": "SECRET",
+   "effect": "RESTART",
+   "default": "",
+   "label": "Sécurité : clé de chiffrement des données sensibles au repos (32 octets en base64) ; vide : dérivée du secret de hachage des jetons"
   },
   {
    "key": "app.security.failed-login.lock-minutes",
@@ -2303,6 +2319,62 @@
    "effect": "LIVE",
    "default": "5",
    "label": "Essais de connexion avant blocage"
+  },
+  {
+   "key": "app.security.ip-block.distinct-accounts",
+   "domain": "SECURITY",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "3",
+   "label": "Détection d'attaque : nombre de comptes différents visés depuis une même adresse au-delà duquel chaque compte de plus ajoute des points (DISTINCT_ACCOUNT)"
+  },
+  {
+   "key": "app.security.ip-block.durations-minutes",
+   "domain": "SECURITY",
+   "type": "TEXT",
+   "effect": "LIVE",
+   "default": "60,1440,10080,0",
+   "label": "Détection d'attaque : durée d'un blocage automatique selon la récidive (30 jours), en minutes ; 0 : jusqu'à levée manuelle"
+  },
+  {
+   "key": "app.security.ip-block.mode",
+   "domain": "SECURITY",
+   "type": "ENUM",
+   "effect": "LIVE",
+   "default": "BLOCK",
+   "label": "Détection d'attaque : OFF (rien), OBSERVE (score calculé, blocages seulement proposés et signalés), BLOCK (blocage automatique) ; les blocages manuels s'appliquent sauf en OFF"
+  },
+  {
+   "key": "app.security.ip-block.scan-paths",
+   "domain": "SECURITY",
+   "type": "TEXT",
+   "effect": "LIVE",
+   "default": "/.env,/.git,/wp-admin,/wp-login.php,/xmlrpc.php,/phpmyadmin,/actuator/env,/actuator/heapdump,/server-status,/.aws,/config.json,/vendor/phpunit,/cgi-bin,/boaform,/.DS_Store",
+   "label": "Détection d'attaque : débuts de chemin de balayage (robots) qui ajoutent des points SCAN"
+  },
+  {
+   "key": "app.security.ip-block.threshold",
+   "domain": "SECURITY",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "30",
+   "label": "Détection d'attaque : score qui déclenche le blocage (ou sa proposition en observation) sur la fenêtre"
+  },
+  {
+   "key": "app.security.ip-block.weights",
+   "domain": "SECURITY",
+   "type": "TEXT",
+   "effect": "LIVE",
+   "default": "",
+   "label": "Détection d'attaque : poids remplaçant ceux par défaut, CLÉ=points séparés par des virgules (LOGIN_FAILURE_UNKNOWN=3, LOGIN_FAILURE=2, INVALID_CODE=5, RATE_LIMITED=5, UNKNOWN_ACCOUNT_REQUEST=3, ACCOUNT_MAIL_THROTTLED=3, PUBLIC_REFERENCE_PROBE=2, SCAN=15, INJECTION=20, DISTINCT_ACCOUNT=5…)"
+  },
+  {
+   "key": "app.security.ip-block.window-minutes",
+   "domain": "SECURITY",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "15",
+   "label": "Détection d'attaque : fenêtre glissante du score, en minutes"
   },
   {
    "key": "app.security.jwt.access-token-expiration-ms",
@@ -2345,12 +2417,44 @@
    "label": "Durée d'un jeton de vérification (ms)"
   },
   {
+   "key": "app.security.new-login-alert.days",
+   "domain": "SECURITY",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "180",
+   "label": "Sécurité : période, en jours, sur laquelle une adresse IP déjà vue pour un compte ne déclenche pas le courriel « nouvelle connexion »"
+  },
+  {
+   "key": "app.security.new-login-alert.enabled",
+   "domain": "SECURITY",
+   "type": "BOOLEAN",
+   "effect": "LIVE",
+   "default": "true",
+   "label": "Sécurité : courriel « nouvelle connexion » au titulaire d'un compte qui se connecte depuis une adresse IP inconnue"
+  },
+  {
+   "key": "app.security.one-time-token.cooldown-seconds",
+   "domain": "SECURITY",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "60",
+   "label": "Sécurité : délai minimal entre deux codes envoyés au même compte, en secondes ; une demande plus proche n'envoie rien (le code précédent reste valable)"
+  },
+  {
    "key": "app.security.one-time-token.expiration-ms",
    "domain": "SECURITY",
    "type": "INTEGER",
    "effect": "LIVE",
    "default": "900000",
    "label": "Durée d'un jeton à usage unique (ms)"
+  },
+  {
+   "key": "app.security.password-reset.cooldown-seconds",
+   "domain": "SECURITY",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "900",
+   "label": "Sécurité : délai minimal entre deux liens de réinitialisation envoyés au même compte, en secondes (contre le harcèlement par courriel)"
   },
   {
    "key": "app.security.password-reset.expiration-ms",
@@ -2561,6 +2665,14 @@
    "label": "Vérification du domaine d'e-mail"
   },
   {
+   "key": "app.security.staff.code-login-enabled",
+   "domain": "SECURITY",
+   "type": "BOOLEAN",
+   "effect": "LIVE",
+   "default": "false",
+   "label": "Sécurité : connexion par code reçu par courriel pour les comptes de l'équipe (fermée par défaut : mot de passe obligatoire)"
+  },
+  {
    "key": "app.security.token-hash.secret",
    "domain": "SECURITY",
    "type": "SECRET",
@@ -2673,6 +2785,14 @@
    "label": "Canaux des alertes du centre d'audit (APP, EMAIL, WHATSAPP, séparés par des virgules)"
   },
   {
+   "key": "bokati.audit.alerts.code-revealed",
+   "domain": "AUDIT",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "1",
+   "label": "Alerte : codes à usage unique affichés au support dans l'heure (0 : coupée)"
+  },
+  {
    "key": "bokati.audit.alerts.email-failures",
    "domain": "AUDIT",
    "type": "INTEGER",
@@ -2703,6 +2823,22 @@
    "effect": "LIVE",
    "default": "20",
    "label": "Alerte : échecs de connexion en 15 minutes (0 : coupée)"
+  },
+  {
+   "key": "bokati.audit.alerts.ip-blocked",
+   "domain": "AUDIT",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "1",
+   "label": "Alerte : adresses IP bloquées automatiquement dans l'heure (0 : coupée)"
+  },
+  {
+   "key": "bokati.audit.alerts.ip-suspects",
+   "domain": "AUDIT",
+   "type": "INTEGER",
+   "effect": "LIVE",
+   "default": "1",
+   "label": "Alerte : adresses IP au-dessus du seuil de blocage dans l'heure, détection en observation (0 : coupée)"
   },
   {
    "key": "bokati.audit.alerts.locked-accounts",

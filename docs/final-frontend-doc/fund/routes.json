@@ -1083,6 +1083,12 @@
      "name": "number",
      "required": true,
      "type": "String"
+    },
+    {
+     "in": "query",
+     "name": "k",
+     "required": false,
+     "type": "String"
     }
    ],
    "response": "ResponseEntity<com.sni.bokaticowork.features.fund.voucher.VoucherController.Verification>"

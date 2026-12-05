@@ -51,6 +51,12 @@
      "type": "String"
     },
     {
+     "in": "query",
+     "name": "k",
+     "required": false,
+     "type": "String"
+    },
+    {
      "in": "multipart",
      "name": "file",
      "required": true,
