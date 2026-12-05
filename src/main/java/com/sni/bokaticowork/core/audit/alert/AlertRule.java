@@ -28,7 +28,13 @@ public enum AlertRule {
     WHATSAPP_FAILURES("whatsapp-failures", 5, "WARNING", "Messages WhatsApp en échec",
             "%s messages WhatsApp refusés ou non remis dans l'heure (seuil %s)"),
     PAWAPAY_FAILURES("pawapay-failures", 3, "WARNING", "Rappels PawaPay en échec",
-            "%s rappels PawaPay en échec dans l'heure (seuil %s)");
+            "%s rappels PawaPay en échec dans l'heure (seuil %s)"),
+    /** Lot S4a : adresses IP bloquees automatiquement. */
+    IP_BLOCKED("ip-blocked", 1, "CRITICAL", "Adresse IP bloquée (attaque détectée)",
+            "%s adresse(s) IP bloquée(s) automatiquement dans l'heure (seuil %s)"),
+    /** Lot S4a, mode observation : adresses qui auraient ete bloquees. */
+    IP_SUSPECTS("ip-suspects", 1, "WARNING", "Adresse IP suspecte (attaque probable)",
+            "%s adresse(s) IP au-dessus du seuil de blocage dans l'heure, détection en observation (seuil %s)");
 
     private final String key;
     private final long defaultThreshold;

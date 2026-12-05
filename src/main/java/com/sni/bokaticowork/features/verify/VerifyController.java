@@ -144,8 +144,20 @@ public class VerifyController {
 
     // =================================================================================
 
+    private com.sni.bokaticowork.core.audit.security.SecurityEvents securityEvents;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setSecurityEvents(com.sni.bokaticowork.core.audit.security.SecurityEvents securityEvents) {
+        this.securityEvents = securityEvents;
+    }
+
     /** Reponse unique sans cle valable : meme page qu'il existe ou non une piece de ce numero. */
     private String unverifiable(Model model, String reference, String type) {
+        // Lot S4a : une piece demandee sans cle est un signe d'enumeration, compte dans le score de l'adresse.
+        if (securityEvents != null) {
+            securityEvents.record(com.sni.bokaticowork.core.audit.security.SecurityEventType.PUBLIC_REFERENCE_PROBE, null, null, null,
+                    "reference", reference, "type", type);
+        }
         model.addAttribute("ref", reference);
         model.addAttribute("type", type);
         return "verify/unverifiable";

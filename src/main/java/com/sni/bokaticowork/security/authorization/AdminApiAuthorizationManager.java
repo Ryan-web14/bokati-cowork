@@ -344,6 +344,10 @@ public class AdminApiAuthorizationManager implements AuthorizationManager<Reques
         if (path.startsWith("/admin/permissions")) {
             return permission("SYSTEM", "PERMISSIONS");
         }
+        // Lot S4a : securite des adresses IP (detection, liste noire, liste blanche).
+        if (path.startsWith("/admin/security")) {
+            return HttpMethod.GET.matches(method) ? permission("SECURITY", "READ") : permission("SECURITY", "MANAGE");
+        }
         if (path.startsWith("/admin/audit") || path.startsWith("/admin/settings-audit")) {
             return permission("SYSTEM", "AUDIT");
         }

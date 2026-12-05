@@ -63,7 +63,55 @@ public class ClientIpResolver {
         if (!StringUtils.hasText(forwarded)) {
             return direct;
         }
-        return fromForwardedChain(forwarded, trustedProxyCount, direct);
+        String resolved = fromForwardedChain(forwarded, trustedProxyCount, direct);
+        return behindCloudflare(request, resolved);
+    }
+
+    /**
+     * Cloudflare devant l'application (lot S4a, 05/12/2026, parametre
+     * {@code app.security.client-ip.cloudflare}, coupe par defaut) : l'adresse lue dans la chaine
+     * est celle d'un serveur de Cloudflare, partage par tous les clients. Seulement dans ce cas,
+     * l'adresse reelle est {@code CF-Connecting-IP}. Une requete qui ne vient pas d'une adresse de
+     * Cloudflare garde l'adresse lue : l'en-tete, qu'elle peut forger, est ignore.
+     */
+    String behindCloudflare(HttpServletRequest request, String resolved) {
+        if (platformSettings == null || !platformSettings.bool(CLOUDFLARE_KEY, false)) {
+            return resolved;
+        }
+        String header = request.getHeader("CF-Connecting-IP");
+        if (!StringUtils.hasText(header) || !fromCloudflare(resolved)) {
+            return resolved;
+        }
+        String candidate = header.trim();
+        return candidate.matches("^[0-9a-fA-F:.]{3,45}$") ? candidate : resolved;
+    }
+
+    private static final String CLOUDFLARE_KEY = "app.security.client-ip.cloudflare";
+
+    /** Plages publiees par Cloudflare (https://www.cloudflare.com/ips/). */
+    static final java.util.List<String> CLOUDFLARE_RANGES = java.util.List.of(
+            "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18", "108.162.192.0/18",
+            "190.93.240.0/20", "188.114.96.0/20", "197.234.240.0/22", "198.41.128.0/17", "162.158.0.0/15", "104.16.0.0/13",
+            "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
+            "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32", "2a06:98c0::/29", "2c0f:f248::/32");
+
+    private static final java.util.List<org.springframework.security.web.util.matcher.IpAddressMatcher> CLOUDFLARE =
+            CLOUDFLARE_RANGES.stream().map(org.springframework.security.web.util.matcher.IpAddressMatcher::new).toList();
+
+    static boolean fromCloudflare(String ip) {
+        if (!StringUtils.hasText(ip) || !ip.trim().matches("^[0-9a-fA-F:.]{3,45}$")) {
+            return false;
+        }
+        for (var matcher : CLOUDFLARE) {
+            try {
+                if (matcher.matches(ip.trim())) {
+                    return true;
+                }
+            } catch (RuntimeException ignored) {
+                // famille d'adresse differente
+            }
+        }
+        return false;
     }
 
     /**

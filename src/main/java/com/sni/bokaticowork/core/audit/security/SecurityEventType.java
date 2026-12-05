@@ -29,5 +29,15 @@ public enum SecurityEventType {
     /** Code, reinitialisation ou deverrouillage demande pour une adresse sans compte (05/12/2026). */
     UNKNOWN_ACCOUNT_REQUEST,
     /** Courriel de code ou de reinitialisation non envoye : demande trop proche de la precedente. */
-    ACCOUNT_MAIL_THROTTLED
+    ACCOUNT_MAIL_THROTTLED,
+    /** Lot S4a : adresse IP bloquee automatiquement (detail {@code score}, {@code until}) ou a la main. */
+    IP_BLOCKED,
+    /** Lot S4a, mode observation : l'adresse IP aurait ete bloquee (detail {@code score}). */
+    IP_BLOCK_PROPOSED,
+    /** Lot S4a : blocage leve par un administrateur. */
+    IP_UNBLOCKED,
+    /** Lot S4a : requete de balayage ou d'injection (detail {@code kind} : SCAN ou INJECTION). */
+    SUSPICIOUS_REQUEST,
+    /** Lot S4a : piece publique demandee sans cle valable (/verify), signe d'enumeration. */
+    PUBLIC_REFERENCE_PROBE
 }

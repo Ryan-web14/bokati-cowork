@@ -22,6 +22,12 @@ public class VoucherController {
     private final VoucherService vouchers;
 
     private com.sni.bokaticowork.features.verify.PublicVerificationKey verificationKey;
+    private com.sni.bokaticowork.core.audit.security.SecurityEvents securityEvents;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setSecurityEvents(com.sni.bokaticowork.core.audit.security.SecurityEvents securityEvents) {
+        this.securityEvents = securityEvents;
+    }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     void setVerificationKey(com.sni.bokaticowork.features.verify.PublicVerificationKey verificationKey) {
@@ -59,6 +65,10 @@ public class VoucherController {
         // Avant, montant, date, impressions et nom de la personne qui avait annule la piece etaient
         // lisibles par n'importe qui, sur des numeros qui se suivent.
         if (verificationKey == null || !verificationKey.matches("voucher", number, key)) {
+            if (securityEvents != null) {
+                securityEvents.record(com.sni.bokaticowork.core.audit.security.SecurityEventType.PUBLIC_REFERENCE_PROBE, null, null, null,
+                        "reference", number, "type", "voucher");
+            }
             throw new ResourceNotFoundException("Pièce non vérifiable : scannez le QR code de la pièce");
         }
         VoucherService.Issued issued = vouchers.find(number.trim())

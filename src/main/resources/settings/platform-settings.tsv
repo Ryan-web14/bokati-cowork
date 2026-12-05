@@ -262,9 +262,17 @@ app.resources.pricing.missing-price-order	RESOURCES	ENUM	LIVE	UNIT_REFERENCE_FIR
 app.resources.pricing.slice-forfaits	RESOURCES	BOOLEAN	LIVE	true	Ressources, prix : découper un forfait aux heures des règles (chaque part au prix de son créneau) ; sinon tout au prix du début
 app.resources.pricing.unit-choice	RESOURCES	ENUM	LIVE	CHEAPEST	Ressources, prix : unité facturée, CHEAPEST (la moins chère pour le client) ou DURATION (celle de la durée : à l'heure sous une journée, sauf une demi-journée exacte ; en journée à partir d'une journée)
 app.security.bootstrap.secret	SECURITY	SECRET	RESTART		Secret d'initialisation
+app.security.client-ip.cloudflare	SECURITY	BOOLEAN	LIVE	false	Sécurité : Cloudflare est devant l'application ; l'adresse réelle du client est lue dans CF-Connecting-IP, seulement pour une requête venue d'une adresse de Cloudflare
 app.security.cors.allowed-origins	SECURITY	TEXT	RESTART	*	Origines autorisées
 app.security.failed-login.lock-minutes	SECURITY	INTEGER	LIVE	30	Durée du verrouillage après trop d'échecs de connexion (minutes, 0 : jusqu'au déverrouillage manuel)
 app.security.failed-login.max-attempts	SECURITY	INTEGER	LIVE	5	Essais de connexion avant blocage
+app.security.ip-block.distinct-accounts	SECURITY	INTEGER	LIVE	3	Détection d'attaque : nombre de comptes différents visés depuis une même adresse au-delà duquel chaque compte de plus ajoute des points (DISTINCT_ACCOUNT)
+app.security.ip-block.durations-minutes	SECURITY	TEXT	LIVE	60,1440,10080,0	Détection d'attaque : durée d'un blocage automatique selon la récidive (30 jours), en minutes ; 0 : jusqu'à levée manuelle
+app.security.ip-block.mode	SECURITY	ENUM	LIVE	OBSERVE	Détection d'attaque : OFF (rien), OBSERVE (score calculé, blocages seulement proposés et signalés), BLOCK (blocage automatique) ; les blocages manuels s'appliquent sauf en OFF
+app.security.ip-block.scan-paths	SECURITY	TEXT	LIVE	/.env,/.git,/wp-admin,/wp-login.php,/xmlrpc.php,/phpmyadmin,/actuator/env,/actuator/heapdump,/server-status,/.aws,/config.json,/vendor/phpunit,/cgi-bin,/boaform,/.DS_Store	Détection d'attaque : débuts de chemin de balayage (robots) qui ajoutent des points SCAN
+app.security.ip-block.threshold	SECURITY	INTEGER	LIVE	30	Détection d'attaque : score qui déclenche le blocage (ou sa proposition en observation) sur la fenêtre
+app.security.ip-block.weights	SECURITY	TEXT	LIVE		Détection d'attaque : poids remplaçant ceux par défaut, CLÉ=points séparés par des virgules (LOGIN_FAILURE_UNKNOWN=3, LOGIN_FAILURE=2, INVALID_CODE=5, RATE_LIMITED=5, UNKNOWN_ACCOUNT_REQUEST=3, ACCOUNT_MAIL_THROTTLED=3, PUBLIC_REFERENCE_PROBE=2, SCAN=15, INJECTION=20, DISTINCT_ACCOUNT=5…)
+app.security.ip-block.window-minutes	SECURITY	INTEGER	LIVE	15	Détection d'attaque : fenêtre glissante du score, en minutes
 app.security.jwt.access-token-expiration-ms	SECURITY	INTEGER	LIVE	900000	Durée d'un jeton d'accès (ms)
 app.security.jwt.refresh-reuse-grace-seconds	SECURITY	INTEGER	LIVE	30	Grâce de réutilisation du jeton de rafraîchissement (secondes)
 app.security.jwt.refresh-token-expiration-ms	SECURITY	INTEGER	LIVE	604800000	Durée d'un jeton de rafraîchissement (ms)
@@ -317,6 +325,8 @@ bokati.audit.alerts.email-failures	AUDIT	INTEGER	LIVE	5	Alerte : courriels en é
 bokati.audit.alerts.email-recipients	AUDIT	TEXT	LIVE		Courriels des administrateurs qui reçoivent les alertes (séparés par des virgules)
 bokati.audit.alerts.error-rate-percent	AUDIT	INTEGER	LIVE	5	Alerte : taux d'erreurs serveur sur 5 minutes (%, 0 : coupée)
 bokati.audit.alerts.failed-logins	AUDIT	INTEGER	LIVE	20	Alerte : échecs de connexion en 15 minutes (0 : coupée)
+bokati.audit.alerts.ip-blocked	AUDIT	INTEGER	LIVE	1	Alerte : adresses IP bloquées automatiquement dans l'heure (0 : coupée)
+bokati.audit.alerts.ip-suspects	AUDIT	INTEGER	LIVE	1	Alerte : adresses IP au-dessus du seuil de blocage dans l'heure, détection en observation (0 : coupée)
 bokati.audit.alerts.locked-accounts	AUDIT	INTEGER	LIVE	3	Alerte : comptes verrouillés dans l'heure (0 : coupée)
 bokati.audit.alerts.outbox-dead	AUDIT	INTEGER	LIVE	1	Alerte : messages abandonnés de la boîte d'envoi dans l'heure (0 : coupée)
 bokati.audit.alerts.outbox-wait-minutes	AUDIT	INTEGER	LIVE	15	Alerte : attente du plus ancien message de la boîte d'envoi (minutes, 0 : coupée)

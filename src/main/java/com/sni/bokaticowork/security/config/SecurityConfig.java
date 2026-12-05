@@ -46,6 +46,7 @@ public class SecurityConfig {
     private final PasswordEncoder passwordEncoder;
     private final JWTFilter jwtFilter;
     private final RateLimitingFilter rateLimitingFilter;
+    private final com.sni.bokaticowork.security.threat.IpBlockFilter ipBlockFilter;
     private final AdminApiAuthorizationManager adminApiAuthorizationManager;
     private final ClientPortalAuthorizationManager clientPortalAuthorizationManager;
     private final ObjectMapper objectMapper;
@@ -147,6 +148,7 @@ public class SecurityConfig {
                         }))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(ipBlockFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(rateLimitingFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

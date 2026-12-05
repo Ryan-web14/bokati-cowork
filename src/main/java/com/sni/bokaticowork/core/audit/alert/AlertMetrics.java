@@ -40,6 +40,10 @@ public class AlertMetrics {
         put(measures, AlertRule.SLOW_RESPONSES, this::p95);
         put(measures, AlertRule.FAILED_LOGINS, () -> count(
                 "SELECT count(*) FROM security_event WHERE event_type = 'LOGIN_FAILURE' AND created_at > now() - interval '15 minutes'"));
+        put(measures, AlertRule.IP_BLOCKED, () -> count(
+                "SELECT count(*) FROM security_event WHERE event_type = 'IP_BLOCKED' AND details_json LIKE '%\"AUTO\"%' AND created_at > now() - interval '1 hour'"));
+        put(measures, AlertRule.IP_SUSPECTS, () -> count(
+                "SELECT count(*) FROM security_event WHERE event_type = 'IP_BLOCK_PROPOSED' AND created_at > now() - interval '1 hour'"));
         put(measures, AlertRule.LOCKED_ACCOUNTS, () -> count(
                 "SELECT count(*) FROM security_event WHERE event_type = 'ACCOUNT_LOCKED' AND created_at > now() - interval '1 hour'"));
         put(measures, AlertRule.OUTBOX_DEAD, () -> count(

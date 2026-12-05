@@ -59,8 +59,27 @@ public class SecurityEvents {
                     .detailsJson(map.isEmpty() ? null : objectMapper.writeValueAsString(map))
                     .build();
             separate.executeWithoutResult(status -> repository.save(event));
+            notifyListeners(type, event.getIpAddress(), event.getLogin(), userId, map);
         } catch (Exception ex) {
             log.warn("Evenement de securite {} non enregistre : {}", type, ex.getMessage());
+        }
+    }
+
+    private java.util.List<SecurityEventListener> listeners = java.util.List.of();
+
+    /** Lot S4a : detection d'attaque (facultative, absente des tests). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setListeners(@org.springframework.context.annotation.Lazy java.util.List<SecurityEventListener> listeners) {
+        this.listeners = listeners == null ? java.util.List.of() : listeners;
+    }
+
+    private void notifyListeners(SecurityEventType type, String ip, String login, Long userId, Map<String, Object> details) {
+        for (SecurityEventListener listener : listeners) {
+            try {
+                listener.onSecurityEvent(type, ip, login, userId, details);
+            } catch (RuntimeException ex) {
+                log.warn("Detection d'attaque : evenement {} non traite : {}", type, ex.getMessage());
+            }
         }
     }
 
