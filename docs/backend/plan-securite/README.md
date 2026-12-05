@@ -119,6 +119,42 @@ Chaque lot se livre sur une branche, avec ses tests et sa doc, et marque « Rég
 - **Défi anti-robot** (Cloudflare Turnstile) après 3 échecs, sur la connexion, la réinitialisation et l'inscription. C'est un service extérieur : décision D4.
 - **Tableau de bord sécurité** dans le centre d'audit : échecs par adresse IP et par compte, adresses bloquées (avec débloquage manuel), comptes verrouillés.
 
+### S4a · Détection d'attaque et blocage des adresses IP dans l'application (demande du 05/12)
+
+**Score par adresse IP.** Chaque événement de sécurité déjà tracé rapporte des points à son adresse IP, sur une fenêtre glissante de 15 minutes. Les poids sont paramétrables ; valeurs proposées :
+
+| Signal | Points |
+|---|---|
+| Échec de connexion sur un compte inexistant | 3 |
+| Échec de connexion sur un compte existant | 2 |
+| Plusieurs comptes visés depuis la même adresse IP | +5 par compte au-delà de 3 |
+| Limitation de débit atteinte (`RATE_LIMITED`) | 5 |
+| Demande de réinitialisation ou de code pour un compte (au-delà de 2) | 3 |
+| Pièce publique introuvable (`/verify` sans clé, énumération) | 2 |
+| Code ou jeton invalide, jeton JWT falsifié | 5 |
+| Chemins de balayage (`/.env`, `/wp-admin`, `/actuator`, `.git`…) | 15 |
+| Motif d'injection dans une requête (SQL, script) | 20 |
+
+**Blocage automatique.**
+- **Seuil** : un score de 30 en 15 minutes bloque l'adresse IP.
+- **Durée croissante en cas de récidive** : 1 h, puis 24 h, puis 7 jours, puis jusqu'à levée manuelle.
+- **Réponse à une adresse IP bloquée** : 403 « Accès refusé », sans détail, sur toute l'application (portail, back-office, pages publiques), avant toute authentification.
+- **Traçabilité** : chaque refus incrémente un compteur et un événement `IP_BLOCKED_HIT` (agrégé, pour ne pas inonder l'audit).
+
+**Liste noire et liste blanche.**
+- **Liste noire** (`security_ip_block`) : adresse IP ou plage (CIDR), motif, origine (`AUTO`, `MANUAL`), date de fin (vide = permanent), auteur, nombre de refus, dernier refus, levée (qui, quand).
+- **Liste blanche** (`security_ip_allow`) : bureaux, supervision, partenaires. Une adresse IP de la liste blanche n'est jamais bloquée automatiquement, mais ses événements restent tracés.
+- **Routes du back-office**, droit `SECURITY:MANAGE` : lister les blocages, bloquer à la main (adresse IP ou plage, durée, motif), lever un blocage, gérer la liste blanche, voir le score et les événements d'une adresse IP.
+- **Centre d'audit** : chaque blocage automatique crée une alerte au super-administrateur (courriel), avec les événements qui l'ont causé.
+
+**Comptes attaqués depuis plusieurs adresses IP** (attaque distribuée) : on ne bloque pas les adresses IP une à une. Le compte passe en protection renforcée : défi anti-robot (D4) ou freinage, et alerte au super-administrateur.
+
+**Prérequis indispensable : la vraie adresse IP du client.** L'application est derrière Cloudflare puis le routeur Heroku. L'adresse IP doit être lue dans `CF-Connecting-IP`, en ne faisant confiance qu'aux requêtes qui passent par Cloudflare. Sinon, le blocage toucherait les serveurs de Cloudflare, donc tous les utilisateurs. Le paramètre `app.security.client-ip.header` est vérifié au démarrage et visible dans le tableau de bord sécurité.
+
+**Facultatif (D5)** : blocage par pays, via l'en-tête `CF-IPCountry`.
+
+**Paramètres** (`app.security.ip-block.*`) : activation, seuil, fenêtre, poids, durées de récidive, liste des chemins de balayage, mode « observation » (le score est calculé et les blocages seulement proposés, pour régler les seuils avant de bloquer vraiment).
+
 ### S5 · Sessions (écart 8)
 - **Liste des sessions actives**, pour l'utilisateur (« mes appareils ») et pour l'administrateur : appareil, adresse IP, date. Fermeture d'une session ou de toutes.
 - **Fermeture automatique de toutes les sessions** à la désactivation, au verrouillage, au changement de mot de passe, au changement de rôles et à la réinitialisation de la double authentification.
@@ -149,7 +185,7 @@ Chaque lot se livre sur une branche, avec ses tests et sa doc, et marque « Rég
 
 1. **S0** tout de suite, côté exploitant.
 2. **S1 et S7** : ils ferment ce qui a servi le 05/12 (énumération, codes).
-3. **S4** : freinage par adresse IP, alertes, défi anti-robot.
+3. **S4a** (détection et blocage des adresses IP), puis **S4** (alertes, défi anti-robot).
 4. **S2, puis S3** : mots de passe, puis double authentification de l'équipe.
 5. **S5, puis S6** : sessions, puis administration des comptes, rôles et droits.
 6. **S8** : configuration et contrôle final.
