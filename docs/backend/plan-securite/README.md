@@ -25,6 +25,19 @@
   - le courriel de réinitialisation est parti au vrai titulaire, et le lien ne sert qu'à lui.
 - **Ce qui a fui** : le serveur a confirmé que admin@kerservice.com existe.
 
+**Suite, de 12:25 à 12:38** (même adresse IP 64.111.92.4) :
+- **Deux nouvelles réinitialisations** demandées pour admin@kerservice.com, à 12:27 et à 12:38. Le titulaire reçoit un courriel à chaque fois : c'est du harcèlement par courriel, et un essai pour qu'il clique par erreur. Aucune limite par compte n'empêche ces envois répétés.
+- **Énumération des pièces publiques**, freinée par la limitation de débit : `/verify/doc/INV-2026-000042`, `INV-CUS-20260422-00000001`, `INV-COM-20260830-00000001`, et `/verify/voucher/DDF-202611-000001`. Les numéros sont séquentiels et se devinent.
+  - **Facture** : sans la clé du QR code, la page ne montre que le numéro, le type, la date et l'état. C'est voulu, mais elle confirme quand même que la facture existe.
+  - **Pièce de fonds** (`/verify/voucher`) : **aucune clé**. Le montant, la date, le nombre d'impressions et, pour une pièce annulée, **le nom de la personne qui l'a annulée** sont lisibles par n'importe qui. C'est une fuite.
+- **Nouvel essai de compte inexistant** : zz-nonexistent-probe-9f2a@elleaose.com.
+- **`ACCESS_DENIED` de divine.ekouliki@elleaose.com** (102.129.92.180) sur `/billing/dunning/notices/documents/...` : ce n'est pas l'attaque. C'est un membre de l'équipe à qui il manque un droit sur les relances.
+
+**Lot S0-bis : correctif urgent, avant les décisions.**
+1. **Réinitialisation et code de connexion** : réponse neutre pour toute adresse (écart 4), et au plus un courriel par compte toutes les 15 minutes, paramétrable. Au-delà, la demande est ignorée en silence et un événement est tracé.
+2. **`/verify/voucher`** : sans la clé du QR code, seuls le numéro, le type et l'état « valide » ou « annulée » sont montrés. Plus de montant ni de nom.
+3. **`/verify/doc` et `/verify/receipt`** : une même réponse « introuvable ou non vérifiable » sans la clé, pour qu'on ne puisse plus confirmer l'existence d'un numéro. Le QR code porte toujours la clé, il continue donc de fonctionner.
+
 **À faire tout de suite, sans code (lot S0) :**
 1. **Vérifier si c'est un test commandé.** Si ce n'est pas le cas, bloquer 64.111.92.4 (et les deux autres adresses) dans Cloudflare.
 2. **Prévenir le titulaire de admin@kerservice.com** : la demande de réinitialisation ne vient pas de lui, il ne doit pas cliquer, et il doit changer son mot de passe s'il l'utilise ailleurs.
